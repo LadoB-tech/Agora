@@ -98,6 +98,18 @@ h2.t{font-family:var(--serif);font-size:clamp(22px,3.4vw,32px);line-height:1.15}
 .rcard .rol{font-size:12px;color:var(--gold);font-weight:700}
 .rcard p{font-size:13px;line-height:1.5;color:#D6D3D1}
 .rcard .go{margin-top:auto;padding-top:8px;font-size:12px;color:var(--gold);font-weight:700}
+.scenes{display:grid;grid-template-columns:repeat(auto-fill,minmax(270px,1fr));gap:14px;margin-top:20px}
+.scard{position:relative;text-align:left;border-radius:var(--r);overflow:hidden;min-height:210px;border:1px solid var(--line);background:linear-gradient(160deg,#1E293B,#78350F);transition:.25s;display:flex;align-items:flex-end}
+.scard:hover{transform:translateY(-4px);border-color:rgba(251,191,36,.6);box-shadow:0 14px 34px rgba(0,0,0,.4)}
+.scard>img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.scard:after{content:"";position:absolute;inset:0;background:linear-gradient(to top,rgba(10,13,20,.96) 15%,rgba(10,13,20,.2))}
+.scard .b{position:relative;z-index:2;padding:16px;width:100%}
+.scard h3{font-family:var(--serif);font-size:18px;line-height:1.2;margin:8px 0 10px}
+.scard .faces{display:flex;gap:6px;align-items:center}
+.scard .faces .pt{width:30px;height:30px;border:2px solid var(--bg)}
+.scard .faces small{font-size:11px;color:var(--muted);margin-left:4px}
+.glabel{display:inline-block;font-size:10px;font-weight:800;letter-spacing:.12em;text-transform:uppercase;color:var(--muted);margin-bottom:2px}
+#foot button{color:var(--gold);text-decoration:underline;font-size:11px;margin-left:6px}
 @media(max-width:560px){.roles{grid-template-columns:1fr 1fr;gap:10px}.rcard .pt{aspect-ratio:1/1}.rcard .body{padding:10px 12px 12px}.rcard h3{font-size:16px}.rcard p{font-size:12px;display:-webkit-box;-webkit-line-clamp:4;-webkit-box-orient:vertical;overflow:hidden}.gcard{min-height:150px}}
 
 /* ---------- Ronda ---------- */
@@ -345,7 +357,7 @@ function portrait(src, name, id, cls = '', fs) {
   </div>`;
 }
 const penPt = (p, cls, fs) => portrait(p.foto, p.nombre, p.id, cls, fs);
-const perPt = (p, cls, fs) => portrait(p.foto, p.nombre, p.id, cls, fs);
+const perPt = (p, cls, fs) => portrait(p.foto, p.mono || p.nombre, p.id, cls, fs);
 
 /* ---------- lectura de datos ---------- */
 function parseCSV(t) {
@@ -361,9 +373,12 @@ function parseCSV(t) {
   if (f !== '' || row.length) { row.push(f); rows.push(row); }
   return rows;
 }
-async function fetchTab(name) {
+const sleep = ms => new Promise(r => setTimeout(r, ms));
+const CACHE = 'agora_cache_planilla';
+async function fetchTabRetry(name) { try { return await fetchTab(name, 15000); } catch (e) { await sleep(900); return await fetchTab(name, 20000); } }
+async function fetchTab(name, ms = 15000) {
   const url = `https://docs.google.com/spreadsheets/d/${SHEET_ID}/gviz/tq?tqx=out:csv&headers=1&sheet=${encodeURIComponent(name)}&t=${Date.now()}`;
-  const ctrl = new AbortController(); const to = setTimeout(() => ctrl.abort(), 9000);
+  const ctrl = new AbortController(); const to = setTimeout(() => ctrl.abort(), ms);
   try {
     const r = await fetch(url, { signal: ctrl.signal });
     if (!r.ok) throw new Error('HTTP ' + r.status);
@@ -405,7 +420,7 @@ function buildDB(raw) {
   });
   DB.per = T('Personajes').filter(r => idn(r.id) && isOn(r.activo)).map(r => {
     const id = idn(r.id);
-    return { id, g: genderKey(r.genero), nombre: norm(r.nombre), rol: norm(r.rol), desc: norm(r.descripcion), principal: idn(r.escenario_principal),
+    return { id, g: genderKey(r.genero), nombre: norm(r.nombre), rol: norm(r.rol), desc: norm(r.descripcion), principal: idn(r.escenario || r.escenario_principal),
       foto: imgUrl(r.foto_url, 'personajes', id), prio: list(r.pensadores_prioritarios) };
   });
   DB.frases = T('Frases').filter(r => /^s[ií]$/i.test(norm(r.verificada)) && DB.pen.has(idn(r.autor_id)) && norm(r.cita_textual))
@@ -419,13 +434,17 @@ function buildDB(raw) {
 }
 async function loadData() {
   try {
-    const res = await Promise.all(TABS.map(fetchTab));
+    const res = await Promise.all(TABS.map(fetchTabRetry));
     const raw = {}; TABS.forEach((t, i) => raw[t] = res[i]);
-    buildDB(raw); DB.source = 'planilla';
+    buildDB(raw);
     if (!DB.pen.size || !DB.esc.size) throw new Error('planilla vacía');
+    DB.source = 'planilla';
+    try { localStorage.setItem(CACHE, JSON.stringify({ t: Date.now(), raw })); } catch (e) {}
   } catch (e) {
-    console.warn('No se pudo leer la planilla, uso el respaldo:', e.message);
-    buildDB(window.AGORA_RESPALDO || {}); DB.source = 'respaldo';
+    console.warn('No se pudo leer la planilla:', e.message);
+    let c = null; try { c = JSON.parse(localStorage.getItem(CACHE)); } catch (er) {}
+    if (c && c.raw) { buildDB(c.raw); DB.source = 'cache'; DB.cacheT = c.t; }
+    else { buildDB(window.AGORA_RESPALDO || {}); DB.source = 'respaldo'; }
   }
 }
 const activeScenes = () => [...DB.esc.values()].filter(e => e.on && (DB.dec.get(e.id) || []).length).sort((a, b) => a.orden - b.orden);
@@ -441,7 +460,7 @@ let S = { screen: 'home', g: null, run: null, filter: 'Todas' };
 let slideTimer = null;
 function go(screen, opts = {}) {
   S.screen = screen; Object.assign(S, opts);
-  if (screen === 'select' && !opts.keepG) S.g = null;
+  if (screen === 'select' && !('scene' in opts)) S.scene = null;
   render(); window.scrollTo({ top: 0, behavior: 'smooth' });
 }
 function render() {
@@ -456,18 +475,15 @@ function render() {
 /* ---------- INICIO ---------- */
 function vHome() {
   const scenes = activeScenes();
-  const per = DB.per.find(p => p.id === P.per);
   const known = uniq([...Object.keys(P.met), ...Object.keys(P.quiz)]).filter(id => DB.pen.has(id)).length;
   return `<section class="home">
     <div class="slides">${scenes.map((s, i) => `<div class="sl ${i ? '' : 'on'}"><img src="${esc(s.img)}" alt="" ${tryAttr(s.img)} onerror="imgFail(this)"></div>`).join('')}</div>
     <div class="wrap">
       <div class="kicker">Filosofía · Economía · Política situada</div>
       <h1 class="big" style="margin-top:10px">ÁGORA<br><span style="font-size:.5em;color:var(--gold)">Crónicas de la Crisis</span></h1>
-      <p class="lead">Elegí quién sos, entrá a una crisis histórica y decidí. Cada postura tiene detrás un pensador, y cada decisión mueve la balanza entre libertad, vida, orden y ética.</p>
+      <p class="lead">Elegí un momento de la historia, encarná a alguien que lo vivió y decidí. Cada postura tiene detrás un pensador, y cada decisión mueve la balanza entre libertad, vida, orden y ética.</p>
       <div class="cta">
-        ${per ? `<button class="btn btn-gold" onclick="startRun('${per.id}')">▶ Seguir como ${esc(per.nombre)}</button>
-                 <button class="btn btn-ghost" onclick="go('select')">Elegir otro personaje</button>`
-              : `<button class="btn btn-gold" onclick="go('select')">▶ Empezar a jugar</button>`}
+        <button class="btn btn-gold" onclick="go('select')">▶ Elegir un momento histórico</button>
         <button class="btn btn-ghost" onclick="go('timeline')">🕰️ Línea del tiempo</button>
       </div>
       <div class="facts">
@@ -484,58 +500,63 @@ function startSlides() {
   let i = 0; slideTimer = setInterval(() => { sl[i].classList.remove('on'); i = (i + 1) % sl.length; sl[i].classList.add('on'); }, 6000);
 }
 
-/* ---------- SELECCIÓN ---------- */
+/* ---------- SELECCIÓN: momento histórico -> personaje de esa época ---------- */
+const GEN_NAMES = { f: 'Una mujer de la época', m: 'Un hombre de la época', nb: 'Una persona de la época' };
+function sceneChars(e) {
+  const real = DB.per.filter(p => p.principal === e.id);
+  const out = [];
+  ['f', 'm', 'nb'].forEach(g => {
+    const ps = real.filter(p => p.g === g);
+    if (ps.length) out.push(...ps);
+    else out.push({ id: `gen_${g}_${e.id}`, g, nombre: GEN_NAMES[g], rol: e.titulo, desc: e.ctx[g] || '', principal: e.id, foto: '', mono: '?', prio: e.pens, gen: true });
+  });
+  return out;
+}
 function vSelect() {
-  if (!S.g) {
+  const e = S.scene && DB.esc.get(S.scene);
+  if (!e) {
+    const scenes = activeScenes();
     return `<div class="wrap">
-      <div class="kicker">Paso 1 · Perspectiva situada</div>
-      <h2 class="t" style="margin-top:8px">¿Desde qué lugar vas a vivir la historia?</h2>
-      <p class="muted" style="margin-top:8px;max-width:640px;line-height:1.6">No entrás como espectador: cada crisis cambia según tu género y tu posición social.</p>
-      <div class="genders">${Object.entries(GENDERS).map(([k, l]) => {
-        const ps = DB.per.filter(p => p.g === k).slice(0, 4);
-        return `<button class="gcard" onclick="S.g='${k}';render()">
-          <div class="faces">${ps.map(p => perPt(p, '', 22)).join('')}</div>
-          <div class="lab"><b>${l}</b><span class="muted" style="font-size:13px">${ps.length} personajes</span></div>
-        </button>`;
-      }).join('')}</div>
+      <div class="kicker">Paso 1 · Momento histórico</div>
+      <h2 class="t" style="margin-top:8px">¿Qué momento de la historia querés vivir?</h2>
+      <p class="muted" style="margin-top:8px;max-width:680px;line-height:1.6">Cada momento tiene sus propios personajes y sus propios pensadores en disputa. También podés entrar desde la línea del tiempo.</p>
+      <div class="scenes">${scenes.map(s => { const cs = sceneChars(s); return `
+        <button class="scard" onclick="go('select',{scene:'${s.id}'})">
+          <img src="${esc(s.img)}" alt="" loading="lazy" ${tryAttr(s.img)} onerror="imgFail(this)">
+          <div class="b"><span class="chip">${fmtY(s.anio)} · ${esc(s.epoca)}</span><h3>${esc(s.titulo)}</h3>
+            <div class="faces">${cs.slice(0, 3).map(c => perPt(c, 'round', 9)).join('')}<small>${cs.filter(c => !c.gen).length ? cs.filter(c => !c.gen).map(c => esc(c.nombre)).join(', ') : 'Personajes por cargar'}</small></div>
+          </div>
+        </button>`; }).join('')}</div>
     </div>`;
   }
-  const ps = DB.per.filter(p => p.g === S.g);
+  const cs = sceneChars(e);
   return `<div class="wrap">
-    <button class="muted" style="font-size:13px" onclick="S.g=null;render()">← Cambiar género</button>
-    <div class="kicker" style="margin-top:12px">Paso 2 · ${GENDERS[S.g]}</div>
-    <h2 class="t" style="margin-top:8px">Elegí tu personaje</h2>
-    <div class="roles">${ps.map(p => {
-      const e = DB.esc.get(p.principal);
-      return `<button class="rcard" onclick="startRun('${p.id}')">
+    <button class="muted" style="font-size:13px" onclick="go('select')">← Elegir otro momento</button>
+    <div class="kicker" style="margin-top:12px">Paso 2 · ${fmtY(e.anio)} · ${esc(e.titulo)}</div>
+    <h2 class="t" style="margin-top:8px">¿A quién vas a encarnar?</h2>
+    <div class="roles">${cs.map(p => `
+      <button class="rcard" onclick="startRun('${p.id}','${e.id}')">
         ${perPt(p, '', 34)}
         <div class="body">
-          <span class="rol">${esc(p.rol)}</span>
+          <span class="glabel">${GENDERS[p.g]}</span>
+          <span class="rol">${esc(p.gen ? 'Personaje genérico' : p.rol)}</span>
           <h3>${esc(p.nombre)}</h3>
           <p>${esc(p.desc)}</p>
-          <span class="go">${e ? `Empieza en: ${esc(e.titulo)} →` : 'Jugar →'}</span>
+          <span class="go">Jugar →</span>
         </div>
-      </button>`;
-    }).join('') || '<p class="muted">Todavía no hay personajes cargados para este género.</p>'}</div>
+      </button>`).join('')}</div>
   </div>`;
 }
 
 /* ---------- PARTIDA ---------- */
-function startRun(perId, onlyScene) {
-  const per = DB.per.find(p => p.id === perId); if (!per) return go('select');
-  P.per = per.id; P.g = per.g; saveP();
-  let scenes = activeScenes();
-  if (onlyScene) scenes = scenes.filter(s => s.id === onlyScene);
-  else { const i = scenes.findIndex(s => s.id === per.principal); if (i > 0) scenes.unshift(scenes.splice(i, 1)[0]); }
-  const rounds = [];
-  scenes.forEach(s => {
-    rounds.push({ t: 'scene', id: s.id });
-    (Math.random() < .5 ? ['frase', 'vf'] : ['vf', 'frase']).forEach(t => rounds.push({ t, ctx: s.id }));
-  });
-  S.run = { per: per.id, rounds, i: 0, stats: { libertad: 50, vida: 50, orden: 50, etica: 50 }, ok: 0, total: 0, used: [], lessons: [], ans: null };
+function startRun(perId, sceneId) {
+  const e = DB.esc.get(sceneId); if (!e) return go('select');
+  const per = sceneChars(e).find(p => p.id === perId); if (!per) return go('select', { scene: sceneId });
+  const rounds = [{ t: 'scene', id: e.id }, ...(Math.random() < .5 ? ['frase', 'vf'] : ['vf', 'frase']).map(t => ({ t, ctx: e.id }))];
+  S.run = { per, scene: e.id, rounds, i: 0, stats: { libertad: 50, vida: 50, orden: 50, etica: 50 }, ok: 0, total: 0, used: [], lessons: [], ans: null };
   go('run');
 }
-function curPer() { return DB.per.find(p => p.id === S.run.per); }
+function curPer() { return S.run.per; }
 function vRun() {
   const R = S.run; if (!R) return vHome();
   if (R.i >= R.rounds.length) return vSummary();
@@ -564,7 +585,7 @@ function vScene(rd) {
       <span class="chip">${esc(e.epoca).toUpperCase()} · ${fmtY(e.anio)}</span>
       <h2 class="t">${esc(e.titulo)}</h2>
       <p>${esc(ctx)}</p>
-      <div class="who">${perPt(per, 'round', 14)}<div><small>Jugás como</small><b>${esc(per.nombre)} · ${esc(per.rol)}</b></div></div>
+      <div class="who">${perPt(per, 'round', 14)}<div><small>Jugás como</small><b>${esc(per.nombre)}${per.gen ? '' : ' · ' + esc(per.rol)}</b></div></div>
     </div>
   </div>
   ${statsBar(R.stats)}
@@ -689,7 +710,7 @@ function vSummary() {
   const known = uniq([...Object.keys(P.met), ...Object.keys(P.quiz)]).filter(id => DB.pen.has(id)).length;
   return `<div class="wrap sum">
     <span class="chip">Travesía completada</span>
-    <h2 class="t" style="margin-top:12px">${esc(per.nombre)}, así terminó tu recorrido</h2>
+    <h2 class="t" style="margin-top:12px">${per.gen ? 'Así terminó tu recorrido' : esc(per.nombre) + ', así terminó tu recorrido'}</h2>
     <p style="margin-top:10px;line-height:1.6;font-size:16px">${T[top]}</p>
     ${statsBar(st)}
     <div class="grid4">
@@ -700,8 +721,9 @@ function vSummary() {
     </div>
     <div style="text-align:left">${R.lessons.map(d => { const p = DB.pen.get(d.pen); return `<div class="dentry">${penPt(p, '', 14)}<div><b>${esc(p.nombre)}</b> <small>· ${esc(DB.esc.get(d.esc).titulo)}</small><p>${esc(d.leccion)}</p></div></div>`; }).join('')}</div>
     <div style="display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin-top:18px">
-      <button class="btn btn-gold" onclick="startRun('${per.id}')">Jugar de nuevo</button>
-      <button class="btn btn-ghost" onclick="go('select')">Cambiar personaje</button>
+      ${(() => { const sc = activeScenes(), i = sc.findIndex(x => x.id === R.scene), nx = sc[i + 1]; return nx ? `<button class="btn btn-gold" onclick="go('select',{scene:'${nx.id}'})">Siguiente momento: ${esc(nx.titulo)} →</button>` : ''; })()}
+      <button class="btn btn-ghost" onclick="go('select',{scene:'${R.scene}'})">Jugar con otro personaje</button>
+      <button class="btn btn-ghost" onclick="go('select')">Elegir otro momento</button>
       <button class="btn btn-ghost" onclick="go('timeline')">Ver línea del tiempo</button>
     </div>
   </div>`;
@@ -769,11 +791,7 @@ function tlSelect(id) {
 }
 function tlFocus(id) { const n = document.querySelector(`.tl-pe[data-id="${id}"]`); if (n) n.scrollIntoView({ behavior: 'smooth', inline: 'center', block: 'nearest' }); }
 function tlMove(d) { const tl = $('#tl'); tl.scrollBy({ left: d * tl.clientWidth * .8, behavior: 'smooth' }); }
-function playScene(id) {
-  closeModal();
-  if (P.per && DB.per.some(p => p.id === P.per)) return startRun(P.per, id);
-  S.pendingScene = id; go('select');
-}
+function playScene(id) { closeModal(); go('select', { scene: id }); }
 
 /* ---------- GALERÍA ---------- */
 function vGallery() {
@@ -823,15 +841,14 @@ function clearDiary(b) {
   P.diary = []; saveP(); openDiary();
 }
 
-/* Al elegir personaje desde la línea del tiempo, arranca directo en ese escenario */
-const _startRun = startRun;
-startRun = function (perId, only) { const sc = only || S.pendingScene; S.pendingScene = null; return _startRun(perId, sc); };
 
 /* ---------- arranque ---------- */
 (async function () {
   loadP(); updCount();
   await loadData();
-  $('#foot').textContent = DB.source === 'planilla' ? 'Contenido conectado a la planilla de Google Sheets' : 'Contenido: copia de respaldo (no se pudo leer la planilla)';
+  $('#foot').innerHTML = DB.source === 'planilla' ? 'Contenido conectado a la planilla de Google Sheets'
+    : DB.source === 'cache' ? `No se pudo leer la planilla: se muestra la última versión guardada (${new Date(DB.cacheT).toLocaleString('es-AR')}).<button onclick="location.reload()">Reintentar</button>`
+    : 'No se pudo leer la planilla: se muestra la copia de respaldo.<button onclick="location.reload()">Reintentar</button>';
   render();
 })();
 </script>

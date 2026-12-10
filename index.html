@@ -1,0 +1,787 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ÁGORA: Crónicas de la Crisis</title>
+<meta name="description" content="Juego de filosofía, economía y política situada: atravesá crisis históricas y aprendé a pensar con 45 pensadores.">
+<meta name="theme-color" content="#0A0D14">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700;800&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#0A0D14; --bg2:#121721; --card:#1A2232; --line:rgba(255,255,255,.10);
+  --gold:#FBBF24; --gold2:#D97706; --text:#E7E5E4; --muted:#A8A29E;
+  --parch1:#FBF8F1; --parch2:#EAE0C8; --ink:#1C1917;
+  --lib:#38BDF8; --vida:#34D399; --orden:#FBBF24; --etica:#FB7185;
+  --ok:#34D399; --bad:#FB7185;
+  --serif:'Cinzel',Georgia,'Times New Roman',serif;
+  --sans:'Inter',system-ui,-apple-system,'Segoe UI',Roboto,sans-serif;
+  --r:18px;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth}
+body{background:var(--bg);color:var(--text);font-family:var(--sans);min-height:100vh;
+  background-image:radial-gradient(circle at 50% -10%,rgba(217,119,6,.12),transparent 60%);-webkit-font-smoothing:antialiased}
+button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
+img{display:block;max-width:100%}
+.serif{font-family:var(--serif)}
+.muted{color:var(--muted)}
+.wrap{max-width:1180px;margin:0 auto;padding:0 18px}
+
+/* ---------- Header ---------- */
+.top{position:sticky;top:0;z-index:40;background:rgba(10,13,20,.88);backdrop-filter:blur(12px);border-bottom:1px solid var(--line)}
+.top .wrap{display:flex;align-items:center;justify-content:space-between;gap:10px;height:62px}
+.brand{display:flex;align-items:center;gap:10px;text-align:left}
+.logo{width:38px;height:38px;border-radius:11px;padding:2px;background:linear-gradient(135deg,var(--gold),#BE123C)}
+.logo span{display:flex;width:100%;height:100%;border-radius:9px;background:var(--bg);align-items:center;justify-content:center;font-family:var(--serif);font-weight:800;color:var(--gold);font-size:18px}
+.brand b{font-family:var(--serif);letter-spacing:.14em;color:var(--gold);font-size:14px;display:block;line-height:1.1}
+.brand small{font-size:10px;letter-spacing:.12em;text-transform:uppercase;color:var(--muted)}
+.nav{display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end}
+.nav button{padding:8px 12px;border-radius:12px;font-size:12px;font-weight:600;border:1px solid var(--line);background:rgba(255,255,255,.04);transition:.2s}
+.nav button:hover,.nav button.on{border-color:rgba(251,191,36,.5);color:var(--gold);background:rgba(251,191,36,.08)}
+@media(max-width:640px){.brand small{display:none}.nav button .lbl{display:none}.nav button{padding:8px 10px}}
+
+/* ---------- Generic ---------- */
+main{padding:22px 0 60px}
+.enter{animation:enter .45s cubic-bezier(.2,.7,.2,1) both}
+@keyframes enter{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
+.kicker{font-size:11px;letter-spacing:.18em;text-transform:uppercase;color:var(--gold);font-weight:700}
+h1.big{font-family:var(--serif);font-size:clamp(30px,6vw,64px);line-height:1.05;letter-spacing:.04em}
+h2.t{font-family:var(--serif);font-size:clamp(22px,3.4vw,32px);line-height:1.15}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;padding:13px 22px;border-radius:14px;font-weight:700;font-size:14px;transition:.2s}
+.btn-gold{background:linear-gradient(135deg,var(--gold),var(--gold2));color:#1C1006;box-shadow:0 8px 24px rgba(217,119,6,.3)}
+.btn-gold:hover{transform:translateY(-2px);box-shadow:0 12px 30px rgba(217,119,6,.45)}
+.btn-ghost{border:1px solid rgba(255,255,255,.2);background:rgba(255,255,255,.05)}
+.btn-ghost:hover{border-color:var(--gold);color:var(--gold)}
+.panel{background:rgba(18,23,33,.9);border:1px solid var(--line);border-radius:var(--r)}
+.chip{display:inline-flex;align-items:center;gap:6px;padding:4px 10px;border-radius:999px;font-size:11px;font-weight:700;letter-spacing:.04em;background:rgba(0,0,0,.55);border:1px solid rgba(251,191,36,.35);color:var(--gold)}
+
+/* ---------- Portraits (foto o monograma) ---------- */
+.pt{position:relative;overflow:hidden;border-radius:14px;background:var(--c,#334155);flex-shrink:0}
+.pt .mono{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-family:var(--serif);font-weight:800;color:rgba(255,255,255,.88);font-size:var(--fs,18px);letter-spacing:.04em;
+  background:radial-gradient(circle at 50% 30%,rgba(255,255,255,.18),transparent 65%)}
+.pt img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:50% 25%}
+.pt.round{border-radius:50%}
+
+/* ---------- Home ---------- */
+.home{position:relative;min-height:calc(100vh - 62px);margin-top:-22px;display:flex;align-items:flex-end;overflow:hidden}
+.slides{position:absolute;inset:0}
+.slides .sl{position:absolute;inset:0;opacity:0;transition:opacity 1.8s ease}
+.slides .sl.on{opacity:1}
+.slides .sl img{width:100%;height:100%;object-fit:cover;animation:kb 18s ease-in-out infinite alternate}
+.home:after{content:"";position:absolute;inset:0;background:linear-gradient(to top,var(--bg) 8%,rgba(10,13,20,.72) 45%,rgba(10,13,20,.35))}
+.home .wrap{position:relative;z-index:2;padding-bottom:9vh;width:100%}
+.home p.lead{max-width:640px;font-size:clamp(15px,2vw,18px);line-height:1.6;color:#D6D3D1;margin:16px 0 26px}
+.home .cta{display:flex;flex-wrap:wrap;gap:10px}
+.home .facts{display:flex;flex-wrap:wrap;gap:18px;margin-top:28px;font-size:13px;color:var(--muted)}
+.home .facts b{color:var(--text);font-size:20px;font-family:var(--serif);display:block}
+@keyframes kb{from{transform:scale(1.02)}to{transform:scale(1.14) translate(-1.5%,-1%)}}
+
+/* ---------- Selección ---------- */
+.genders{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;margin-top:22px}
+@media(max-width:720px){.genders{grid-template-columns:1fr}}
+.gcard{position:relative;border-radius:var(--r);overflow:hidden;min-height:230px;border:1px solid var(--line);text-align:left;transition:.25s;background:var(--card)}
+.gcard:hover{transform:translateY(-4px);border-color:rgba(251,191,36,.6)}
+.gcard .faces{position:absolute;inset:0;display:flex}
+.gcard .faces .pt{flex:1;border-radius:0;height:100%}
+.gcard:after{content:"";position:absolute;inset:0;background:linear-gradient(to top,rgba(10,13,20,.95),rgba(10,13,20,.15) 70%)}
+.gcard .lab{position:absolute;left:18px;bottom:16px;z-index:2}
+.gcard .lab b{font-family:var(--serif);font-size:24px;display:block}
+.roles{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:14px;margin-top:20px}
+.rcard{text-align:left;border-radius:var(--r);overflow:hidden;background:var(--card);border:1px solid var(--line);transition:.25s;display:flex;flex-direction:column}
+.rcard:hover{transform:translateY(-4px);border-color:rgba(251,191,36,.6);box-shadow:0 14px 34px rgba(0,0,0,.4)}
+.rcard .pt{border-radius:0;aspect-ratio:4/3.4;width:100%}
+.rcard .body{padding:14px 16px 16px;display:flex;flex-direction:column;gap:6px;flex:1}
+.rcard h3{font-family:var(--serif);font-size:19px}
+.rcard .rol{font-size:12px;color:var(--gold);font-weight:700}
+.rcard p{font-size:13px;line-height:1.5;color:#D6D3D1}
+.rcard .go{margin-top:auto;padding-top:8px;font-size:12px;color:var(--gold);font-weight:700}
+@media(max-width:560px){.roles{grid-template-columns:1fr 1fr;gap:10px}.rcard .pt{aspect-ratio:1/1}.rcard .body{padding:10px 12px 12px}.rcard h3{font-size:16px}.rcard p{font-size:12px;display:-webkit-box;-webkit-line-clamp:4;-webkit-box-orient:vertical;overflow:hidden}.gcard{min-height:150px}}
+
+/* ---------- Ronda ---------- */
+.progress{display:flex;gap:5px;margin-bottom:14px}
+.progress i{flex:1;height:4px;border-radius:4px;background:rgba(255,255,255,.12);transition:.4s}
+.progress i.done{background:var(--gold2)}
+.progress i.now{background:var(--gold)}
+.hero{position:relative;border-radius:22px;overflow:hidden;min-height:clamp(300px,52vh,520px);display:flex;align-items:flex-end;border:1px solid rgba(251,191,36,.25);
+  background:linear-gradient(160deg,#1E293B,#78350F)}
+.hero .bgimg{position:absolute;inset:0}
+.hero .bgimg img{width:100%;height:100%;object-fit:cover;animation:kb 24s ease-in-out infinite alternate}
+.hero:after{content:"";position:absolute;inset:0;background:linear-gradient(to top,rgba(10,13,20,.97) 10%,rgba(10,13,20,.55) 50%,rgba(10,13,20,.05))}
+.hero .cap{position:relative;z-index:2;padding:22px;max-width:820px}
+.hero .cap h2{margin:10px 0 10px}
+.hero .cap p{font-size:clamp(14px,1.7vw,16px);line-height:1.6;color:#F5F5F4}
+.who{display:flex;align-items:center;gap:10px;margin-top:14px}
+.who .pt{width:42px;height:42px}
+.who small{font-size:12px;color:var(--muted)} .who b{font-size:13px;display:block}
+.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;padding:14px;margin:14px 0}
+@media(max-width:640px){.stats{grid-template-columns:repeat(2,1fr)}}
+.stat .row{display:flex;justify-content:space-between;font-size:12px;font-weight:700;margin-bottom:6px}
+.stat .bar{height:7px;border-radius:7px;background:rgba(255,255,255,.1);overflow:hidden}
+.stat .bar i{display:block;height:100%;border-radius:7px;transition:width .8s cubic-bezier(.2,.7,.2,1)}
+.layout{display:grid;grid-template-columns:1fr 340px;gap:16px;align-items:start}
+@media(max-width:920px){.layout{grid-template-columns:1fr}}
+.layout>*{min-width:0}
+.q{font-size:12px;letter-spacing:.14em;text-transform:uppercase;color:var(--gold);font-weight:700;margin:4px 0 10px}
+.opt{width:100%;text-align:left;display:flex;gap:14px;align-items:flex-start;padding:15px;border-radius:16px;border:1px solid var(--line);background:rgba(10,13,20,.7);margin-bottom:10px;transition:.2s}
+.opt:hover{border-color:var(--gold);background:var(--card);transform:translateX(3px)}
+.opt .pt{width:52px;height:52px}
+.opt h4{font-size:15px;line-height:1.35;margin-bottom:4px}
+.opt p{font-size:13px;line-height:1.5;color:#D6D3D1}
+.opt .tag{font-size:10px;font-weight:800;letter-spacing:.12em;color:var(--gold);text-transform:uppercase}
+.dispute{padding:14px}
+.dispute .head{display:flex;justify-content:space-between;align-items:baseline;margin-bottom:10px}
+.anchor{background:linear-gradient(165deg,var(--parch1),var(--parch2));color:var(--ink);border-radius:14px;padding:12px;display:flex;gap:12px;margin-bottom:10px;text-align:left;width:100%;border:1px solid rgba(180,83,9,.4);transition:.2s}
+.anchor:hover{transform:translateY(-2px);box-shadow:0 10px 24px rgba(251,191,36,.2)}
+.anchor .pt{width:60px;height:72px;border-radius:10px}
+.anchor b{font-family:var(--serif);font-size:13px;letter-spacing:.06em}
+.anchor .cc{font-size:11px;font-weight:700;color:#92400E;display:block;margin:2px 0 4px}
+.anchor p{font-size:12px;line-height:1.45;color:#44403C}
+@media(max-width:920px){.dispute .list{display:flex;gap:10px;overflow-x:auto;scroll-snap-type:x mandatory;padding-bottom:6px}.dispute .anchor{min-width:270px;scroll-snap-align:start;margin:0}}
+.result{padding:18px}
+.result .top2{display:flex;gap:14px;align-items:center;margin-bottom:12px}
+.result .top2 .pt{width:70px;height:70px}
+.deltas{display:flex;flex-wrap:wrap;gap:6px;margin:10px 0}
+.delta{font-size:12px;font-weight:700;padding:4px 10px;border-radius:999px;background:rgba(255,255,255,.07)}
+.delta.up{color:var(--ok)} .delta.down{color:var(--bad)}
+.lesson{margin:12px 0;padding:14px;border-radius:14px;background:rgba(56,189,248,.07);border:1px solid rgba(56,189,248,.3)}
+.lesson small{font-size:10px;letter-spacing:.14em;text-transform:uppercase;font-weight:800;color:var(--lib)}
+.lesson p{font-size:14px;line-height:1.6;margin-top:4px;color:#FEF3C7}
+details.others{margin:8px 0 14px;font-size:13px}
+details.others summary{cursor:pointer;color:var(--gold);font-weight:600}
+details.others div{margin-top:8px;padding:10px 12px;border-left:2px solid var(--line);color:#D6D3D1;line-height:1.5}
+
+/* Quiz */
+.quote{position:relative;padding:clamp(24px,5vw,48px);border-radius:22px;overflow:hidden;background:linear-gradient(160deg,#1A2232,#0A0D14);border:1px solid rgba(251,191,36,.3);text-align:center}
+.quote:before{content:"“";position:absolute;top:-30px;left:14px;font-family:Georgia,serif;font-size:220px;color:rgba(251,191,36,.12);line-height:1}
+.quote blockquote{position:relative;font-family:Georgia,'Times New Roman',serif;font-style:italic;font-size:clamp(19px,2.8vw,28px);line-height:1.45;max-width:820px;margin:14px auto 0}
+.choices{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-top:16px}
+@media(max-width:820px){.choices{grid-template-columns:repeat(2,1fr)}}
+.choice{border-radius:16px;overflow:hidden;background:var(--card);border:2px solid var(--line);transition:.2s;text-align:center}
+.choice:hover:not([disabled]){border-color:var(--gold);transform:translateY(-3px)}
+.choice .pt{border-radius:0;width:100%;aspect-ratio:1/1.05}
+.choice b{display:block;font-family:var(--serif);font-size:14px;padding:10px 6px 2px}
+.choice small{display:block;font-size:11px;color:var(--muted);padding-bottom:10px}
+.choice.ok{border-color:var(--ok);box-shadow:0 0 0 3px rgba(52,211,153,.25)}
+.choice.bad{border-color:var(--bad);opacity:.75}
+.choice.dim{opacity:.45}
+.vfbtns{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:16px}
+.vfbtns button{padding:22px;border-radius:18px;font-family:var(--serif);font-size:22px;font-weight:800;border:2px solid var(--line);background:var(--card);transition:.2s}
+.vfbtns button:hover:not([disabled]){border-color:var(--gold);transform:translateY(-3px)}
+.vfbtns .ok{border-color:var(--ok);color:var(--ok)} .vfbtns .bad{border-color:var(--bad);color:var(--bad)}
+.verdict{font-family:var(--serif);font-size:22px;margin-bottom:6px}
+.verdict.ok{color:var(--ok)} .verdict.bad{color:var(--bad)}
+.src{font-size:12px;color:var(--muted);margin-top:6px}
+.score{font-size:12px;font-weight:700;color:var(--muted)}
+
+/* Resumen */
+.sum{max-width:860px;margin:0 auto;text-align:center}
+.sum .grid4{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin:20px 0}
+@media(max-width:640px){.sum .grid4{grid-template-columns:repeat(2,1fr)}}
+.sum .box{padding:16px;border-radius:16px;background:var(--card);border:1px solid var(--line)}
+.sum .box b{display:block;font-family:var(--serif);font-size:26px}
+.sum .box small{font-size:11px;color:var(--muted);text-transform:uppercase;letter-spacing:.1em}
+
+/* Línea del tiempo */
+.tl-head{display:flex;justify-content:space-between;align-items:end;gap:12px;flex-wrap:wrap;margin-bottom:16px}
+.tl-nav{display:flex;gap:8px}
+.tl-nav button{width:42px;height:42px;border-radius:12px;border:1px solid var(--line);background:var(--card);font-size:18px}
+.tl{position:relative;overflow-x:auto;scroll-snap-type:x proximity;padding:20px 4px 26px;scrollbar-width:thin}
+.tl-track{display:flex;align-items:center;gap:16px;min-height:430px;position:relative;width:max-content;padding:0 30px}
+.tl-track:before{content:"";position:absolute;left:0;right:0;top:50%;height:2px;background:linear-gradient(90deg,transparent,rgba(251,191,36,.5) 3%,rgba(251,191,36,.5) 97%,transparent)}
+.tl-era{position:relative;writing-mode:vertical-rl;transform:rotate(180deg);font-family:var(--serif);font-size:13px;letter-spacing:.2em;color:var(--gold);padding:14px 6px;border:1px solid rgba(251,191,36,.35);border-radius:10px;background:var(--bg)}
+.tl-ev{position:relative;scroll-snap-align:center;width:250px;border-radius:16px;overflow:hidden;background:var(--card);border:1px solid var(--line);align-self:flex-start}
+.tl-ev.down{align-self:flex-end}
+.tl-ev.play{border-color:rgba(251,191,36,.55)}
+.tl-ev.soon{opacity:.55;filter:grayscale(.8)}
+.tl-ev .thumb{height:120px;position:relative;background:linear-gradient(160deg,#1E293B,#78350F)}
+.tl-ev .thumb img{width:100%;height:100%;object-fit:cover}
+.tl-ev .b{padding:12px 14px 14px}
+.tl-ev .yr{font-size:11px;font-weight:800;color:var(--gold);letter-spacing:.08em}
+.tl-ev h4{font-family:var(--serif);font-size:15px;margin:4px 0 6px;line-height:1.25}
+.tl-ev p{font-size:12px;line-height:1.5;color:#D6D3D1}
+.tl-ev .btn{padding:8px 14px;font-size:12px;margin-top:10px}
+.tl-pe{position:relative;scroll-snap-align:center;display:flex;flex-direction:column;align-items:center;gap:6px;width:96px;text-align:center;transition:.2s}
+.tl-pe:hover{transform:scale(1.06)}
+.tl-pe .pt{width:74px;height:74px;border:2px solid rgba(251,191,36,.6);box-shadow:0 0 0 5px var(--bg)}
+.tl-pe b{font-size:12px;font-family:var(--serif)} .tl-pe small{font-size:10px;color:var(--muted)}
+.tl-pe.up{margin-bottom:150px} .tl-pe.dn{margin-top:150px}
+
+/* Galería */
+.filters{display:flex;gap:8px;flex-wrap:wrap;margin:14px 0 18px}
+.filters button{padding:7px 14px;border-radius:999px;border:1px solid var(--line);font-size:12px;font-weight:600}
+.filters button.on{border-color:var(--gold);color:var(--gold);background:rgba(251,191,36,.08)}
+.gal{display:grid;grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:12px}
+.gcell{border-radius:16px;overflow:hidden;background:var(--card);border:1px solid var(--line);text-align:left;transition:.2s}
+.gcell:hover{transform:translateY(-3px);border-color:var(--gold)}
+.gcell .pt{border-radius:0;width:100%;aspect-ratio:1/1.1}
+.gcell .b{padding:10px 12px 12px}
+.gcell b{font-family:var(--serif);font-size:14px;display:block}
+.gcell small{font-size:11px;color:var(--muted)}
+.gcell .seen{font-size:10px;font-weight:800;color:var(--ok);letter-spacing:.08em}
+.gcell.new .pt{filter:grayscale(.7) brightness(.8)}
+
+/* Modal */
+.modal{position:fixed;inset:0;z-index:60;display:flex;align-items:flex-start;justify-content:center;padding:4vh 14px;overflow-y:auto}
+.modal.hidden{display:none}
+.modal .bgk{position:fixed;inset:0;background:rgba(0,0,0,.8);backdrop-filter:blur(4px)}
+.modal .box{position:relative;width:100%;max-width:760px;background:var(--bg2);border:1px solid rgba(251,191,36,.35);border-radius:22px;overflow:hidden;animation:enter .35s both}
+.modal .close{position:absolute;top:12px;right:12px;z-index:3;width:36px;height:36px;border-radius:50%;background:rgba(0,0,0,.6);border:1px solid var(--line);font-size:16px}
+.ficha{display:grid;grid-template-columns:240px 1fr}
+@media(max-width:640px){.ficha{grid-template-columns:1fr}}
+.ficha .pt{border-radius:0;min-height:300px;--fs:44px}
+.ficha .b{padding:24px}
+.ficha h3{font-family:var(--serif);font-size:26px;margin:6px 0 2px}
+.ficha .meta{font-size:13px;color:var(--muted)}
+.ficha .idea{margin:16px 0;font-size:15px;line-height:1.6}
+.ficha .fr{padding:12px 14px;border-radius:12px;background:var(--card);margin-bottom:8px;font-family:Georgia,serif;font-style:italic;font-size:14px;line-height:1.5}
+.ficha .fr small{display:block;font-family:var(--sans);font-style:normal;font-size:11px;color:var(--muted);margin-top:6px}
+.diary{padding:22px}
+.dentry{display:flex;gap:12px;padding:14px;border-radius:14px;background:var(--card);border:1px solid var(--line);margin-bottom:10px}
+.dentry .pt{width:46px;height:46px}
+.dentry b{font-size:12px;color:var(--gold)} .dentry small{font-size:11px;color:var(--muted)}
+.dentry p{font-size:14px;line-height:1.55;margin-top:4px}
+footer{padding:26px 0 30px;text-align:center;font-size:11px;color:#78716C}
+.loader{min-height:70vh;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:16px}
+.spin{width:44px;height:44px;border-radius:50%;border:3px solid rgba(251,191,36,.2);border-top-color:var(--gold);animation:sp 1s linear infinite}
+@keyframes sp{to{transform:rotate(360deg)}}
+@media (prefers-reduced-motion: reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<header class="top">
+  <div class="wrap">
+    <button class="brand" onclick="go('home')" aria-label="Inicio">
+      <div class="logo"><span>Á</span></div>
+      <div><b>ÁGORA</b><small>Crónicas de la Crisis</small></div>
+    </button>
+    <nav class="nav" id="nav">
+      <button data-s="select" onclick="go('select')">⚔️ <span class="lbl">Jugar</span></button>
+      <button data-s="timeline" onclick="go('timeline')">🕰️ <span class="lbl">Línea del tiempo</span></button>
+      <button data-s="gallery" onclick="go('gallery')">🏛️ <span class="lbl">Pensadores</span></button>
+      <button onclick="openDiary()">📖 <span class="lbl">Diario</span> (<span id="dcount">0</span>)</button>
+    </nav>
+  </div>
+</header>
+
+<main id="app"><div class="loader"><div class="spin"></div><span class="muted">Cargando el ágora…</span></div></main>
+<footer id="foot"></footer>
+
+<div id="modal" class="modal hidden" role="dialog" aria-modal="true">
+  <div class="bgk" onclick="closeModal()"></div>
+  <div class="box" id="mbox"></div>
+</div>
+
+<script src="datos-respaldo.js"></script>
+<script>
+/* =========================================================
+   CONFIGURACIÓN: id de la planilla de Google Sheets
+   ========================================================= */
+const SHEET_ID = '1T2F_KAyeBAhJphTPsjX8Xd46uPX1anwo6cT1Ofz9r_Q';
+const TABS = ['Personajes','Escenarios','Pensadores','Decisiones','Frases','VerdaderoFalso','LineaDeTiempo'];
+const STORE = 'agora_cronicas_v3';
+
+/* ---------- utilidades ---------- */
+const $ = s => document.querySelector(s);
+const norm = v => String(v ?? '').trim();
+const idn = v => norm(v).toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g,'').replace(/\s+/g,'_');
+const list = v => norm(v).split(/[,;]/).map(idn).filter(Boolean);
+const isOn = v => !/^no$/i.test(norm(v));
+const num = v => { const n = parseFloat(String(v ?? '').replace(',', '.')); return isNaN(n) ? null : n; };
+const esc = v => norm(v).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const shuffle = a => { a = a.slice(); for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
+const pickOne = a => a[Math.floor(Math.random() * a.length)];
+const uniq = a => [...new Set(a)];
+const clamp = v => Math.max(0, Math.min(100, v));
+const fmtY = y => y == null ? '' : (y < 0 ? `${-y} a.C.` : `${y}`);
+function fmtRange(a, b) {
+  if (a == null) return '';
+  if (b == null || a === b) return fmtY(a);
+  if (a < 0 && b < 0) return `${-a}–${-b} a.C.`;
+  return `${fmtY(a)}–${fmtY(b)}`;
+}
+function genderKey(v) { const g = idn(v); if (g.startsWith('fem')) return 'f'; if (g.startsWith('mas')) return 'm'; return 'nb'; }
+const GENDERS = { f: 'Femenino', m: 'Masculino', nb: 'No binarie' };
+function hue(id) { let h = 0; for (const c of id) h = (h * 31 + c.charCodeAt(0)) % 360; return `hsl(${h} 38% 32%)`; }
+function initials(name) { const w = norm(name).split(/\s+/).filter(Boolean); return (w.length > 1 ? w[0][0] + w[w.length - 1][0] : norm(name).slice(0, 3)).toUpperCase(); }
+
+/* Convierte links de Drive en links de imagen directa; si la celda está vacía, usa la carpeta img/ */
+function imgUrl(raw, folder, id) {
+  const u = norm(raw);
+  if (!u) return `img/${folder}/${id}.webp`;
+  const m = u.match(/drive\.google\.com\/(?:file\/d\/|open\?id=|uc\?(?:export=\w+&)?id=)([\w-]+)/);
+  if (m) return `https://lh3.googleusercontent.com/d/${m[1]}`;
+  return u;
+}
+/* Retrato: monograma de fondo + foto encima (si la foto falla, queda el monograma) */
+function portrait(src, name, id, cls = '', fs) {
+  return `<div class="pt ${cls}" style="--c:${hue(id || name)};${fs ? `--fs:${fs}px` : ''}">
+    <span class="mono">${esc(initials(name))}</span>
+    ${src ? `<img src="${esc(src)}" alt="${esc(name)}" loading="lazy" decoding="async" onerror="this.remove()">` : ''}
+  </div>`;
+}
+const penPt = (p, cls, fs) => portrait(p.foto, p.nombre, p.id, cls, fs);
+const perPt = (p, cls, fs) => portrait(p.foto, p.nombre, p.id, cls, fs);
+
+/* ---------- lectura de datos ---------- */
+function parseCSV(t) {
+  const rows = []; let row = [], f = '', q = false;
+  for (let i = 0; i < t.length; i++) {
+    const c = t[i];
+    if (q) { if (c === '"') { if (t[i + 1] === '"') { f += '"'; i++; } else q = false; } else f += c; }
+    else if (c === '"') q = true;
+    else if (c === ',') { row.push(f); f = ''; }
+    else if (c === '\n' || c === '\r') { if (c === '\r' && t[i + 1] === '\n') i++; row.push(f); rows.push(row); row = []; f = ''; }
+    else f += c;
+  }
+  if (f !== '' || row.length) { row.push(f); rows.push(row); }
+  return rows;
+}
+async function fetchTab(name) {
+  const url = `https://docs.google.com/spreadsheets/d/${SHEET_ID}/gviz/tq?tqx=out:csv&headers=1&sheet=${encodeURIComponent(name)}&t=${Date.now()}`;
+  const ctrl = new AbortController(); const to = setTimeout(() => ctrl.abort(), 9000);
+  try {
+    const r = await fetch(url, { signal: ctrl.signal });
+    if (!r.ok) throw new Error('HTTP ' + r.status);
+    const t = await r.text();
+    if (/^\s*</.test(t)) throw new Error('sin acceso');
+    return parseCSV(t);
+  } finally { clearTimeout(to); }
+}
+function toObjs(rows) {
+  if (!rows || !rows.length) return [];
+  const h = rows[0].map(idn);
+  return rows.slice(1).filter(r => r.some(c => norm(c))).map(r => Object.fromEntries(h.map((k, i) => [k, r[i] ?? ''])));
+}
+
+const DB = { per: [], esc: new Map(), pen: new Map(), dec: new Map(), frases: [], vf: [], linea: [], source: '' };
+function buildDB(raw) {
+  const T = k => toObjs(raw[k]);
+  DB.pen = new Map(T('Pensadores').filter(r => idn(r.id) && isOn(r.activo)).map(r => {
+    const id = idn(r.id);
+    return [id, { id, nombre: norm(r.nombre) || id, completo: norm(r.nombre_completo) || norm(r.nombre), nac: num(r.nacimiento), muer: num(r.muerte),
+      epoca: norm(r.epoca), corriente: norm(r.corriente), concepto: norm(r.concepto_clave), idea: norm(r.idea_central), foto: imgUrl(r.foto_url, 'pensadores', id) }];
+  }));
+  const escAll = T('Escenarios').filter(r => idn(r.id)).map(r => {
+    const id = idn(r.id);
+    return { id, on: isOn(r.activo), orden: num(r.orden) ?? 99, titulo: norm(r.titulo), epoca: norm(r.epoca), anio: num(r.anio),
+      img: imgUrl(r.imagen_url, 'escenarios', id), ctx: { f: norm(r.contexto_femenino), m: norm(r.contexto_masculino), nb: norm(r.contexto_no_binarie) },
+      pens: list(r.pensadores).filter(p => DB.pen.has(p)) };
+  });
+  DB.esc = new Map(escAll.map(e => [e.id, e]));
+  DB.dec = new Map();
+  T('Decisiones').forEach(r => {
+    const e = idn(r.escenario_id), p = idn(r.pensador_id); if (!e || !DB.pen.has(p)) return;
+    if (!DB.dec.has(e)) DB.dec.set(e, []);
+    DB.dec.get(e).push({ esc: e, pen: p, opcion: norm(r.opcion), postura: norm(r.postura), devolucion: norm(r.devolucion), leccion: norm(r.leccion),
+      fx: { libertad: num(r.libertad) || 0, vida: num(r.vida) || 0, orden: num(r.orden) || 0, etica: num(r.etica) || 0 } });
+  });
+  DB.per = T('Personajes').filter(r => idn(r.id) && isOn(r.activo)).map(r => {
+    const id = idn(r.id);
+    return { id, g: genderKey(r.genero), nombre: norm(r.nombre), rol: norm(r.rol), desc: norm(r.descripcion), principal: idn(r.escenario_principal),
+      foto: imgUrl(r.foto_url, 'personajes', id), prio: list(r.pensadores_prioritarios) };
+  });
+  DB.frases = T('Frases').filter(r => /^s[ií]$/i.test(norm(r.verificada)) && DB.pen.has(idn(r.autor_id)) && norm(r.cita_textual))
+    .map(r => ({ id: 'fr_' + (idn(r.id) || idn(r.cita_textual).slice(0, 30)), cita: norm(r.cita_textual), autor: idn(r.autor_id),
+      dis: [r.distractor_1, r.distractor_2, r.distractor_3].map(idn).filter(x => DB.pen.has(x) && x !== idn(r.autor_id)), fuente: norm(r.obra_fuente) }));
+  DB.vf = T('VerdaderoFalso').filter(r => norm(r.afirmacion) && /^[vf]/i.test(norm(r.respuesta)))
+    .map(r => ({ id: 'vf_' + (idn(r.id) || idn(r.afirmacion).slice(0, 30)), txt: norm(r.afirmacion), v: /^v/i.test(norm(r.respuesta)), exp: norm(r.explicacion), pen: idn(r.pensador_id) }))
+    .filter(x => !x.pen || DB.pen.has(x.pen));
+  DB.linea = T('LineaDeTiempo').filter(r => norm(r.hecho)).map(r => ({ a: num(r.anio_inicio), b: num(r.anio_fin), hecho: norm(r.hecho), desc: norm(r.descripcion), esc: idn(r.escenario_id) }))
+    .filter(x => x.a != null);
+}
+async function loadData() {
+  try {
+    const res = await Promise.all(TABS.map(fetchTab));
+    const raw = {}; TABS.forEach((t, i) => raw[t] = res[i]);
+    buildDB(raw); DB.source = 'planilla';
+    if (!DB.pen.size || !DB.esc.size) throw new Error('planilla vacía');
+  } catch (e) {
+    console.warn('No se pudo leer la planilla, uso el respaldo:', e.message);
+    buildDB(window.AGORA_RESPALDO || {}); DB.source = 'respaldo';
+  }
+}
+const activeScenes = () => [...DB.esc.values()].filter(e => e.on && (DB.dec.get(e.id) || []).length).sort((a, b) => a.orden - b.orden);
+
+/* ---------- progreso guardado ---------- */
+let P = { g: null, per: null, met: {}, quiz: {}, diary: [], best: 0, runs: 0 };
+function loadP() { try { const s = JSON.parse(localStorage.getItem(STORE)); if (s) P = Object.assign(P, s); } catch (e) {} }
+function saveP() { try { localStorage.setItem(STORE, JSON.stringify(P)); } catch (e) {} updCount(); }
+function updCount() { $('#dcount').textContent = P.diary.length; }
+
+/* ---------- estado ---------- */
+let S = { screen: 'home', g: null, run: null, filter: 'Todas' };
+let slideTimer = null;
+function go(screen, opts = {}) {
+  S.screen = screen; Object.assign(S, opts);
+  if (screen === 'select' && !opts.keepG) S.g = null;
+  render(); window.scrollTo({ top: 0, behavior: 'smooth' });
+}
+function render() {
+  clearInterval(slideTimer);
+  document.querySelectorAll('#nav button[data-s]').forEach(b => b.classList.toggle('on', b.dataset.s === S.screen || (S.screen === 'run' && b.dataset.s === 'select')));
+  const v = { home: vHome, select: vSelect, run: vRun, timeline: vTimeline, gallery: vGallery }[S.screen] || vHome;
+  $('#app').innerHTML = `<div class="enter">${v()}</div>`;
+  if (S.screen === 'home') startSlides();
+  if (S.screen === 'timeline') initTimeline();
+}
+
+/* ---------- INICIO ---------- */
+function vHome() {
+  const scenes = activeScenes();
+  const per = DB.per.find(p => p.id === P.per);
+  const known = uniq([...Object.keys(P.met), ...Object.keys(P.quiz)]).filter(id => DB.pen.has(id)).length;
+  return `<section class="home">
+    <div class="slides">${scenes.map((s, i) => `<div class="sl ${i ? '' : 'on'}"><img src="${esc(s.img)}" alt="" onerror="this.remove()"></div>`).join('')}</div>
+    <div class="wrap">
+      <div class="kicker">Filosofía · Economía · Política situada</div>
+      <h1 class="big" style="margin-top:10px">ÁGORA<br><span style="font-size:.5em;color:var(--gold)">Crónicas de la Crisis</span></h1>
+      <p class="lead">Elegí quién sos, entrá a una crisis histórica y decidí. Cada postura tiene detrás un pensador, y cada decisión mueve la balanza entre libertad, vida, orden y ética.</p>
+      <div class="cta">
+        ${per ? `<button class="btn btn-gold" onclick="startRun('${per.id}')">▶ Seguir como ${esc(per.nombre)}</button>
+                 <button class="btn btn-ghost" onclick="go('select')">Elegir otro personaje</button>`
+              : `<button class="btn btn-gold" onclick="go('select')">▶ Empezar a jugar</button>`}
+        <button class="btn btn-ghost" onclick="go('timeline')">🕰️ Línea del tiempo</button>
+      </div>
+      <div class="facts">
+        <div><b>${scenes.length}</b>escenarios</div>
+        <div><b>${DB.pen.size}</b>pensadores</div>
+        <div><b>${known}/${DB.pen.size}</b>descubiertos</div>
+        ${P.best ? `<div><b>${P.best}</b>mejor puntaje</div>` : ''}
+      </div>
+    </div>
+  </section>`;
+}
+function startSlides() {
+  const sl = document.querySelectorAll('.slides .sl'); if (sl.length < 2) return;
+  let i = 0; slideTimer = setInterval(() => { sl[i].classList.remove('on'); i = (i + 1) % sl.length; sl[i].classList.add('on'); }, 6000);
+}
+
+/* ---------- SELECCIÓN ---------- */
+function vSelect() {
+  if (!S.g) {
+    return `<div class="wrap">
+      <div class="kicker">Paso 1 · Perspectiva situada</div>
+      <h2 class="t" style="margin-top:8px">¿Desde qué lugar vas a vivir la historia?</h2>
+      <p class="muted" style="margin-top:8px;max-width:640px;line-height:1.6">No entrás como espectador: cada crisis cambia según tu género y tu posición social.</p>
+      <div class="genders">${Object.entries(GENDERS).map(([k, l]) => {
+        const ps = DB.per.filter(p => p.g === k).slice(0, 4);
+        return `<button class="gcard" onclick="S.g='${k}';render()">
+          <div class="faces">${ps.map(p => perPt(p, '', 22)).join('')}</div>
+          <div class="lab"><b>${l}</b><span class="muted" style="font-size:13px">${ps.length} personajes</span></div>
+        </button>`;
+      }).join('')}</div>
+    </div>`;
+  }
+  const ps = DB.per.filter(p => p.g === S.g);
+  return `<div class="wrap">
+    <button class="muted" style="font-size:13px" onclick="S.g=null;render()">← Cambiar género</button>
+    <div class="kicker" style="margin-top:12px">Paso 2 · ${GENDERS[S.g]}</div>
+    <h2 class="t" style="margin-top:8px">Elegí tu personaje</h2>
+    <div class="roles">${ps.map(p => {
+      const e = DB.esc.get(p.principal);
+      return `<button class="rcard" onclick="startRun('${p.id}')">
+        ${perPt(p, '', 34)}
+        <div class="body">
+          <span class="rol">${esc(p.rol)}</span>
+          <h3>${esc(p.nombre)}</h3>
+          <p>${esc(p.desc)}</p>
+          <span class="go">${e ? `Empieza en: ${esc(e.titulo)} →` : 'Jugar →'}</span>
+        </div>
+      </button>`;
+    }).join('') || '<p class="muted">Todavía no hay personajes cargados para este género.</p>'}</div>
+  </div>`;
+}
+
+/* ---------- PARTIDA ---------- */
+function startRun(perId, onlyScene) {
+  const per = DB.per.find(p => p.id === perId); if (!per) return go('select');
+  P.per = per.id; P.g = per.g; saveP();
+  let scenes = activeScenes();
+  if (onlyScene) scenes = scenes.filter(s => s.id === onlyScene);
+  else { const i = scenes.findIndex(s => s.id === per.principal); if (i > 0) scenes.unshift(scenes.splice(i, 1)[0]); }
+  const rounds = [];
+  scenes.forEach(s => {
+    rounds.push({ t: 'scene', id: s.id });
+    (Math.random() < .5 ? ['frase', 'vf'] : ['vf', 'frase']).forEach(t => rounds.push({ t, ctx: s.id }));
+  });
+  S.run = { per: per.id, rounds, i: 0, stats: { libertad: 50, vida: 50, orden: 50, etica: 50 }, ok: 0, total: 0, used: [], lessons: [], ans: null };
+  go('run');
+}
+function curPer() { return DB.per.find(p => p.id === S.run.per); }
+function vRun() {
+  const R = S.run; if (!R) return vHome();
+  if (R.i >= R.rounds.length) return vSummary();
+  const rd = R.rounds[R.i];
+  if (rd.t !== 'scene' && !rd.item) { if (!prepareQuiz(rd)) { R.i++; return vRun(); } }
+  const prog = `<div class="progress">${R.rounds.map((_, k) => `<i class="${k < R.i ? 'done' : k === R.i ? 'now' : ''}"></i>`).join('')}</div>`;
+  const body = rd.t === 'scene' ? vScene(rd) : rd.t === 'frase' ? vFrase(rd) : vVF(rd);
+  return `<div class="wrap">${prog}${body}</div>`;
+}
+function statsBar(st, deltas) {
+  const M = [['libertad', 'Libertad', 'var(--lib)'], ['vida', 'Vida', 'var(--vida)'], ['orden', 'Orden', 'var(--orden)'], ['etica', 'Ética', 'var(--etica)']];
+  return `<div class="panel stats">${M.map(([k, l, c]) => `<div class="stat"><div class="row"><span>${l}</span><span>${st[k]}%</span></div>
+    <div class="bar"><i style="width:${st[k]}%;background:${c}"></i></div></div>`).join('')}</div>`;
+}
+function vScene(rd) {
+  const R = S.run, e = DB.esc.get(rd.id), per = curPer(), decs = DB.dec.get(e.id) || [];
+  e.pens.forEach(id => P.met[id] = 1); saveP();
+  const ctx = e.ctx[per.g] || e.ctx.f || e.ctx.m || e.ctx.nb;
+  const next = R.rounds.slice(R.i + 1).find(r => r.t === 'scene'); if (next) { const im = new Image(); im.src = DB.esc.get(next.id).img; }
+  const ans = R.ans != null ? decs[R.ans] : null;
+  const pensList = uniq([...e.pens, ...decs.map(d => d.pen)]).map(id => DB.pen.get(id)).filter(Boolean);
+  return `
+  <div class="hero">
+    <div class="bgimg"><img src="${esc(e.img)}" alt="${esc(e.titulo)}" onerror="this.remove()"></div>
+    <div class="cap">
+      <span class="chip">${esc(e.epoca).toUpperCase()} · ${fmtY(e.anio)}</span>
+      <h2 class="t">${esc(e.titulo)}</h2>
+      <p>${esc(ctx)}</p>
+      <div class="who">${perPt(per, 'round', 14)}<div><small>Jugás como</small><b>${esc(per.nombre)} · ${esc(per.rol)}</b></div></div>
+    </div>
+  </div>
+  ${statsBar(R.stats)}
+  <div class="layout">
+    <div>${!ans ? `
+      <div class="q">¿Qué postura tomás?</div>
+      ${decs.map((d, k) => { const p = DB.pen.get(d.pen); return `
+        <button class="opt" onclick="chooseDec(${k})">${penPt(p, '', 16)}
+          <div><span class="tag">${esc(p.nombre)}</span><h4>${esc(d.opcion)}</h4><p>${esc(d.postura)}</p></div>
+        </button>`; }).join('')}`
+    : vDecResult(ans, decs)}
+    </div>
+    <aside class="panel dispute">
+      <div class="head"><span class="kicker">Pensadores en disputa</span><small class="muted">tocá para ver la ficha</small></div>
+      <div class="list">${pensList.map(p => `
+        <button class="anchor" onclick="openFicha('${p.id}')">${penPt(p, '', 16)}
+          <div><b>${esc(p.nombre).toUpperCase()}</b><span class="cc">${esc(p.concepto)}</span><p>${esc(p.idea)}</p></div>
+        </button>`).join('')}</div>
+    </aside>
+  </div>`;
+}
+function chooseDec(k) {
+  const R = S.run, rd = R.rounds[R.i], d = (DB.dec.get(rd.id) || [])[k]; if (!d || R.ans != null) return;
+  R.ans = k;
+  Object.keys(R.stats).forEach(s => R.stats[s] = clamp(R.stats[s] + (d.fx[s] || 0)));
+  const e = DB.esc.get(rd.id);
+  if (!P.diary.some(x => x.esc === e.id && x.pen === d.pen)) P.diary.unshift({ esc: e.id, escT: e.titulo, pen: d.pen, txt: d.leccion, fecha: new Date().toLocaleDateString('es-AR') });
+  R.lessons.push(d);
+  saveP(); render(); focusResult();
+}
+function focusResult() { const el = document.querySelector('.result'); if (el) setTimeout(() => el.scrollIntoView({ behavior: 'smooth', block: 'center' }), 80); }
+function vDecResult(d, decs) {
+  const p = DB.pen.get(d.pen);
+  const L = { libertad: 'Libertad', vida: 'Vida', orden: 'Orden', etica: 'Ética' };
+  const others = decs.filter(x => x !== d);
+  return `<div class="panel result enter">
+    <div class="top2">${penPt(p, '', 20)}<div><span class="kicker">Tu postura</span><h3 class="serif" style="font-size:20px;margin-top:4px">${esc(d.opcion)}</h3></div></div>
+    <p style="line-height:1.6">${esc(d.devolucion)}</p>
+    <div class="deltas">${Object.entries(d.fx).filter(([, v]) => v).map(([k, v]) => `<span class="delta ${v > 0 ? 'up' : 'down'}">${v > 0 ? '+' : ''}${v} ${L[k]}</span>`).join('')}</div>
+    <div class="lesson"><small>📌 Concepto guardado en tu diario</small><p>${esc(d.leccion)}</p></div>
+    ${others.length ? `<details class="others"><summary>¿Qué habrían dicho los demás?</summary>${others.map(o => `<div><b>${esc(DB.pen.get(o.pen).nombre)}:</b> ${esc(o.leccion)}</div>`).join('')}</details>` : ''}
+    <button class="btn btn-gold" style="width:100%" onclick="nextRound()">Continuar →</button>
+  </div>`;
+}
+function nextRound() { const R = S.run; R.i++; R.ans = null; render(); window.scrollTo({ top: 0, behavior: 'smooth' }); }
+
+/* Elige la pregunta: primero pensadores del escenario recién jugado, después los prioritarios del personaje, después cualquiera que no hayas visto */
+function prepareQuiz(rd) {
+  const R = S.run, per = curPer();
+  const pool = (rd.t === 'frase' ? DB.frases : DB.vf).filter(x => !R.used.includes(x.id));
+  if (!pool.length) return false;
+  const who = x => rd.t === 'frase' ? x.autor : x.pen;
+  const ctx = DB.esc.get(rd.ctx)?.pens || [];
+  const order = uniq([...ctx, ...per.prio, ...shuffle([...DB.pen.keys()])]);
+  let item = null;
+  for (const id of order) { if (P.quiz[id]) continue; const c = pool.filter(x => who(x) === id); if (c.length) { item = pickOne(c); break; } }
+  if (!item) for (const id of order) { const c = pool.filter(x => who(x) === id); if (c.length) { item = pickOne(c); break; } }
+  if (!item) item = pickOne(pool);
+  R.used.push(item.id); rd.item = item; rd.ans = null;
+  if (rd.t === 'frase') {
+    const others = shuffle([...DB.pen.keys()].filter(id => id !== item.autor && !item.dis.includes(id)));
+    rd.opts = shuffle([item.autor, ...item.dis.slice(0, 3), ...others].slice(0, 4));
+  }
+  return true;
+}
+function vFrase(rd) {
+  const it = rd.item, R = S.run, done = rd.ans != null, a = DB.pen.get(it.autor);
+  return `<div class="quote">
+      <div class="kicker">¿Quién lo dijo?</div>
+      <blockquote>${esc(it.cita)}</blockquote>
+      <div class="score" style="margin-top:14px">Aciertos: ${R.ok}/${R.total}</div>
+    </div>
+    <div class="choices">${rd.opts.map(id => { const p = DB.pen.get(id); const cls = !done ? '' : id === it.autor ? 'ok' : id === rd.ans ? 'bad' : 'dim'; return `
+      <button class="choice ${cls}" ${done ? 'disabled' : ''} onclick="ansFrase('${id}')">${penPt(p, '', 26)}<b>${esc(p.nombre)}</b><small>${fmtRange(p.nac, p.muer)}</small></button>`; }).join('')}</div>
+    ${done ? `<div class="panel result enter" style="margin-top:14px">
+      <div class="verdict ${rd.ans === it.autor ? 'ok' : 'bad'}">${rd.ans === it.autor ? '¡Correcto!' : `Era ${esc(a.nombre)}`}</div>
+      <p style="line-height:1.6">${esc(a.idea)}</p>
+      <div class="src">Fuente: ${esc(it.fuente)}</div>
+      <button class="btn btn-gold" style="width:100%;margin-top:14px" onclick="nextRound()">Continuar →</button>
+    </div>` : ''}`;
+}
+function ansFrase(id) {
+  const R = S.run, rd = R.rounds[R.i]; if (rd.ans != null) return;
+  rd.ans = id; R.total++; if (id === rd.item.autor) R.ok++;
+  P.quiz[rd.item.autor] = 1; P.met[rd.item.autor] = 1; saveP(); render(); focusResult();
+}
+function vVF(rd) {
+  const it = rd.item, R = S.run, done = rd.ans != null, p = it.pen ? DB.pen.get(it.pen) : null, right = done && rd.ans === it.v;
+  const cls = val => !done ? '' : val === it.v ? 'ok' : val === rd.ans ? 'bad' : '';
+  return `<div class="quote">
+      <div class="kicker">Verdadero o falso</div>
+      <blockquote style="font-style:normal;font-family:var(--sans);font-weight:600">${esc(it.txt)}</blockquote>
+      <div class="score" style="margin-top:14px">Aciertos: ${R.ok}/${R.total}</div>
+    </div>
+    <div class="vfbtns">
+      <button class="${cls(true)}" ${done ? 'disabled' : ''} onclick="ansVF(true)">Verdadero</button>
+      <button class="${cls(false)}" ${done ? 'disabled' : ''} onclick="ansVF(false)">Falso</button>
+    </div>
+    ${done ? `<div class="panel result enter" style="margin-top:14px">
+      <div class="verdict ${right ? 'ok' : 'bad'}">${right ? '¡Correcto!' : 'No era así'} · Es ${it.v ? 'verdadero' : 'falso'}</div>
+      <p style="line-height:1.6">${esc(it.exp)}</p>
+      ${p ? `<button class="anchor" style="margin-top:12px" onclick="openFicha('${p.id}')">${penPt(p, '', 16)}<div><b>${esc(p.nombre).toUpperCase()}</b><span class="cc">${esc(p.concepto)}</span><p>${esc(p.idea)}</p></div></button>` : ''}
+      <button class="btn btn-gold" style="width:100%;margin-top:6px" onclick="nextRound()">Continuar →</button>
+    </div>` : ''}`;
+}
+function ansVF(v) {
+  const R = S.run, rd = R.rounds[R.i]; if (rd.ans != null) return;
+  rd.ans = v; R.total++; if (v === rd.item.v) R.ok++;
+  if (rd.item.pen) { P.quiz[rd.item.pen] = 1; P.met[rd.item.pen] = 1; }
+  saveP(); render(); focusResult();
+}
+function vSummary() {
+  const R = S.run, per = curPer(), st = R.stats;
+  if (!R.closed) { R.closed = true; P.runs++; P.best = Math.max(P.best || 0, R.ok); saveP(); }
+  const top = Object.entries(st).sort((a, b) => b[1] - a[1])[0][0];
+  const T = {
+    libertad: 'Tu recorrido priorizó la libertad: desconfiás de cualquier poder que decida por otros.',
+    vida: 'Pusiste la vida y el cuidado material por delante de los principios abstractos.',
+    orden: 'Elegiste la estabilidad: para vos, sin orden no hay derechos que valgan.',
+    etica: 'Te guiaste por la ética: hay límites que no se cruzan aunque cueste caro.'
+  };
+  const known = uniq([...Object.keys(P.met), ...Object.keys(P.quiz)]).filter(id => DB.pen.has(id)).length;
+  return `<div class="wrap sum">
+    <span class="chip">Travesía completada</span>
+    <h2 class="t" style="margin-top:12px">${esc(per.nombre)}, así terminó tu recorrido</h2>
+    <p style="margin-top:10px;line-height:1.6;font-size:16px">${T[top]}</p>
+    ${statsBar(st)}
+    <div class="grid4">
+      <div class="box"><b>${R.ok}/${R.total}</b><small>aciertos</small></div>
+      <div class="box"><b>${R.lessons.length}</b><small>conceptos nuevos</small></div>
+      <div class="box"><b>${known}/${DB.pen.size}</b><small>pensadores</small></div>
+      <div class="box"><b>${P.best}</b><small>mejor puntaje</small></div>
+    </div>
+    <div style="text-align:left">${R.lessons.map(d => { const p = DB.pen.get(d.pen); return `<div class="dentry">${penPt(p, '', 14)}<div><b>${esc(p.nombre)}</b> <small>· ${esc(DB.esc.get(d.esc).titulo)}</small><p>${esc(d.leccion)}</p></div></div>`; }).join('')}</div>
+    <div style="display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin-top:18px">
+      <button class="btn btn-gold" onclick="startRun('${per.id}')">Jugar de nuevo</button>
+      <button class="btn btn-ghost" onclick="go('select')">Cambiar personaje</button>
+      <button class="btn btn-ghost" onclick="go('timeline')">Ver línea del tiempo</button>
+    </div>
+  </div>`;
+}
+
+/* ---------- LÍNEA DEL TIEMPO ---------- */
+function eraOf(y) { return y < 476 ? 'Antigüedad' : y < 1453 ? 'Edad Media' : y < 1789 ? 'Modernidad' : 'Era contemporánea'; }
+function vTimeline() {
+  const items = [
+    ...DB.linea.map(l => ({ k: 'ev', y: l.a, l })),
+    ...[...DB.pen.values()].filter(p => p.nac != null).map(p => ({ k: 'pe', y: p.nac, p }))
+  ].sort((a, b) => a.y - b.y || (a.k === 'pe' ? -1 : 1));
+  let era = null, flip = 0, pflip = 0; const out = [];
+  items.forEach(it => {
+    const e = eraOf(it.y); if (e !== era) { era = e; out.push(`<div class="tl-era">${e}</div>`); }
+    if (it.k === 'ev') {
+      const l = it.l, sc = l.esc ? DB.esc.get(l.esc) : null, playable = sc && sc.on && (DB.dec.get(sc.id) || []).length;
+      out.push(`<div class="tl-ev ${flip++ % 2 ? 'down' : ''} ${playable ? 'play' : sc ? 'soon' : ''}">
+        ${sc ? `<div class="thumb"><img src="${esc(sc.img)}" alt="" loading="lazy" onerror="this.remove()"></div>` : ''}
+        <div class="b"><div class="yr">${fmtRange(l.a, l.b)}</div><h4>${esc(l.hecho)}</h4><p>${esc(l.desc)}</p>
+        ${playable ? `<button class="btn btn-gold" onclick="playScene('${sc.id}')">▶ Jugar este escenario</button>` : sc ? `<div class="yr" style="margin-top:8px;color:var(--muted)">Próximamente</div>` : ''}</div>
+      </div>`);
+    } else {
+      const p = it.p;
+      out.push(`<button class="tl-pe ${pflip++ % 2 ? 'dn' : 'up'}" onclick="openFicha('${p.id}')">${penPt(p, 'round', 18)}<b>${esc(p.nombre)}</b><small>${fmtRange(p.nac, p.muer)}</small></button>`);
+    }
+  });
+  return `<div class="wrap">
+    <div class="tl-head">
+      <div><div class="kicker">Mapa histórico</div><h2 class="t" style="margin-top:6px">Línea del tiempo</h2>
+      <p class="muted" style="margin-top:6px;font-size:14px">Deslizá para recorrer los conflictos y los pensadores. Los hechos con borde dorado se pueden jugar.</p></div>
+      <div class="tl-nav"><button onclick="tlMove(-1)" aria-label="Anterior">←</button><button onclick="tlMove(1)" aria-label="Siguiente">→</button></div>
+    </div>
+  </div>
+  <div class="tl" id="tl"><div class="tl-track">${out.join('')}</div></div>`;
+}
+function initTimeline() {
+  const tl = $('#tl'); if (!tl) return;
+  tl.addEventListener('wheel', e => { if (Math.abs(e.deltaY) > Math.abs(e.deltaX)) { tl.scrollLeft += e.deltaY; e.preventDefault(); } }, { passive: false });
+}
+function tlMove(d) { const tl = $('#tl'); tl.scrollBy({ left: d * tl.clientWidth * .8, behavior: 'smooth' }); }
+function playScene(id) {
+  closeModal();
+  if (P.per && DB.per.some(p => p.id === P.per)) return startRun(P.per, id);
+  S.pendingScene = id; go('select');
+}
+
+/* ---------- GALERÍA ---------- */
+function vGallery() {
+  const eras = ['Todas', ...uniq([...DB.pen.values()].map(p => p.epoca).filter(Boolean))];
+  const ps = [...DB.pen.values()].filter(p => S.filter === 'Todas' || p.epoca === S.filter).sort((a, b) => (a.nac ?? 0) - (b.nac ?? 0));
+  const known = id => P.met[id] || P.quiz[id];
+  return `<div class="wrap">
+    <div class="kicker">Galería</div><h2 class="t" style="margin-top:6px">Los pensadores</h2>
+    <p class="muted" style="margin-top:6px;font-size:14px">${[...DB.pen.keys()].filter(known).length} de ${DB.pen.size} descubiertos jugando. Tocá cualquiera para ver su ficha.</p>
+    <div class="filters">${eras.map(e => `<button class="${S.filter === e ? 'on' : ''}" onclick="S.filter='${esc(e)}';render()">${esc(e)}</button>`).join('')}</div>
+    <div class="gal">${ps.map(p => `<button class="gcell ${known(p.id) ? '' : 'new'}" onclick="openFicha('${p.id}')">${penPt(p, '', 30)}
+      <div class="b">${known(p.id) ? '<span class="seen">✓ DESCUBIERTO</span>' : ''}<b>${esc(p.nombre)}</b><small>${fmtRange(p.nac, p.muer)} · ${esc(p.corriente)}</small></div></button>`).join('')}</div>
+  </div>`;
+}
+
+/* ---------- MODALES ---------- */
+function openModal(html) { $('#mbox').innerHTML = `<button class="close" onclick="closeModal()" aria-label="Cerrar">✕</button>${html}`; $('#modal').classList.remove('hidden'); document.body.style.overflow = 'hidden'; }
+function closeModal() { $('#modal').classList.add('hidden'); document.body.style.overflow = ''; }
+document.addEventListener('keydown', e => { if (e.key === 'Escape') closeModal(); });
+function openFicha(id) {
+  const p = DB.pen.get(id); if (!p) return;
+  const fr = DB.frases.filter(f => f.autor === id);
+  const scs = activeScenes().filter(s => s.pens.includes(id) || (DB.dec.get(s.id) || []).some(d => d.pen === id));
+  openModal(`<div class="ficha">${penPt(p, '', 44)}
+    <div class="b">
+      <span class="kicker">${esc(p.epoca)} · ${esc(p.corriente)}</span>
+      <h3>${esc(p.completo)}</h3>
+      <div class="meta">${fmtRange(p.nac, p.muer)}</div>
+      <span class="chip" style="margin-top:12px">${esc(p.concepto)}</span>
+      <p class="idea">${esc(p.idea)}</p>
+      ${fr.map(f => `<div class="fr">“${esc(f.cita)}”<small>${esc(f.fuente)}</small></div>`).join('')}
+      ${scs.length ? `<div class="kicker" style="margin:14px 0 8px">Aparece en</div>${scs.map(s => `<button class="btn btn-ghost" style="padding:8px 12px;font-size:12px;margin:0 6px 6px 0" onclick="playScene('${s.id}')">▶ ${esc(s.titulo)}</button>`).join('')}` : ''}
+    </div></div>`);
+}
+function openDiary() {
+  openModal(`<div class="diary">
+    <span class="kicker">Guardado en este navegador</span>
+    <h3 class="serif" style="font-size:24px;margin:6px 0 16px">📖 Diario de conceptos</h3>
+    ${P.diary.length ? P.diary.map(d => { const p = DB.pen.get(d.pen); return `<div class="dentry">${p ? penPt(p, '', 14) : ''}<div><b>${esc(p ? p.nombre : d.pen)}</b> <small>· ${esc(d.escT)} · ${esc(d.fecha)}</small><p>${esc(d.txt)}</p></div></div>`; }).join('')
+      : '<p class="muted" style="padding:20px 0">Todavía no hay conceptos. Tomá decisiones en los escenarios y se guardan acá.</p>'}
+    ${P.diary.length ? `<button class="btn btn-ghost" style="margin-top:10px;font-size:12px" id="clr" onclick="clearDiary(this)">Borrar diario</button>` : ''}
+  </div>`);
+}
+function clearDiary(b) {
+  if (!b.dataset.sure) { b.dataset.sure = 1; b.textContent = 'Tocá de nuevo para confirmar'; return; }
+  P.diary = []; saveP(); openDiary();
+}
+
+/* Al elegir personaje desde la línea del tiempo, arranca directo en ese escenario */
+const _startRun = startRun;
+startRun = function (perId, only) { const sc = only || S.pendingScene; S.pendingScene = null; return _startRun(perId, sc); };
+
+/* ---------- arranque ---------- */
+(async function () {
+  loadP(); updCount();
+  await loadData();
+  $('#foot').textContent = DB.source === 'planilla' ? 'Contenido conectado a la planilla de Google Sheets' : 'Contenido: copia de respaldo (no se pudo leer la planilla)';
+  render();
+})();
+</script>
+</body>
+</html>

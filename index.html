@@ -120,9 +120,13 @@ h2.t{font-family:var(--serif);font-size:clamp(22px,3.4vw,32px);line-height:1.15}
 .hero{position:relative;border-radius:22px;overflow:hidden;min-height:clamp(300px,52vh,520px);display:flex;align-items:flex-end;border:1px solid rgba(251,191,36,.25);
   background:linear-gradient(160deg,#1E293B,#78350F)}
 .hero .bgimg{position:absolute;inset:0}
-.hero .bgimg img{width:100%;height:100%;object-fit:cover;animation:kb 24s ease-in-out infinite alternate}
-.hero:after{content:"";position:absolute;inset:0;background:linear-gradient(to top,rgba(10,13,20,.97) 10%,rgba(10,13,20,.55) 50%,rgba(10,13,20,.05))}
-.hero .cap{position:relative;z-index:2;padding:22px;max-width:820px}
+.hero .bgimg img,.hero .bgimg video{width:100%;height:100%;object-fit:cover;animation:kb 24s ease-in-out infinite alternate}
+.hero .bgimg{transition:transform .6s cubic-bezier(.2,.7,.2,1)}
+.hero canvas.fx{position:absolute;inset:0;width:100%;height:100%;z-index:1;pointer-events:none}
+.hero .cap{z-index:3}
+#sndbtn{min-width:40px}
+.hero:after{content:"";position:absolute;inset:0;z-index:2;background:linear-gradient(to top,rgba(10,13,20,.97) 10%,rgba(10,13,20,.55) 50%,rgba(10,13,20,.05))}
+.hero .cap{position:relative;z-index:3;padding:22px;max-width:820px}
 .hero .cap h2{margin:10px 0 10px}
 .hero .cap p{font-size:clamp(14px,1.7vw,16px);line-height:1.6;color:#F5F5F4}
 .who{display:flex;align-items:center;gap:10px;margin-top:14px}
@@ -307,6 +311,7 @@ footer{padding:26px 0 30px;text-align:center;font-size:11px;color:#78716C}
       <button data-s="timeline" onclick="go('timeline')">🕰️ <span class="lbl">Línea del tiempo</span></button>
       <button data-s="gallery" onclick="go('gallery')">🏛️ <span class="lbl">Pensadores</span></button>
       <button onclick="openDiary()">📖 <span class="lbl">Diario</span> (<span id="dcount">0</span>)</button>
+      <button id="sndbtn" onclick="toggleSound()" title="Sonido">🔊</button>
     </nav>
   </div>
 </header>
@@ -361,6 +366,7 @@ function hue(id) { let h = 0; for (const c of id) h = (h * 31 + c.charCodeAt(0))
 function initials(name) { const w = norm(name).split(/\s+/).filter(Boolean); return (w.length > 1 ? w[0][0] + w[w.length - 1][0] : norm(name).slice(0, 3)).toUpperCase(); }
 
 /* Convierte links de Drive en links de imagen directa; si la celda está vacía, usa la carpeta img/ */
+function driveFile(u) { const m = u.match(/drive\.google\.com\/(?:file\/d\/|open\?id=|uc\?(?:export=\w+&)?id=)([\w-]+)/); return m ? `https://drive.google.com/uc?export=download&id=${m[1]}` : u; }
 function imgUrl(raw, folder, id) {
   const u = norm(raw);
   if (!u) return `img/${folder}/${id}.webp`;
@@ -427,7 +433,7 @@ function buildDB(raw) {
     const id = idn(r.id);
     return { id, on: isOn(r.activo), orden: num(r.orden) ?? 99, titulo: norm(r.titulo), epoca: norm(r.epoca), anio: num(r.anio),
       img: imgUrl(r.imagen_url, 'escenarios', id), ctx: { f: norm(r.contexto_femenino), m: norm(r.contexto_masculino), nb: norm(r.contexto_no_binarie) },
-      pens: list(r.pensadores).filter(p => DB.pen.has(p)), quePaso: norm(r.que_paso) };
+      pens: list(r.pensadores).filter(p => DB.pen.has(p)), quePaso: norm(r.que_paso), fx: list(r.efecto), amb: idn(r.ambiente), snd: norm(r.sonido_url) ? driveFile(norm(r.sonido_url)) : '', video: norm(r.video_url) ? driveFile(norm(r.video_url)) : '' };
   });
   DB.esc = new Map(escAll.map(e => [e.id, e]));
   DB.dec = new Map();
@@ -490,6 +496,7 @@ function render() {
   $('#app').innerHTML = `<div class="enter">${v()}</div>`;
   if (S.screen === 'home') startSlides();
   if (S.screen === 'timeline') initTimeline();
+  startFX(); syncSound();
 }
 
 /* ---------- INICIO ---------- */
@@ -591,6 +598,130 @@ function statsBar(st, deltas) {
   return `<div class="panel stats">${M.map(([k, l, c]) => `<div class="stat"><div class="row"><span>${l}</span><span>${st[k]}%</span></div>
     <div class="bar"><i style="width:${st[k]}%;background:${c}"></i></div></div>`).join('')}</div>`;
 }
+function heroHTML(e, per, ctx) {
+  const media = e.video
+    ? `<video src="${esc(e.video)}" poster="${esc(e.img)}" autoplay muted loop playsinline></video>`
+    : `<img src="${esc(e.img)}" alt="${esc(e.titulo)}" ${tryAttr(e.img)} onerror="imgFail(this)">`;
+  return `<div class="hero" data-scene="${e.id}">
+    <div class="bgimg">${media}</div>
+    <canvas class="fx"></canvas>
+    <div class="cap">
+      <span class="chip">${esc(e.epoca).toUpperCase()} · ${fmtY(e.anio)}</span>
+      <h2 class="t">${esc(e.titulo)}</h2>
+      <p>${esc(ctx)}</p>
+      <div class="who">${perPt(per, 'round', 14)}<div><small>Jugás como</small><b>${esc(per.nombre)}${per.gen ? '' : ' · ' + esc(per.rol)}</b></div></div>
+    </div>
+  </div>`;
+}
+
+/* ---------- EFECTOS ANIMADOS SOBRE LA IMAGEN ---------- */
+const REDUCED = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
+let fxRAF = null;
+function startFX() {
+  cancelAnimationFrame(fxRAF); fxRAF = null;
+  const hero = document.querySelector('.hero[data-scene]'); if (!hero) return;
+  const e = DB.esc.get(hero.dataset.scene); if (!e) return;
+  // movimiento suave de profundidad con el mouse
+  const bg = hero.querySelector('.bgimg');
+  if (!REDUCED) hero.onmousemove = ev => { const r = hero.getBoundingClientRect(); const x = (ev.clientX - r.left) / r.width - .5, y = (ev.clientY - r.top) / r.height - .5; bg.style.transform = `translate(${x * -14}px,${y * -10}px) scale(1.03)`; };
+  hero.onmouseleave = () => bg.style.transform = '';
+  const kinds = e.fx.filter(k => k && k !== 'ninguno'); if (!kinds.length || REDUCED) return;
+  const cv = hero.querySelector('canvas.fx'), cx = cv.getContext('2d');
+  let W, H; const size = () => { const d = Math.min(2, window.devicePixelRatio || 1); W = cv.width = hero.clientWidth * d; H = cv.height = hero.clientHeight * d; }; size();
+  const rnd = (a, b) => a + Math.random() * (b - a);
+  const N = { lluvia: 160, humo: 22, niebla: 10, polvo: 70, chispas: 45, vela: 1 };
+  const parts = [];
+  const spawn = (k, init) => {
+    if (k === 'lluvia') return { k, x: rnd(-W * .2, W), y: init ? rnd(0, H) : rnd(-H * .2, 0), v: rnd(H * .012, H * .02), l: rnd(H * .02, H * .045) };
+    if (k === 'humo') return { k, x: rnd(0, W), y: init ? rnd(0, H) : H + rnd(0, H * .2), r: rnd(W * .06, W * .16), v: rnd(.15, .5), a: rnd(.08, .18), dx: rnd(-.25, .25) };
+    if (k === 'niebla') return { k, x: init ? rnd(-W * .3, W) : -W * .4, y: rnd(H * .35, H), r: rnd(W * .18, W * .35), v: rnd(.2, .55), a: rnd(.08, .16) };
+    if (k === 'polvo') return { k, x: rnd(0, W), y: rnd(0, H), r: rnd(.8, 2.4), vx: rnd(-.15, .15), vy: rnd(-.25, .05), t: rnd(0, 6) };
+    if (k === 'chispas') return { k, x: rnd(0, W), y: init ? rnd(H * .3, H) : H + 5, r: rnd(1, 2.6), vy: rnd(.6, 1.8), vx: rnd(-.4, .4), life: rnd(.5, 1) };
+    return { k, t: 0 };
+  };
+  kinds.forEach(k => { for (let i = 0; i < (N[k] || 0); i++) parts.push(spawn(k, true)); });
+  let t = 0;
+  const loop = () => {
+    if (!document.body.contains(cv)) return;
+    if (cv.width !== Math.round(hero.clientWidth * Math.min(2, window.devicePixelRatio || 1))) size();
+    t += 1; cx.clearRect(0, 0, W, H);
+    parts.forEach((p, i) => {
+      if (p.k === 'lluvia') { cx.strokeStyle = 'rgba(200,215,235,.35)'; cx.lineWidth = 1.2; cx.beginPath(); cx.moveTo(p.x, p.y); cx.lineTo(p.x + p.l * .25, p.y + p.l); cx.stroke(); p.y += p.v; p.x += p.v * .25; if (p.y > H) parts[i] = spawn('lluvia'); }
+      else if (p.k === 'humo' || p.k === 'niebla') {
+        const g = cx.createRadialGradient(p.x, p.y, 0, p.x, p.y, p.r); const col = p.k === 'humo' ? '120,115,110' : '200,205,215';
+        g.addColorStop(0, `rgba(${col},${p.a})`); g.addColorStop(1, `rgba(${col},0)`); cx.fillStyle = g; cx.beginPath(); cx.arc(p.x, p.y, p.r, 0, 7); cx.fill();
+        if (p.k === 'humo') { p.y -= p.v; p.x += p.dx; if (p.y < -p.r) parts[i] = spawn('humo'); } else { p.x += p.v; if (p.x - p.r > W) parts[i] = spawn('niebla'); }
+      }
+      else if (p.k === 'polvo') { p.t += .03; const a = .25 + .25 * Math.sin(p.t); cx.fillStyle = `rgba(255,220,150,${a})`; cx.beginPath(); cx.arc(p.x, p.y, p.r, 0, 7); cx.fill(); p.x += p.vx; p.y += p.vy; if (p.y < 0 || p.x < 0 || p.x > W) { Object.assign(p, spawn('polvo')); p.y = H; } }
+      else if (p.k === 'chispas') { p.life -= .004; cx.fillStyle = `rgba(255,${140 + Math.random() * 80 | 0},60,${Math.max(0, p.life)})`; cx.beginPath(); cx.arc(p.x, p.y, p.r, 0, 7); cx.fill(); p.y -= p.vy; p.x += p.vx + Math.sin(t / 15 + i) * .3; if (p.life <= 0 || p.y < 0) parts[i] = spawn('chispas'); }
+      else if (p.k === 'vela') { const f = .10 + .05 * Math.sin(t / 7) + Math.random() * .03; const g = cx.createRadialGradient(W * .5, H * .45, 0, W * .5, H * .45, Math.max(W, H) * .8); g.addColorStop(0, `rgba(255,170,70,${f})`); g.addColorStop(1, 'rgba(255,120,40,0)'); cx.fillStyle = g; cx.fillRect(0, 0, W, H); }
+    });
+    fxRAF = requestAnimationFrame(loop);
+  };
+  loop();
+}
+
+/* ---------- SONIDO DE ÉPOCA (mp3 de la planilla o ambiente generado) ---------- */
+const SND = { ctx: null, master: null, nodes: [], timers: [], audio: null, scene: null };
+function soundOn() { return P.sound !== false; }
+function updSndBtn() { const b = $('#sndbtn'); if (b) b.textContent = soundOn() ? '🔊' : '🔇'; }
+function toggleSound() { P.sound = !soundOn(); saveP(); updSndBtn(); if (soundOn()) syncSound(true); else stopSound(); }
+function noiseBuf(ac, type) {
+  const len = ac.sampleRate * 3, b = ac.createBuffer(1, len, ac.sampleRate), d = b.getChannelData(0); let last = 0;
+  for (let i = 0; i < len; i++) { const w = Math.random() * 2 - 1; if (type === 'brown') { last = (last + .02 * w) / 1.02; d[i] = last * 3.5; } else d[i] = w; }
+  return b;
+}
+function stopSound() {
+  SND.timers.forEach(clearInterval); SND.timers = [];
+  if (SND.audio) { SND.audio.pause(); SND.audio = null; }
+  if (SND.master && SND.ctx) { const m = SND.master, n = SND.nodes; m.gain.setTargetAtTime(0, SND.ctx.currentTime, .4); setTimeout(() => n.forEach(x => { try { x.stop ? x.stop() : 0; x.disconnect(); } catch (e) {} }), 1500); }
+  SND.nodes = []; SND.master = null; SND.scene = null;
+}
+function syncSound(force) {
+  const id = S.screen === 'run' && S.run ? S.run.scene : null;
+  if (!id || !soundOn()) { if (SND.scene) stopSound(); return; }
+  if (SND.scene === id && !force) return;
+  stopSound(); SND.scene = id;
+  const e = DB.esc.get(id); if (!e) return;
+  if (e.snd) {
+    const a = new Audio(e.snd); a.loop = true; a.volume = 0; SND.audio = a;
+    a.play().then(() => { let v = 0; const f = setInterval(() => { v = Math.min(.55, v + .05); a.volume = v; if (v >= .55) clearInterval(f); }, 120); }).catch(() => { SND.audio = null; playAmbient(e.amb); });
+    a.onerror = () => { if (SND.audio === a) { SND.audio = null; playAmbient(e.amb); } };
+    return;
+  }
+  playAmbient(e.amb);
+}
+function playAmbient(kind) {
+  if (!kind || kind === 'ninguno') return;
+  try { SND.ctx = SND.ctx || new (window.AudioContext || window.webkitAudioContext)(); } catch (e) { return; }
+  const ac = SND.ctx; if (ac.state === 'suspended') ac.resume();
+  const master = ac.createGain(); master.gain.value = 0; master.connect(ac.destination); SND.master = master;
+  master.gain.setTargetAtTime(.32, ac.currentTime, 1.2);
+  const keep = n => { SND.nodes.push(n); return n; };
+  const loopNoise = (type, filt, freq, q, gain) => {
+    const src = keep(ac.createBufferSource()); src.buffer = noiseBuf(ac, type); src.loop = true;
+    const f = keep(ac.createBiquadFilter()); f.type = filt; f.frequency.value = freq; f.Q.value = q || .7;
+    const g = keep(ac.createGain()); g.gain.value = gain; src.connect(f); f.connect(g); g.connect(master); src.start(); return { f, g };
+  };
+  const lfo = (param, rate, depth, base) => { const o = keep(ac.createOscillator()), d = keep(ac.createGain()); o.frequency.value = rate; d.gain.value = depth; param.value = base; o.connect(d); d.connect(param); o.start(); };
+  const every = (min, max, fn) => { let next = 0; SND.timers.push(setInterval(() => { if (ac.currentTime >= next) { fn(); next = ac.currentTime + min + Math.random() * (max - min); } }, 250)); };
+  const bell = () => { const t = ac.currentTime; [1, 2, 2.4, 3, 4.2].forEach((r, i) => { const o = ac.createOscillator(), g = ac.createGain(); o.frequency.value = 220 * r; g.gain.setValueAtTime(.18 / (i + 1), t); g.gain.exponentialRampToValueAtTime(.0001, t + 4 - i * .5); o.connect(g); g.connect(master); o.start(t); o.stop(t + 4.2); }); };
+  const boom = () => { const t = ac.currentTime, o = ac.createOscillator(), g = ac.createGain(); o.type = 'sine'; o.frequency.setValueAtTime(70, t); o.frequency.exponentialRampToValueAtTime(28, t + 1.4); g.gain.setValueAtTime(.0001, t); g.gain.exponentialRampToValueAtTime(.9, t + .03); g.gain.exponentialRampToValueAtTime(.0001, t + 2.2); o.connect(g); g.connect(master); o.start(t); o.stop(t + 2.3);
+    const n = ac.createBufferSource(), f = ac.createBiquadFilter(), ng = ac.createGain(); n.buffer = noiseBuf(ac, 'brown'); f.type = 'lowpass'; f.frequency.value = 300; ng.gain.setValueAtTime(.6, t); ng.gain.exponentialRampToValueAtTime(.0001, t + 1.8); n.connect(f); f.connect(ng); ng.connect(master); n.start(t); n.stop(t + 2); };
+  const clank = () => { const t = ac.currentTime, n = ac.createBufferSource(), f = ac.createBiquadFilter(), g = ac.createGain(); n.buffer = noiseBuf(ac, 'white'); f.type = 'bandpass'; f.frequency.value = 1800; f.Q.value = 8; g.gain.setValueAtTime(.5, t); g.gain.exponentialRampToValueAtTime(.0001, t + .25); n.connect(f); f.connect(g); g.connect(master); n.start(t); n.stop(t + .3);
+    const o = ac.createOscillator(), og = ac.createGain(); o.frequency.value = 95; og.gain.setValueAtTime(.35, t); og.gain.exponentialRampToValueAtTime(.0001, t + .3); o.connect(og); og.connect(master); o.start(t); o.stop(t + .35); };
+  const murmur = gain => { const a = loopNoise('white', 'bandpass', 600, 1.2, gain); lfo(a.g.gain, .23, gain * .5, gain); const b = loopNoise('white', 'bandpass', 1100, 2, gain * .5); lfo(b.g.gain, .37, gain * .3, gain * .5); };
+  const wind = gain => { const w = loopNoise('brown', 'bandpass', 500, .8, gain); lfo(w.f.frequency, .08, 250, 500); lfo(w.g.gain, .11, gain * .5, gain); };
+  if (kind === 'viento') wind(.9);
+  else if (kind === 'murmullo') { murmur(.18); wind(.3); }
+  else if (kind === 'multitud') { murmur(.32); loopNoise('brown', 'lowpass', 300, .7, .4); }
+  else if (kind === 'campanas') { wind(.4); bell(); every(7, 12, bell); }
+  else if (kind === 'fabrica') { loopNoise('brown', 'lowpass', 180, .7, 1.2); const o = keep(ac.createOscillator()), g = keep(ac.createGain()); o.type = 'sawtooth'; o.frequency.value = 55; g.gain.value = .03; o.connect(g); g.connect(master); o.start(); SND.timers.push(setInterval(clank, 900)); }
+  else if (kind === 'guerra') { wind(.6); every(3, 8, boom); }
+  else if (kind === 'lluvia') { loopNoise('white', 'highpass', 900, .5, .25); loopNoise('white', 'lowpass', 5000, .5, .12); loopNoise('brown', 'lowpass', 250, .7, .5); }
+  else if (kind === 'ciudad') { loopNoise('brown', 'lowpass', 400, .7, .9); murmur(.12); }
+}
+
 function scenePens(e) { return uniq([...(DB.dec.get(e.id) || []).map(d => d.pen), ...e.pens]).filter(id => DB.pen.has(id)); }
 function scenePrev(e) {
   const here = scenePens(e);
@@ -615,26 +746,10 @@ function vScene(rd) {
   const ans = R.ans != null ? decs[R.ans] : null;
   const pensList = scenePens(e).map(id => DB.pen.get(id));
   if (!R.introDone) return `
-  <div class="hero">
-    <div class="bgimg"><img src="${esc(e.img)}" alt="${esc(e.titulo)}" ${tryAttr(e.img)} onerror="imgFail(this)"></div>
-    <div class="cap">
-      <span class="chip">${esc(e.epoca).toUpperCase()} · ${fmtY(e.anio)}</span>
-      <h2 class="t">${esc(e.titulo)}</h2>
-      <p>${esc(ctx)}</p>
-      <div class="who">${perPt(per, 'round', 14)}<div><small>Jugás como</small><b>${esc(per.nombre)}${per.gen ? '' : ' · ' + esc(per.rol)}</b></div></div>
-    </div>
-  </div>
+  ${heroHTML(e, per, ctx)}
   <div style="margin-top:14px">${vIntro(e)}</div>`;
   return `
-  <div class="hero">
-    <div class="bgimg"><img src="${esc(e.img)}" alt="${esc(e.titulo)}" ${tryAttr(e.img)} onerror="imgFail(this)"></div>
-    <div class="cap">
-      <span class="chip">${esc(e.epoca).toUpperCase()} · ${fmtY(e.anio)}</span>
-      <h2 class="t">${esc(e.titulo)}</h2>
-      <p>${esc(ctx)}</p>
-      <div class="who">${perPt(per, 'round', 14)}<div><small>Jugás como</small><b>${esc(per.nombre)}${per.gen ? '' : ' · ' + esc(per.rol)}</b></div></div>
-    </div>
-  </div>
+  ${heroHTML(e, per, ctx)}
   ${statsBar(R.stats)}
   <div class="layout">
     <div>${!ans ? `
@@ -910,7 +1025,7 @@ function clearDiary(b) {
 
 /* ---------- arranque ---------- */
 (async function () {
-  loadP(); updCount();
+  loadP(); updCount(); updSndBtn();
   await loadData();
   $('#foot').innerHTML = DB.source === 'planilla' ? 'Contenido conectado a la planilla de Google Sheets'
     : DB.source === 'cache' ? `No se pudo leer la planilla: se muestra la última versión guardada (${new Date(DB.cacheT).toLocaleString('es-AR')}).<button onclick="location.reload()">Reintentar</button>`

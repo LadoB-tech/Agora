@@ -154,6 +154,18 @@ h2.t{font-family:var(--serif);font-size:clamp(22px,3.4vw,32px);line-height:1.15}
 @media(max-width:920px){.dispute .list{display:flex;gap:10px;overflow-x:auto;scroll-snap-type:x mandatory;padding-bottom:6px}.dispute .anchor{min-width:270px;scroll-snap-align:start;margin:0}}
 .result{padding:18px}
 .intro{padding:20px}
+.hist{margin:14px 0;padding:16px;border-radius:14px;background:rgba(251,191,36,.07);border:1px solid rgba(251,191,36,.35)}
+.hist small,.posts>small{font-size:10px;letter-spacing:.14em;text-transform:uppercase;font-weight:800;color:var(--gold)}
+.hist p{font-size:14px;line-height:1.65;margin-top:6px}
+.posts{margin:14px 0}
+.post{display:flex;gap:12px;padding:12px;border-radius:14px;background:rgba(10,13,20,.6);border:1px solid var(--line);margin-top:8px}
+.post.mine{border-color:var(--gold);background:rgba(251,191,36,.06)}
+.post .pt{width:48px;height:48px}
+.post b{font-size:13px} .post .tag2{font-size:10px;font-weight:800;color:var(--gold);margin-left:6px;letter-spacing:.08em}
+.post h5{font-size:13px;margin:3px 0;color:#F5F5F4} .post p{font-size:12.5px;line-height:1.5;color:#D6D3D1}
+.btn-gem{border:1px solid rgba(56,189,248,.5);background:rgba(56,189,248,.08);color:#BAE6FD}
+.btn-gem:hover{border-color:#38BDF8;color:#fff}
+.toast{position:fixed;left:50%;bottom:22px;transform:translateX(-50%);background:#1A2232;border:1px solid var(--gold);color:var(--text);padding:10px 16px;border-radius:12px;font-size:13px;z-index:80;animation:enter .3s both}
 .intro h3{font-family:var(--serif);font-size:22px;margin:6px 0 14px}
 .ctxrow{display:flex;gap:14px;align-items:flex-start;padding:12px;border-radius:14px;background:rgba(10,13,20,.6);border:1px solid var(--line);margin-bottom:10px;text-align:left;width:100%;transition:.2s}
 .ctxrow:hover{border-color:var(--gold)}
@@ -415,7 +427,7 @@ function buildDB(raw) {
     const id = idn(r.id);
     return { id, on: isOn(r.activo), orden: num(r.orden) ?? 99, titulo: norm(r.titulo), epoca: norm(r.epoca), anio: num(r.anio),
       img: imgUrl(r.imagen_url, 'escenarios', id), ctx: { f: norm(r.contexto_femenino), m: norm(r.contexto_masculino), nb: norm(r.contexto_no_binarie) },
-      pens: list(r.pensadores).filter(p => DB.pen.has(p)) };
+      pens: list(r.pensadores).filter(p => DB.pen.has(p)), quePaso: norm(r.que_paso) };
   });
   DB.esc = new Map(escAll.map(e => [e.id, e]));
   DB.dec = new Map();
@@ -560,7 +572,7 @@ function vSelect() {
 function startRun(perId, sceneId) {
   const e = DB.esc.get(sceneId); if (!e) return go('select');
   const per = sceneChars(e).find(p => p.id === perId); if (!per) return go('select', { scene: sceneId });
-  const rounds = [{ t: 'scene', id: e.id }, ...(Math.random() < .5 ? ['frase', 'vf'] : ['vf', 'frase']).map(t => ({ t, ctx: e.id }))];
+  const rounds = [{ t: 'scene', id: e.id }, { t: 'vf', ctx: e.id }, { t: 'vf', ctx: e.id }];
   S.run = { per, scene: e.id, rounds, i: 0, stats: { libertad: 50, vida: 50, orden: 50, etica: 50 }, ok: 0, total: 0, used: [], lessons: [], ans: null };
   go('run');
 }
@@ -661,9 +673,24 @@ function vDecResult(d, decs) {
     <p style="line-height:1.6">${esc(d.devolucion)}</p>
     <div class="deltas">${Object.entries(d.fx).filter(([, v]) => v).map(([k, v]) => `<span class="delta ${v > 0 ? 'up' : 'down'}">${v > 0 ? '+' : ''}${v} ${L[k]}</span>`).join('')}</div>
     <div class="lesson"><small>📌 Concepto guardado en tu diario</small><p>${esc(d.leccion)}</p></div>
-    ${others.length ? `<details class="others"><summary>¿Qué habrían dicho los demás?</summary>${others.map(o => `<div><b>${esc(DB.pen.get(o.pen).nombre)}:</b> ${esc(o.leccion)}</div>`).join('')}</details>` : ''}
-    <button class="btn btn-gold" style="width:100%" onclick="nextRound()">Continuar →</button>
+    ${(() => { const e = DB.esc.get(S.run.scene); return e && e.quePaso ? `<div class="hist"><small>📜 ¿Qué pasó en la historia?</small><p>${esc(e.quePaso)}</p></div>` : ''; })()}
+    <div class="posts"><small>⚖️ Las tres posturas</small>${decs.map(o => { const q = DB.pen.get(o.pen); return `
+      <div class="post ${o === d ? 'mine' : ''}">${penPt(q, '', 14)}<div><b>${esc(q.nombre)}</b>${o === d ? '<span class="tag2">TU ELECCIÓN</span>' : ''}<h5>${esc(o.opcion)}</h5><p>${esc(o.leccion)}</p></div></div>`; }).join('')}</div>
+    <div style="display:flex;gap:10px;flex-wrap:wrap">
+      <button class="btn btn-gem" style="flex:1;min-width:220px" onclick="investigar('${S.run.scene}')">🔎 Investigar más sobre esta época</button>
+      <button class="btn btn-gold" style="flex:1;min-width:220px" onclick="nextRound()">Continuar →</button>
+    </div>
   </div>`;
+}
+function investigar(id) {
+  const e = DB.esc.get(id); if (!e) return;
+  const ps = scenePens(e).map(x => DB.pen.get(x).nombre);
+  const lista = ps.length > 1 ? ps.slice(0, -1).join(', ') + ' y ' + ps[ps.length - 1] : ps.join('');
+  const q = `Quiero aprender sobre "${e.titulo}" (${fmtY(e.anio)}). Explicame qué pasó, el contexto histórico, qué consecuencias tuvo y qué pensaban ${lista} sobre esto.`;
+  try { navigator.clipboard.writeText(q); } catch (er) {}
+  window.open('https://gemini.google.com/guided-learning?query=' + encodeURIComponent(q), '_blank', 'noopener');
+  const t = document.createElement('div'); t.className = 'toast'; t.textContent = 'Abrimos Gemini. La pregunta también quedó copiada, por si hay que pegarla.';
+  document.body.appendChild(t); setTimeout(() => t.remove(), 4500);
 }
 function nextRound() { const R = S.run; R.i++; R.ans = null; R.introDone = true; render(); window.scrollTo({ top: 0, behavior: 'smooth' }); }
 
@@ -760,6 +787,7 @@ function vSummary() {
     <div style="text-align:left">${R.lessons.map(d => { const p = DB.pen.get(d.pen); return `<div class="dentry">${penPt(p, '', 14)}<div><b>${esc(p.nombre)}</b> <small>· ${esc(DB.esc.get(d.esc).titulo)}</small><p>${esc(d.leccion)}</p></div></div>`; }).join('')}</div>
     <div style="display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin-top:18px">
       ${(() => { const sc = activeScenes(), i = sc.findIndex(x => x.id === R.scene), nx = sc[i + 1]; return nx ? `<button class="btn btn-gold" onclick="go('select',{scene:'${nx.id}'})">Siguiente momento: ${esc(nx.titulo)} →</button>` : ''; })()}
+      <button class="btn btn-gem" onclick="investigar('${R.scene}')">🔎 Investigar más sobre esta época</button>
       <button class="btn btn-ghost" onclick="go('select',{scene:'${R.scene}'})">Jugar con otro personaje</button>
       <button class="btn btn-ghost" onclick="go('select')">Elegir otro momento</button>
       <button class="btn btn-ghost" onclick="go('timeline')">Ver línea del tiempo</button>

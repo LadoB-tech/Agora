@@ -208,6 +208,20 @@ details.others div{margin-top:8px;padding:10px 12px;border-left:2px solid var(--
 .tl-pe .pt{width:74px;height:74px;border:2px solid rgba(251,191,36,.6);box-shadow:0 0 0 5px var(--bg)}
 .tl-pe b{font-size:12px;font-family:var(--serif)} .tl-pe small{font-size:10px;color:var(--muted)}
 .tl-pe.up{margin-bottom:150px} .tl-pe.dn{margin-top:150px}
+.tl.sel .tl-pe,.tl.sel .tl-ev,.tl.sel .tl-era{opacity:.22;transition:opacity .3s}
+.tl.sel .tl-pe.hl{opacity:1}
+.tl-pe.hl-self .pt{border-color:#fff;box-shadow:0 0 0 5px var(--bg),0 0 0 8px var(--gold)}
+.tl-pe.hl-from .pt{border-color:var(--gold);box-shadow:0 0 0 5px var(--bg),0 0 0 8px rgba(251,191,36,.6)}
+.tl-pe.hl-crit .pt{border-color:var(--bad);box-shadow:0 0 0 5px var(--bg),0 0 0 8px rgba(251,113,133,.6)}
+.tl-pe.hl-to .pt{border-color:var(--ok);box-shadow:0 0 0 5px var(--bg),0 0 0 8px rgba(52,211,153,.6)}
+.tlinfo{margin-top:6px;padding:14px 16px;display:none}
+.tlinfo.on{display:block;animation:enter .3s both}
+.gen{margin-top:14px}
+.gen .lbl2{font-size:11px;font-weight:800;letter-spacing:.1em;text-transform:uppercase;margin:10px 0 6px;display:block}
+.gen .row2{display:flex;flex-wrap:wrap;gap:6px}
+.pchip{display:inline-flex;align-items:center;gap:6px;padding:4px 10px 4px 4px;border-radius:999px;background:var(--card);border:1px solid var(--line);font-size:12px;font-weight:600;transition:.2s}
+.pchip:hover{border-color:var(--gold)}
+.pchip .pt{width:24px;height:24px;--fs:8px}
 
 /* Galería */
 .filters{display:flex;gap:8px;flex-wrap:wrap;margin:14px 0 18px}
@@ -231,7 +245,7 @@ details.others div{margin-top:8px;padding:10px 12px;border-left:2px solid var(--
 .modal .close{position:absolute;top:12px;right:12px;z-index:3;width:36px;height:36px;border-radius:50%;background:rgba(0,0,0,.6);border:1px solid var(--line);font-size:16px}
 .ficha{display:grid;grid-template-columns:240px 1fr}
 @media(max-width:640px){.ficha{grid-template-columns:1fr}}
-.ficha .pt{border-radius:0;min-height:300px;--fs:44px}
+.ficha>.pt{border-radius:0;min-height:300px;--fs:44px}
 .ficha .b{padding:24px}
 .ficha h3{font-family:var(--serif);font-size:26px;margin:6px 0 2px}
 .ficha .meta{font-size:13px;color:var(--muted)}
@@ -302,6 +316,14 @@ function fmtRange(a, b) {
   if (a < 0 && b < 0) return `${-a}–${-b} a.C.`;
   return `${fmtY(a)}–${fmtY(b)}`;
 }
+function penYears(p) { return p.muer == null ? `n. ${fmtY(p.nac)}` : fmtRange(p.nac, p.muer); }
+/* Si la foto .webp no existe, prueba .jpg, .png y .jpeg; si ninguna existe, queda el monograma o el fondo */
+function imgFail(el) {
+  const t = (el.dataset.try || '').split(',').filter(Boolean);
+  if (t.length) { const n = t.shift(); el.dataset.try = t.join(','); el.src = el.src.replace(/\.[a-z0-9]+(\?.*)?$/i, '.' + n); }
+  else el.remove();
+}
+const tryAttr = src => /^img\/.*\.webp$/i.test(src) ? 'data-try="jpg,png,jpeg"' : '';
 function genderKey(v) { const g = idn(v); if (g.startsWith('fem')) return 'f'; if (g.startsWith('mas')) return 'm'; return 'nb'; }
 const GENDERS = { f: 'Femenino', m: 'Masculino', nb: 'No binarie' };
 function hue(id) { let h = 0; for (const c of id) h = (h * 31 + c.charCodeAt(0)) % 360; return `hsl(${h} 38% 32%)`; }
@@ -319,7 +341,7 @@ function imgUrl(raw, folder, id) {
 function portrait(src, name, id, cls = '', fs) {
   return `<div class="pt ${cls}" style="--c:${hue(id || name)};${fs ? `--fs:${fs}px` : ''}">
     <span class="mono">${esc(initials(name))}</span>
-    ${src ? `<img src="${esc(src)}" alt="${esc(name)}" loading="lazy" decoding="async" onerror="this.remove()">` : ''}
+    ${src ? `<img src="${esc(src)}" alt="${esc(name)}" loading="lazy" decoding="async" ${tryAttr(src)} onerror="imgFail(this)">` : ''}
   </div>`;
 }
 const penPt = (p, cls, fs) => portrait(p.foto, p.nombre, p.id, cls, fs);
@@ -362,8 +384,11 @@ function buildDB(raw) {
   DB.pen = new Map(T('Pensadores').filter(r => idn(r.id) && isOn(r.activo)).map(r => {
     const id = idn(r.id);
     return [id, { id, nombre: norm(r.nombre) || id, completo: norm(r.nombre_completo) || norm(r.nombre), nac: num(r.nacimiento), muer: num(r.muerte),
-      epoca: norm(r.epoca), corriente: norm(r.corriente), concepto: norm(r.concepto_clave), idea: norm(r.idea_central), foto: imgUrl(r.foto_url, 'pensadores', id) }];
+      epoca: norm(r.epoca), corriente: norm(r.corriente), concepto: norm(r.concepto_clave), idea: norm(r.idea_central), foto: imgUrl(r.foto_url, 'pensadores', id),
+      inf: list(r.influido_por), crit: list(r.critica_a) }];
   }));
+  DB.pen.forEach(p => { p.inf = p.inf.filter(x => DB.pen.has(x) && x !== p.id); p.crit = p.crit.filter(x => DB.pen.has(x) && x !== p.id); });
+  DB.pen.forEach(p => { p.to = [...DB.pen.values()].filter(o => o.inf.includes(p.id)).map(o => o.id); });
   const escAll = T('Escenarios').filter(r => idn(r.id)).map(r => {
     const id = idn(r.id);
     return { id, on: isOn(r.activo), orden: num(r.orden) ?? 99, titulo: norm(r.titulo), epoca: norm(r.epoca), anio: num(r.anio),
@@ -434,7 +459,7 @@ function vHome() {
   const per = DB.per.find(p => p.id === P.per);
   const known = uniq([...Object.keys(P.met), ...Object.keys(P.quiz)]).filter(id => DB.pen.has(id)).length;
   return `<section class="home">
-    <div class="slides">${scenes.map((s, i) => `<div class="sl ${i ? '' : 'on'}"><img src="${esc(s.img)}" alt="" onerror="this.remove()"></div>`).join('')}</div>
+    <div class="slides">${scenes.map((s, i) => `<div class="sl ${i ? '' : 'on'}"><img src="${esc(s.img)}" alt="" ${tryAttr(s.img)} onerror="imgFail(this)"></div>`).join('')}</div>
     <div class="wrap">
       <div class="kicker">Filosofía · Economía · Política situada</div>
       <h1 class="big" style="margin-top:10px">ÁGORA<br><span style="font-size:.5em;color:var(--gold)">Crónicas de la Crisis</span></h1>
@@ -534,7 +559,7 @@ function vScene(rd) {
   const pensList = uniq([...e.pens, ...decs.map(d => d.pen)]).map(id => DB.pen.get(id)).filter(Boolean);
   return `
   <div class="hero">
-    <div class="bgimg"><img src="${esc(e.img)}" alt="${esc(e.titulo)}" onerror="this.remove()"></div>
+    <div class="bgimg"><img src="${esc(e.img)}" alt="${esc(e.titulo)}" ${tryAttr(e.img)} onerror="imgFail(this)"></div>
     <div class="cap">
       <span class="chip">${esc(e.epoca).toUpperCase()} · ${fmtY(e.anio)}</span>
       <h2 class="t">${esc(e.titulo)}</h2>
@@ -613,7 +638,7 @@ function vFrase(rd) {
       <div class="score" style="margin-top:14px">Aciertos: ${R.ok}/${R.total}</div>
     </div>
     <div class="choices">${rd.opts.map(id => { const p = DB.pen.get(id); const cls = !done ? '' : id === it.autor ? 'ok' : id === rd.ans ? 'bad' : 'dim'; return `
-      <button class="choice ${cls}" ${done ? 'disabled' : ''} onclick="ansFrase('${id}')">${penPt(p, '', 26)}<b>${esc(p.nombre)}</b><small>${fmtRange(p.nac, p.muer)}</small></button>`; }).join('')}</div>
+      <button class="choice ${cls}" ${done ? 'disabled' : ''} onclick="ansFrase('${id}')">${penPt(p, '', 26)}<b>${esc(p.nombre)}</b><small>${penYears(p)}</small></button>`; }).join('')}</div>
     ${done ? `<div class="panel result enter" style="margin-top:14px">
       <div class="verdict ${rd.ans === it.autor ? 'ok' : 'bad'}">${rd.ans === it.autor ? '¡Correcto!' : `Era ${esc(a.nombre)}`}</div>
       <p style="line-height:1.6">${esc(a.idea)}</p>
@@ -683,40 +708,66 @@ function vSummary() {
 }
 
 /* ---------- LÍNEA DEL TIEMPO ---------- */
-function eraOf(y) { return y < 476 ? 'Antigüedad' : y < 1453 ? 'Edad Media' : y < 1789 ? 'Modernidad' : 'Era contemporánea'; }
+const ERAS = ['Antigua', 'Medieval', 'Renacimiento y Barroco', 'Ilustración', 'Siglo XIX', 'Siglos XX y XXI'];
+function eraIdxYear(y) { return y < 476 ? 0 : y < 1453 ? 1 : y < 1700 ? 2 : y < 1800 ? 3 : y < 1900 ? 4 : 5; }
+function eraIdxPen(p) { const i = ERAS.findIndex(e => idn(e) === idn(p.epoca)); return i >= 0 ? i : eraIdxYear(p.nac); }
 function vTimeline() {
   const items = [
-    ...DB.linea.map(l => ({ k: 'ev', y: l.a, l })),
-    ...[...DB.pen.values()].filter(p => p.nac != null).map(p => ({ k: 'pe', y: p.nac, p }))
-  ].sort((a, b) => a.y - b.y || (a.k === 'pe' ? -1 : 1));
+    ...DB.linea.map(l => ({ k: 'ev', y: l.a, e: eraIdxYear(l.a), l })),
+    ...[...DB.pen.values()].filter(p => p.nac != null).map(p => ({ k: 'pe', y: p.nac, e: eraIdxPen(p), p }))
+  ].sort((a, b) => a.e - b.e || a.y - b.y || (a.k === 'pe' ? -1 : 1));
   let era = null, flip = 0, pflip = 0; const out = [];
   items.forEach(it => {
-    const e = eraOf(it.y); if (e !== era) { era = e; out.push(`<div class="tl-era">${e}</div>`); }
+    const e = ERAS[it.e]; if (e !== era) { era = e; out.push(`<div class="tl-era">${e}</div>`); }
     if (it.k === 'ev') {
       const l = it.l, sc = l.esc ? DB.esc.get(l.esc) : null, playable = sc && sc.on && (DB.dec.get(sc.id) || []).length;
       out.push(`<div class="tl-ev ${flip++ % 2 ? 'down' : ''} ${playable ? 'play' : sc ? 'soon' : ''}">
-        ${sc ? `<div class="thumb"><img src="${esc(sc.img)}" alt="" loading="lazy" onerror="this.remove()"></div>` : ''}
+        ${sc ? `<div class="thumb"><img src="${esc(sc.img)}" alt="" loading="lazy" ${tryAttr(sc.img)} onerror="imgFail(this)"></div>` : ''}
         <div class="b"><div class="yr">${fmtRange(l.a, l.b)}</div><h4>${esc(l.hecho)}</h4><p>${esc(l.desc)}</p>
         ${playable ? `<button class="btn btn-gold" onclick="playScene('${sc.id}')">▶ Jugar este escenario</button>` : sc ? `<div class="yr" style="margin-top:8px;color:var(--muted)">Próximamente</div>` : ''}</div>
       </div>`);
     } else {
       const p = it.p;
-      out.push(`<button class="tl-pe ${pflip++ % 2 ? 'dn' : 'up'}" onclick="openFicha('${p.id}')">${penPt(p, 'round', 18)}<b>${esc(p.nombre)}</b><small>${fmtRange(p.nac, p.muer)}</small></button>`);
+      out.push(`<button class="tl-pe ${pflip++ % 2 ? 'dn' : 'up'}" data-id="${p.id}" onclick="tlSelect('${p.id}')">${penPt(p, 'round', 18)}<b>${esc(p.nombre)}</b><small>${penYears(p)}</small></button>`);
     }
   });
   return `<div class="wrap">
     <div class="tl-head">
       <div><div class="kicker">Mapa histórico</div><h2 class="t" style="margin-top:6px">Línea del tiempo</h2>
-      <p class="muted" style="margin-top:6px;font-size:14px">Deslizá para recorrer los conflictos y los pensadores. Los hechos con borde dorado se pueden jugar.</p></div>
+      <p class="muted" style="margin-top:6px;font-size:14px">Deslizá para recorrer los conflictos y los pensadores. Los hechos con borde dorado se pueden jugar. Tocá un pensador para ver sus conexiones.</p></div>
       <div class="tl-nav"><button onclick="tlMove(-1)" aria-label="Anterior">←</button><button onclick="tlMove(1)" aria-label="Siguiente">→</button></div>
     </div>
   </div>
-  <div class="tl" id="tl"><div class="tl-track">${out.join('')}</div></div>`;
+  <div class="tl" id="tl"><div class="tl-track">${out.join('')}</div></div>
+  <div class="wrap"><div class="panel tlinfo" id="tlinfo"></div></div>`;
 }
 function initTimeline() {
   const tl = $('#tl'); if (!tl) return;
   tl.addEventListener('wheel', e => { if (Math.abs(e.deltaY) > Math.abs(e.deltaX)) { tl.scrollLeft += e.deltaY; e.preventDefault(); } }, { passive: false });
 }
+function chips(ids) { return ids.map(id => { const o = DB.pen.get(id); return `<button class="pchip" onclick="openFicha('${id}')">${penPt(o, 'round')}${esc(o.nombre)}</button>`; }).join(''); }
+function genBlock(p) {
+  const rows = [['↑ Deriva de', 'var(--gold)', p.inf], ['⚡ Critica a', 'var(--bad)', p.crit], ['↓ Influyó en', 'var(--ok)', p.to]].filter(r => r[2].length);
+  if (!rows.length) return '';
+  return `<div class="gen">${rows.map(([l, c, ids]) => `<span class="lbl2" style="color:${c}">${l}</span><div class="row2">${chips(ids)}</div>`).join('')}</div>`;
+}
+function tlSelect(id) {
+  const tl = $('#tl'), info = $('#tlinfo'), p = DB.pen.get(id); if (!tl || !p) return;
+  const same = tl.dataset.sel === id;
+  tl.querySelectorAll('.tl-pe').forEach(n => n.classList.remove('hl', 'hl-self', 'hl-from', 'hl-crit', 'hl-to'));
+  if (same) { tl.classList.remove('sel'); delete tl.dataset.sel; info.classList.remove('on'); return; }
+  tl.dataset.sel = id; tl.classList.add('sel');
+  const mark = (ids, c) => ids.forEach(x => { const n = tl.querySelector(`.tl-pe[data-id="${x}"]`); if (n) n.classList.add('hl', c); });
+  mark(p.to, 'hl-to'); mark(p.crit, 'hl-crit'); mark(p.inf, 'hl-from'); mark([id], 'hl-self');
+  info.innerHTML = `<div style="display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;align-items:center">
+      <div style="display:flex;gap:12px;align-items:center">${penPt(p, 'round', 14)}<div><b class="serif" style="font-size:18px">${esc(p.completo)}</b><div class="muted" style="font-size:12px">${penYears(p)} · ${esc(p.corriente)}</div></div></div>
+      <div style="display:flex;gap:8px"><button class="btn btn-gold" style="padding:9px 14px;font-size:12px" onclick="openFicha('${id}')">Ver ficha</button><button class="btn btn-ghost" style="padding:9px 14px;font-size:12px" onclick="tlSelect('${id}')">Quitar</button></div>
+    </div>${genBlock(p) || '<p class="muted" style="font-size:13px;margin-top:10px">Todavía no tiene conexiones cargadas en la planilla.</p>'}`;
+  info.querySelectorAll('.pchip').forEach(b => { const oid = b.getAttribute('onclick').match(/'(.+)'/)[1]; b.setAttribute('onclick', `tlSelect('${oid}');tlFocus('${oid}')`); });
+  info.querySelector('.pt').style.cssText += ';width:44px;height:44px';
+  info.classList.add('on');
+}
+function tlFocus(id) { const n = document.querySelector(`.tl-pe[data-id="${id}"]`); if (n) n.scrollIntoView({ behavior: 'smooth', inline: 'center', block: 'nearest' }); }
 function tlMove(d) { const tl = $('#tl'); tl.scrollBy({ left: d * tl.clientWidth * .8, behavior: 'smooth' }); }
 function playScene(id) {
   closeModal();
@@ -734,7 +785,7 @@ function vGallery() {
     <p class="muted" style="margin-top:6px;font-size:14px">${[...DB.pen.keys()].filter(known).length} de ${DB.pen.size} descubiertos jugando. Tocá cualquiera para ver su ficha.</p>
     <div class="filters">${eras.map(e => `<button class="${S.filter === e ? 'on' : ''}" onclick="S.filter='${esc(e)}';render()">${esc(e)}</button>`).join('')}</div>
     <div class="gal">${ps.map(p => `<button class="gcell ${known(p.id) ? '' : 'new'}" onclick="openFicha('${p.id}')">${penPt(p, '', 30)}
-      <div class="b">${known(p.id) ? '<span class="seen">✓ DESCUBIERTO</span>' : ''}<b>${esc(p.nombre)}</b><small>${fmtRange(p.nac, p.muer)} · ${esc(p.corriente)}</small></div></button>`).join('')}</div>
+      <div class="b">${known(p.id) ? '<span class="seen">✓ DESCUBIERTO</span>' : ''}<b>${esc(p.nombre)}</b><small>${penYears(p)} · ${esc(p.corriente)}</small></div></button>`).join('')}</div>
   </div>`;
 }
 
@@ -750,10 +801,11 @@ function openFicha(id) {
     <div class="b">
       <span class="kicker">${esc(p.epoca)} · ${esc(p.corriente)}</span>
       <h3>${esc(p.completo)}</h3>
-      <div class="meta">${fmtRange(p.nac, p.muer)}</div>
+      <div class="meta">${penYears(p)}</div>
       <span class="chip" style="margin-top:12px">${esc(p.concepto)}</span>
       <p class="idea">${esc(p.idea)}</p>
       ${fr.map(f => `<div class="fr">“${esc(f.cita)}”<small>${esc(f.fuente)}</small></div>`).join('')}
+      ${genBlock(p)}
       ${scs.length ? `<div class="kicker" style="margin:14px 0 8px">Aparece en</div>${scs.map(s => `<button class="btn btn-ghost" style="padding:8px 12px;font-size:12px;margin:0 6px 6px 0" onclick="playScene('${s.id}')">▶ ${esc(s.titulo)}</button>`).join('')}` : ''}
     </div></div>`);
 }

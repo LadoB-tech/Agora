@@ -153,6 +153,13 @@ h2.t{font-family:var(--serif);font-size:clamp(22px,3.4vw,32px);line-height:1.15}
 .anchor p{font-size:12px;line-height:1.45;color:#44403C}
 @media(max-width:920px){.dispute .list{display:flex;gap:10px;overflow-x:auto;scroll-snap-type:x mandatory;padding-bottom:6px}.dispute .anchor{min-width:270px;scroll-snap-align:start;margin:0}}
 .result{padding:18px}
+.intro{padding:20px}
+.intro h3{font-family:var(--serif);font-size:22px;margin:6px 0 14px}
+.ctxrow{display:flex;gap:14px;align-items:flex-start;padding:12px;border-radius:14px;background:rgba(10,13,20,.6);border:1px solid var(--line);margin-bottom:10px;text-align:left;width:100%;transition:.2s}
+.ctxrow:hover{border-color:var(--gold)}
+.ctxrow .pt{width:56px;height:56px}
+.ctxrow b{font-family:var(--serif);font-size:15px} .ctxrow small{font-size:11px;color:var(--muted);margin-left:6px}
+.ctxrow p{font-size:14px;line-height:1.5;margin-top:4px;color:#E7E5E4}
 .result .top2{display:flex;gap:14px;align-items:center;margin-bottom:12px}
 .result .top2 .pt{width:70px;height:70px}
 .deltas{display:flex;flex-wrap:wrap;gap:6px;margin:10px 0}
@@ -306,7 +313,7 @@ footer{padding:26px 0 30px;text-align:center;font-size:11px;color:#78716C}
    CONFIGURACIÓN: id de la planilla de Google Sheets
    ========================================================= */
 const SHEET_ID = '1T2F_KAyeBAhJphTPsjX8Xd46uPX1anwo6cT1Ofz9r_Q';
-const TABS = ['Personajes','Escenarios','Pensadores','Decisiones','Frases','VerdaderoFalso','LineaDeTiempo'];
+const TABS = ['Personajes','Escenarios','Pensadores','Decisiones','Frases','VerdaderoFalso','LineaDeTiempo','Contexto'];
 const STORE = 'agora_cronicas_v3';
 
 /* ---------- utilidades ---------- */
@@ -393,7 +400,7 @@ function toObjs(rows) {
   return rows.slice(1).filter(r => r.some(c => norm(c))).map(r => Object.fromEntries(h.map((k, i) => [k, r[i] ?? ''])));
 }
 
-const DB = { per: [], esc: new Map(), pen: new Map(), dec: new Map(), frases: [], vf: [], linea: [], source: '' };
+const DB = { per: [], esc: new Map(), pen: new Map(), dec: new Map(), frases: [], vf: [], linea: [], ctx: new Map(), source: '' };
 function buildDB(raw) {
   const T = k => toObjs(raw[k]);
   DB.pen = new Map(T('Pensadores').filter(r => idn(r.id) && isOn(r.activo)).map(r => {
@@ -429,6 +436,7 @@ function buildDB(raw) {
   DB.vf = T('VerdaderoFalso').filter(r => norm(r.afirmacion) && /^[vf]/i.test(norm(r.respuesta)))
     .map(r => ({ id: 'vf_' + (idn(r.id) || idn(r.afirmacion).slice(0, 30)), txt: norm(r.afirmacion), v: /^v/i.test(norm(r.respuesta)), exp: norm(r.explicacion), pen: idn(r.pensador_id) }))
     .filter(x => !x.pen || DB.pen.has(x.pen));
+  DB.ctx = new Map(T('Contexto').filter(r => idn(r.escenario_id) && idn(r.pensador_id) && norm(r.en_ese_momento)).map(r => [idn(r.escenario_id) + '|' + idn(r.pensador_id), norm(r.en_ese_momento)]));
   DB.linea = T('LineaDeTiempo').filter(r => norm(r.hecho)).map(r => ({ a: num(r.anio_inicio), b: num(r.anio_fin), hecho: norm(r.hecho), desc: norm(r.descripcion), esc: idn(r.escenario_id) }))
     .filter(x => x.a != null);
 }
@@ -571,13 +579,40 @@ function statsBar(st, deltas) {
   return `<div class="panel stats">${M.map(([k, l, c]) => `<div class="stat"><div class="row"><span>${l}</span><span>${st[k]}%</span></div>
     <div class="bar"><i style="width:${st[k]}%;background:${c}"></i></div></div>`).join('')}</div>`;
 }
+function scenePens(e) { return uniq([...(DB.dec.get(e.id) || []).map(d => d.pen), ...e.pens]).filter(id => DB.pen.has(id)); }
+function scenePrev(e) {
+  const here = scenePens(e);
+  return uniq(here.flatMap(id => DB.pen.get(id).inf)).filter(id => !here.includes(id) && (DB.pen.get(id).nac ?? -9999) < (e.anio ?? 9999));
+}
+function vIntro(e) {
+  const here = scenePens(e), prev = scenePrev(e);
+  return `<div class="panel intro enter">
+    <span class="kicker">Antes de decidir</span>
+    <h3>¿Qué pasaba con los pensadores en ${fmtY(e.anio)}?</h3>
+    ${here.map(id => { const p = DB.pen.get(id); return `<button class="ctxrow" onclick="openFicha('${id}')">${penPt(p, '', 16)}
+      <div><b>${esc(p.nombre)}</b><small>${penYears(p)}</small><p>${esc(DB.ctx.get(e.id + '|' + id) || p.idea)}</p></div></button>`; }).join('')}
+    ${prev.length ? `<div class="gen"><span class="lbl2" style="color:var(--gold)">↑ Ideas que venían de antes</span><div class="row2">${chips(prev)}</div></div>` : ''}
+    <button class="btn btn-gold" style="width:100%;margin-top:16px" onclick="S.run.introDone=true;render();window.scrollTo({top:0,behavior:'smooth'})">Ahora te toca decidir →</button>
+  </div>`;
+}
 function vScene(rd) {
   const R = S.run, e = DB.esc.get(rd.id), per = curPer(), decs = DB.dec.get(e.id) || [];
-  e.pens.forEach(id => P.met[id] = 1); saveP();
+  scenePens(e).forEach(id => P.met[id] = 1); saveP();
   const ctx = e.ctx[per.g] || e.ctx.f || e.ctx.m || e.ctx.nb;
   const next = R.rounds.slice(R.i + 1).find(r => r.t === 'scene'); if (next) { const im = new Image(); im.src = DB.esc.get(next.id).img; }
   const ans = R.ans != null ? decs[R.ans] : null;
-  const pensList = uniq([...e.pens, ...decs.map(d => d.pen)]).map(id => DB.pen.get(id)).filter(Boolean);
+  const pensList = scenePens(e).map(id => DB.pen.get(id));
+  if (!R.introDone) return `
+  <div class="hero">
+    <div class="bgimg"><img src="${esc(e.img)}" alt="${esc(e.titulo)}" ${tryAttr(e.img)} onerror="imgFail(this)"></div>
+    <div class="cap">
+      <span class="chip">${esc(e.epoca).toUpperCase()} · ${fmtY(e.anio)}</span>
+      <h2 class="t">${esc(e.titulo)}</h2>
+      <p>${esc(ctx)}</p>
+      <div class="who">${perPt(per, 'round', 14)}<div><small>Jugás como</small><b>${esc(per.nombre)}${per.gen ? '' : ' · ' + esc(per.rol)}</b></div></div>
+    </div>
+  </div>
+  <div style="margin-top:14px">${vIntro(e)}</div>`;
   return `
   <div class="hero">
     <div class="bgimg"><img src="${esc(e.img)}" alt="${esc(e.titulo)}" ${tryAttr(e.img)} onerror="imgFail(this)"></div>
@@ -630,23 +665,26 @@ function vDecResult(d, decs) {
     <button class="btn btn-gold" style="width:100%" onclick="nextRound()">Continuar →</button>
   </div>`;
 }
-function nextRound() { const R = S.run; R.i++; R.ans = null; render(); window.scrollTo({ top: 0, behavior: 'smooth' }); }
+function nextRound() { const R = S.run; R.i++; R.ans = null; R.introDone = true; render(); window.scrollTo({ top: 0, behavior: 'smooth' }); }
 
 /* Elige la pregunta: primero pensadores del escenario recién jugado, después los prioritarios del personaje, después cualquiera que no hayas visto */
 function prepareQuiz(rd) {
   const R = S.run, per = curPer();
-  const pool = (rd.t === 'frase' ? DB.frases : DB.vf).filter(x => !R.used.includes(x.id));
-  if (!pool.length) return false;
   const who = x => rd.t === 'frase' ? x.autor : x.pen;
-  const ctx = DB.esc.get(rd.ctx)?.pens || [];
-  const order = uniq([...ctx, ...per.prio, ...shuffle([...DB.pen.keys()])]);
+  const sc = DB.esc.get(rd.ctx), here = sc ? scenePens(sc) : [], prev = sc ? scenePrev(sc) : [];
+  const all = (rd.t === 'frase' ? DB.frases : DB.vf).filter(x => !R.used.includes(x.id));
+  let pool = all.filter(x => here.includes(who(x)));
+  if (!pool.length) pool = all.filter(x => prev.includes(who(x)));
+  if (!pool.length) return false;
+  const order = uniq([...shuffle(here), ...prev]);
   let item = null;
   for (const id of order) { if (P.quiz[id]) continue; const c = pool.filter(x => who(x) === id); if (c.length) { item = pickOne(c); break; } }
   if (!item) for (const id of order) { const c = pool.filter(x => who(x) === id); if (c.length) { item = pickOne(c); break; } }
   if (!item) item = pickOne(pool);
   R.used.push(item.id); rd.item = item; rd.ans = null;
   if (rd.t === 'frase') {
-    const others = shuffle([...DB.pen.keys()].filter(id => id !== item.autor && !item.dis.includes(id)));
+    const near = uniq([...here, ...prev]).filter(id => id !== item.autor && !item.dis.includes(id));
+    const others = [...shuffle(near), ...shuffle([...DB.pen.keys()].filter(id => id !== item.autor && !item.dis.includes(id) && !near.includes(id)))];
     rd.opts = shuffle([item.autor, ...item.dis.slice(0, 3), ...others].slice(0, 4));
   }
   return true;

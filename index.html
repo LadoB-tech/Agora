@@ -446,6 +446,78 @@ footer{padding:26px 0 30px;text-align:center;font-size:11px;color:#78716C}
 .paper .lrn{display:flex;gap:10px;align-items:flex-start;padding:8px 0}
 .paper .lrn .pt{width:38px;height:38px}
 .paper .edit{padding:14px;border-radius:12px;background:rgba(120,53,15,.08);border:1px solid rgba(120,53,15,.3)}
+/* ===== estética limpia y en pasos ===== */
+body{padding-bottom:calc(78px + env(safe-area-inset-bottom))}
+.top{background:rgba(10,13,20,.92);border-bottom:0}
+.top .wrap{height:56px}
+.brand small{display:none}
+.logo{border-radius:50%;background:radial-gradient(circle at 40% 30%,#FDE68A,#F59E0B 55%,#7C2D12);padding:0}
+.logo span{background:none;color:#4A2108;font-family:Cardo,var(--serif);font-size:19px}
+.sndtop{width:40px;height:40px;border-radius:50%;background:rgba(255,255,255,.05);font-size:16px}
+.bnav{position:fixed;left:0;right:0;bottom:0;z-index:45;display:flex;justify-content:space-around;padding:8px 6px calc(8px + env(safe-area-inset-bottom));background:rgba(12,16,24,.96);backdrop-filter:blur(12px);border-top:1px solid rgba(255,255,255,.07)}
+.bnav button{flex:1;max-width:120px;display:flex;flex-direction:column;align-items:center;gap:2px;font-size:11px;font-weight:600;color:var(--muted);padding:4px 0;border-radius:12px;position:relative}
+.bnav button span{font-size:20px;line-height:1.1}
+.bnav button.on{color:var(--gold)}
+.bnav i{position:absolute;top:0;right:calc(50% - 22px);font-style:normal;font-size:10px;min-width:16px;height:16px;line-height:16px;border-radius:8px;background:var(--gold);color:#1C1917;font-weight:800;padding:0 4px}
+.bnav i:empty,.bnav i[data-z]{display:none}
+.sndpanel{top:62px}
+.run{max-width:640px}
+.progress{margin:6px 0 6px}
+.stepname{font-size:11px;letter-spacing:.16em;text-transform:uppercase;color:var(--gold);font-weight:700;margin-bottom:12px}
+.run .hero{aspect-ratio:16/10;max-height:42vh;min-height:180px;border:0;border-radius:20px}
+.hero .yr{position:absolute;left:14px;bottom:12px;z-index:4;font-size:11px;font-weight:800;letter-spacing:.12em;color:#FDE68A;text-shadow:0 2px 8px rgba(0,0,0,.8)}
+.hero:after{background:linear-gradient(180deg,transparent 45%,rgba(10,13,20,.85))}
+.run .scap{display:block;padding:18px 2px 0;margin:0;background:none;border:0}
+.run .scap h2{margin:0 0 14px;font-size:clamp(25px,6.5vw,32px)}
+.whochip{display:flex;align-items:center;gap:10px;padding:10px 12px;border-radius:14px;background:#131925;margin-bottom:14px}
+.whochip .pt{width:40px;height:40px;flex:none}
+.whochip small{display:block;font-size:11px;color:var(--muted)} .whochip b{font-size:14px}
+.run .scap p{font-size:16.5px;line-height:1.7;color:#E7E5E4;min-height:0}
+.stickycta{position:sticky;bottom:calc(84px + env(safe-area-inset-bottom));z-index:30;margin-top:22px;padding-top:12px;background:linear-gradient(180deg,rgba(10,13,20,0),var(--bg) 40%)}
+.stickycta .btn{width:100%;padding:16px;font-size:16px;border-radius:16px}
+.backlink{font-size:13px;color:var(--muted);margin:0 0 10px;padding:4px 0}
+.mini{display:flex;align-items:center;gap:12px;margin-bottom:16px}
+.mini img{width:54px;height:54px;border-radius:14px;object-fit:cover;background:#1A2232;flex:none}
+.mini small{display:block;font-size:11px;color:var(--gold);font-weight:700;letter-spacing:.08em}
+.mini b{font-family:var(--serif);font-size:17px;line-height:1.25}
+.run .intro{padding:0;background:none;border:0}
+.run .intro h3{font-size:21px;margin:0 0 12px}
+.run .ctxrow{background:#131925;border:0;padding:14px}
+.run .ctxrow p{font-size:15px}
+.debate{padding:0;margin:0;background:none;border:0}
+.bub{margin:0 0 12px}
+.bub .pt{width:42px;height:42px;flex:none}
+.bub .say{max-width:none;flex:1;padding:12px 14px;border:0;background:#131925;border-radius:18px}
+.bub.r .say{background:#1B1710;border:0}
+.bub h4{font-size:15.5px;margin:3px 0}
+.bub p{font-size:14.5px;line-height:1.55}
+.ask{font-family:var(--serif);font-size:22px;color:#FDE68A;margin:22px 0 12px}
+.run .opt{background:#131925;border:1px solid rgba(255,255,255,.06);padding:14px;align-items:center}
+.run .opt .pt{width:44px;height:44px;flex:none}
+.run .opt h4{font-size:15.5px;line-height:1.4;margin:2px 0 0;font-weight:600}
+.run .result{padding:0}
+.rhead{padding:20px;border-radius:20px;background:linear-gradient(160deg,#2A1E0E,#131925)}
+.rhead h3{font-family:var(--serif);font-size:22px;line-height:1.3;margin:8px 0 10px}
+.rhead p{font-size:15px;line-height:1.55;color:#D6D3D1}
+.rhead .newcard{display:block;margin:14px 0 0;font-size:13.5px}
+.tabs{display:flex;gap:8px;margin:16px 0 10px;overflow-x:auto}
+.tabs button{padding:9px 14px;border-radius:999px;background:#131925;font-size:13.5px;font-weight:600;white-space:nowrap}
+.tabs button.on{background:var(--gold);color:#1C1917}
+.tabbody{padding:16px;border-radius:18px;background:#131925}
+.tabbody>p{font-size:15.5px;line-height:1.65;color:#E7E5E4}
+.tabbody .post{background:rgba(10,13,20,.5);border:0}
+.tabbody .post:first-child{margin-top:0}
+.cardrow{display:flex;align-items:center;gap:12px;width:100%;text-align:left;margin-bottom:12px}
+.cardrow .pt{width:54px;height:54px;flex:none}
+.cardrow b{display:block;font-family:var(--serif);font-size:17px}.cardrow small{font-size:12px;color:var(--gold)}
+.cardrow span{margin-left:auto;font-size:12px;color:var(--muted)}
+.saved{display:block;margin-top:10px;font-size:12px;color:var(--muted)}
+.linkbtn{display:block;margin:14px auto 0;font-size:13.5px;color:#93C5FD;padding:8px}
+.run .quote{padding:22px 4px 6px}
+.run .result.enter{animation-duration:.35s}
+footer{padding-bottom:20px}
+@media(min-width:900px){.bnav{left:50%;right:auto;transform:translateX(-50%);bottom:14px;border-radius:20px;border:1px solid rgba(255,255,255,.08);width:560px}
+  body{padding-bottom:100px}.stickycta{bottom:96px}}
 </style>
 </head>
 <body>
@@ -455,16 +527,16 @@ footer{padding:26px 0 30px;text-align:center;font-size:11px;color:#78716C}
       <div class="logo"><span>Á</span></div>
       <div><b>ÁGORA</b><small>Crónicas de la Crisis</small></div>
     </button>
-    <nav class="nav" id="nav">
-      <button data-s="select" onclick="go('select')">⚔️ <span class="lbl">Jugar</span></button>
-      <button data-s="timeline" onclick="go('timeline')">🕰️ <span class="lbl">Línea del tiempo</span></button>
-      <button data-s="gallery" onclick="go('gallery')">🏛️ <span class="lbl">Pensadores</span></button>
-      <button data-s="legacy" onclick="go('legacy')">🏅 <span class="lbl">Cartas y medallas</span></button>
-      <button onclick="openDiary()">📰 <span class="lbl">Diario</span> (<span id="dcount">0</span>)</button>
-      <button id="sndbtn" onclick="toggleSndPanel(event)" title="Sonido">🔊</button>
-    </nav>
+    <button id="sndbtn" class="sndtop" onclick="toggleSndPanel(event)" title="Sonido">🔊</button>
   </div>
 </header>
+<nav class="bnav" id="nav">
+  <button data-s="select" onclick="go('select')"><span>⚔️</span>Jugar</button>
+  <button data-s="timeline" onclick="go('timeline')"><span>⏳</span>Historia</button>
+  <button data-s="gallery" onclick="go('gallery')"><span>🏛️</span>Pensadores</button>
+  <button data-s="legacy" onclick="go('legacy')"><span>🃏</span>Cartas</button>
+  <button onclick="openDiary()"><span>📰</span>Diario<i id="dcount">0</i></button>
+</nav>
 
 <main id="app"><div class="loader"><div class="spin"></div><span class="muted">Cargando el ágora…</span></div></main>
 <footer id="foot"></footer>
@@ -645,7 +717,7 @@ const activeScenes = () => [...DB.esc.values()].filter(e => e.on && (DB.dec.get(
 let P = { g: null, per: null, met: {}, quiz: {}, diary: [], runs: 0, cards: {}, choices: 0, hist: {}, played: {}, medals: {} };
 function loadP() { try { const s = JSON.parse(localStorage.getItem(STORE)); if (s) P = Object.assign(P, s); } catch (e) {} }
 function saveP() { try { localStorage.setItem(STORE, JSON.stringify(P)); } catch (e) {} updCount(); }
-function updCount() { $('#dcount').textContent = Object.keys(P.hist || {}).length; }
+function updCount() { const n = Object.keys(P.hist || {}).length, el = $('#dcount'); if (!el) return; el.textContent = n; if (n) el.removeAttribute('data-z'); else el.setAttribute('data-z', ''); }
 
 /* ---------- estado ---------- */
 let S = { screen: 'home', g: null, run: null, filter: 'Todas' };
@@ -768,9 +840,14 @@ function vRun() {
     const cur = R.order.indexOf(rd.id || rd.ctx);
     prog = `<div class="travhud"><div><b>Travesía</b> · Momento ${cur + 1} de ${R.order.length}</div>${heartsHTML(R.lives)}</div>
       <div class="progress">${R.order.map((_, k) => `<i class="${k < cur ? 'done' : k === cur ? 'now' : ''}"></i>`).join('')}</div>`;
-  } else prog = `<div class="progress">${R.rounds.map((_, k) => `<i class="${k < R.i ? 'done' : k === R.i ? 'now' : ''}"></i>`).join('')}</div>`;
+  } else {
+    const nq = R.rounds.length - 1, tot = 4 + nq, cur = rd.t === 'scene' ? sceneStep(R) : 4 + (R.i - 1);
+    const name = rd.t === 'scene' ? STEP_NAMES[cur] : 'Pregunta ' + (R.i) + ' de ' + nq;
+    prog = `<div class="progress">${Array.from({ length: tot }, (_, k) => `<i class="${k < cur ? 'done' : k === cur ? 'now' : ''}"></i>`).join('')}</div>
+      <div class="stepname">Paso ${cur + 1} de ${tot} · ${name}</div>`;
+  }
   const body = rd.t === 'scene' ? vScene(rd) : rd.t === 'tramo' ? vTramo(rd) : rd.t === 'frase' ? vFrase(rd) : vVF(rd);
-  return `<div class="wrap">${prog}${body}</div>`;
+  return `<div class="wrap run">${prog}${body}</div>`;
 }
 function statsBar(st) {
   const M = [['libertad', 'Libertad', 'var(--lib)'], ['vida', 'Vida', 'var(--vida)'], ['orden', 'Orden', 'var(--orden)'], ['etica', 'Ética', 'var(--etica)']];
@@ -789,16 +866,20 @@ function heroHTML(e, per, ctx) {
   return `<div class="hero" data-scene="${e.id}">
     <div class="bgimg">${media}</div>
     <canvas class="fx"></canvas>
+    <span class="yr">${esc(fmtY(e.anio)).toUpperCase()} · ${hace(e.anio).toUpperCase()}</span>
   </div>
-  <div class="panel scap">
-    <div class="ppl">${perPt(per, '', 40)}<small>Jugás como</small><b>${esc(per.nombre)}</b>${per.gen ? '' : `<span>${esc(per.rol)}</span>`}</div>
-    <div>
-      <span class="chip">${esc(e.epoca).toUpperCase()} · ${fmtY(e.anio)} · ${hace(e.anio).toUpperCase()}</span>
-      <h2 class="t">${esc(e.titulo)}</h2>
-      <p class="tw" title="Tocá para ver todo el texto">${esc(ctx)}</p>
-    </div>
+  <div class="scap">
+    <h2 class="t">${esc(e.titulo)}</h2>
+    <div class="whochip">${perPt(per, 'round', 14)}<div><small>Jugás como</small><b>${esc(per.nombre)}${per.gen ? '' : ', ' + esc(per.rol.toLowerCase())}</b></div></div>
+    <p class="tw" title="Tocá para ver todo el texto">${esc(ctx)}</p>
   </div>`;
 }
+function sceneMini(e, per) {
+  return `<div class="mini"><img src="${esc(e.img)}" alt="" ${tryAttr(e.img)} onerror="this.style.visibility='hidden'"><div><small>${esc(fmtY(e.anio))}</small><b>${esc(e.titulo)}</b></div></div>`;
+}
+const STEP_NAMES = ['La situación', 'Quiénes debaten', 'Tu decisión', 'Lo que pasó'];
+function sceneStep(R) { return R.ans != null ? 3 : (R.sst != null ? R.sst : (R.introDone ? 2 : 0)); }
+function setStep(n) { const R = S.run; R.sst = n; R.introDone = n >= 2; sfx('page'); render(); window.scrollTo({ top: 0, behavior: 'smooth' }); }
 
 /* ---------- EFECTOS ANIMADOS SOBRE LA IMAGEN ---------- */
 const REDUCED = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -1070,12 +1151,10 @@ function scenePrev(e) {
 function vIntro(e) {
   const here = scenePens(e), prev = scenePrev(e);
   return `<div class="panel intro enter">
-    <span class="kicker">Antes del debate</span>
-    <h3>¿Qué pasaba con los pensadores en ${fmtY(e.anio)}?</h3>
+    <h3>¿Qué hacía cada pensador en ${fmtY(e.anio)}?</h3>
     ${here.map(id => { const p = DB.pen.get(id); return `<button class="ctxrow" onclick="openFicha('${id}')">${penPt(p, '', 16)}
       <div><b>${esc(p.nombre)}</b><small>${penYears(p)}</small><p>${esc(DB.ctx.get(e.id + '|' + id) || p.idea)}</p></div></button>`; }).join('')}
     ${prev.length ? `<div class="gen"><span class="lbl2" style="color:var(--gold)">↑ Ideas que venían de antes</span><div class="row2">${chips(prev)}</div></div>` : ''}
-    <button class="btn btn-gold" style="width:100%;margin-top:16px" onclick="S.run.introDone=true;render();window.scrollTo({top:0,behavior:'smooth'})">Escuchar el debate →</button>
   </div>`;
 }
 function vScene(rd) {
@@ -1084,34 +1163,23 @@ function vScene(rd) {
   const ctx = e.ctx[per.g] || e.ctx.f || e.ctx.m || e.ctx.nb;
   const next = R.rounds.slice(R.i + 1).find(r => r.t === 'scene'); if (next) { const im = new Image(); im.src = DB.esc.get(next.id).img; }
   const ans = R.ans != null ? decs[R.ans] : null;
-  const pensList = scenePens(e).map(id => DB.pen.get(id));
-  if (!R.introDone) return `
-  ${heroHTML(e, per, ctx)}
-  <div style="margin-top:14px">${vIntro(e)}</div>`;
-  return `
-  ${heroHTML(e, per, ctx)}
-  <div class="layout">
-    <div>${!ans ? `
-      <div class="panel debate">
-        <div class="q">🗣️ El debate en el ágora</div>
+  const st = sceneStep(R);
+  const back = n => `<button class="backlink" onclick="setStep(${n})">← Volver</button>`;
+  if (st === 0) return `${heroHTML(e, per, ctx)}
+    <div class="stickycta"><button class="btn btn-gold" onclick="setStep(1)">¿Quiénes debaten? →</button></div>`;
+  if (st === 1) return `${back(0)}${sceneMini(e, per)}${vIntro(e)}
+    <div class="stickycta"><button class="btn btn-gold" onclick="setStep(2)">Escuchar el debate →</button></div>`;
+  if (st === 2) return `${back(1)}${sceneMini(e, per)}
+      <div class="debate">
         ${decs.map((d, k) => { const p = DB.pen.get(d.pen); return `
           <div class="bub ${k % 2 ? 'r' : 'l'}">${penPt(p, 'round', 16)}
             <div class="say"><b>${esc(p.nombre).toUpperCase()}</b><h4>${esc(d.opcion)}</h4><p>${esc(d.postura)}</p></div>
           </div>`; }).join('')}
-        <div class="q" style="margin-top:16px">${perWho(per) ? esc(perWho(per)) + ', ¿qué hacés?' : 'Ahora te toca a vos: ¿qué hacés?'}</div>
+        <h3 class="ask">${perWho(per) ? esc(perWho(per)) + ', ¿qué hacés?' : '¿Qué hacés?'}</h3>
         ${decs.map((d, k) => { const p = DB.pen.get(d.pen); return `
-          <button class="opt" onclick="chooseDec(${k})">${penPt(p, '', 16)}<div><span class="tag">Con ${esc(p.nombre)}</span><h4>${esc(optTxt(d))}</h4></div></button>`; }).join('')}
-      </div>`
-    : vDecResult(ans, decs)}
-    </div>
-    <aside class="panel dispute">
-      <div class="head"><span class="kicker">Pensadores en disputa</span><small class="muted">tocá para ver la ficha</small></div>
-      <div class="list">${pensList.map(p => `
-        <button class="anchor" onclick="openFicha('${p.id}')">${penPt(p, '', 16)}
-          <div><b>${esc(p.nombre).toUpperCase()}</b><span class="cc">${esc(p.concepto)}</span><p>${esc(p.idea)}</p></div>
-        </button>`).join('')}</div>
-    </aside>
-  </div>`;
+          <button class="opt" onclick="chooseDec(${k})">${penPt(p, 'round', 16)}<div><span class="tag">Con ${esc(p.nombre)}</span><h4>${esc(optTxt(d))}</h4></div></button>`; }).join('')}
+      </div>`;
+  return `${sceneMini(e, per)}${vDecResult(ans, decs)}`;
 }
 function chooseDec(k) {
   const R = S.run, rd = R.rounds[R.i], d = (DB.dec.get(rd.id) || [])[k]; if (!d || R.ans != null || R.busy) return;
@@ -1129,28 +1197,30 @@ function applyDec(k) {
   R.lessons.push(d);
   R.newCard = !P.cards[d.pen]; P.cards[d.pen] = (P.cards[d.pen] || 0) + 1; if (R.newCard) { R.newCards.push(d.pen); setTimeout(() => sfx('card'), 700); }
   P.choices = (P.choices || 0) + 1;
-  saveP(); render(); focusResult();
+  saveP(); render(); window.scrollTo({ top: 0, behavior: 'smooth' });
 }
 function focusResult() { const el = document.querySelector('.result'); if (el) setTimeout(() => el.scrollIntoView({ behavior: 'smooth', block: 'center' }), 80); }
 function vDecResult(d, decs) {
-  const p = DB.pen.get(d.pen);
-  const L = { libertad: 'Libertad', vida: 'Vida', orden: 'Orden', etica: 'Ética' };
-  const others = decs.filter(x => x !== d);
-  return `<div class="panel result enter">
-    ${(() => { const per = curPer(), w = perWho(per), as = perAs(per), e = DB.esc.get(S.run.scene); return `
-    <div class="top2">${penPt(p, '', 20)}<div><span class="kicker">Pensaste como ${esc(p.nombre)}</span><h3 class="serif" style="font-size:20px;margin-top:4px">${esc(optTxt(d))}</h3></div></div>
-    <p style="line-height:1.6;font-weight:600">${w ? esc(w) + (as ? ', ' + esc(as) + ',' : '') + ' tomaste' : 'Tomaste'} partido en «${esc(e ? e.titulo : '')}» y elegiste el camino de ${esc(p.nombre)}.</p>`; })()}
-    <p style="line-height:1.6">${esc(devTxt(d))}</p>
-    ${S.run.newCard ? `<button class="newcard" onclick="openFicha('${p.id}')">${penPt(p, '', 14)}<span>🃏 ¡Nueva carta para tu álbum: ${esc(p.nombre)}!</span></button>` : ''}
-    <div class="lesson"><small>📌 Guardado en tu diario</small><p>${esc(d.leccion)}</p></div>
-    ${(() => { const e = DB.esc.get(S.run.scene); return e && e.quePaso ? `<div class="hist"><small>📜 ¿Qué pasó en la historia?</small><p>${esc(e.quePaso)}</p></div>` : ''; })()}
-    <div class="posts"><small>⚖️ Lo que aprendimos de cada postura</small>${decs.map(o => { const q = DB.pen.get(o.pen); return `
-      <div class="post ${o === d ? 'mine' : ''}">${penPt(q, '', 14)}<div><b>${esc(q.nombre)}</b>${o === d ? '<span class="tag2">TU ELECCIÓN</span>' : ''}<h5>${esc(optTxt(o))}</h5><p>${esc(o.leccion)}</p></div></div>`; }).join('')}</div>
-    <div style="display:flex;gap:10px;flex-wrap:wrap">
-      <button class="btn btn-gem" style="flex:1;min-width:220px" onclick="investigar('${S.run.scene}')">🔎 Investigar más sobre esta época</button>
-      <button class="btn btn-gold" style="flex:1;min-width:220px" onclick="nextRound()">${contLabel()}</button>
+  const p = DB.pen.get(d.pen), R = S.run, tab = R.rtab || 'carta', e = DB.esc.get(R.scene);
+  const per = curPer(), w = perWho(per);
+  const tabs = [['carta', '🃏 Carta'], ['hist', '📜 Historia'], ['posts', '⚖️ Posturas']].filter(t => t[0] !== 'hist' || (e && e.quePaso));
+  const body = tab === 'hist' ? `<p>${esc(e.quePaso)}</p>`
+    : tab === 'posts' ? decs.map(o => { const q = DB.pen.get(o.pen); return `
+      <div class="post ${o === d ? 'mine' : ''}">${penPt(q, 'round', 14)}<div><b>${esc(q.nombre)}</b>${o === d ? '<span class="tag2">TU ELECCIÓN</span>' : ''}<h5>${esc(optTxt(o))}</h5><p>${esc(o.leccion)}</p></div></div>`; }).join('')
+    : `<button class="cardrow" onclick="openFicha('${p.id}')">${penPt(p, '', 16)}<div><b>${esc(p.nombre)}</b><small>${esc(p.concepto)}</small></div><span>Ver ficha ›</span></button>
+       <p>${esc(d.leccion)}</p><small class="saved">📌 Guardado en tu diario</small>`;
+  return `<div class="result enter">
+    <div class="rhead">
+      <span class="kicker">Pensaste como ${esc(p.nombre)}</span>
+      <h3>${esc(devTxt(d))}</h3>
+      <p>${w ? esc(w) + ', elegiste' : 'Elegiste'}: «${esc(optTxt(d))}».</p>
+      ${R.newCard ? `<div class="newcard">🃏 ¡Nueva carta para tu álbum: ${esc(p.nombre)}!</div>` : ''}
     </div>
-  </div>`;
+    <div class="tabs">${tabs.map(([k, l]) => `<button class="${k === tab ? 'on' : ''}" onclick="S.run.rtab='${k}';render()">${l}</button>`).join('')}</div>
+    <div class="tabbody">${body}</div>
+    <button class="linkbtn" onclick="investigar('${R.scene}')">🔎 Investigar más sobre esta época</button>
+  </div>
+  <div class="stickycta"><button class="btn btn-gold" onclick="nextRound()">${contLabel()}</button></div>`;
 }
 function investigar(id) {
   const e = DB.esc.get(id); if (!e) return;
@@ -1163,7 +1233,7 @@ function investigar(id) {
   document.body.appendChild(t); setTimeout(() => t.remove(), 4500);
 }
 function nextRound() {
-  const R = S.run; R.i++; R.ans = null; R.newCard = false;
+  const R = S.run; R.i++; R.ans = null; R.newCard = false; R.sst = null; R.rtab = null;
   const nx = R.rounds[R.i]; R.introDone = !(nx && nx.t === 'scene');
   sfx('page'); render(); window.scrollTo({ top: 0, behavior: 'smooth' });
 }
@@ -1228,8 +1298,8 @@ function vVF(rd) {
       <div class="verdict ${right ? 'ok' : 'bad'}">${right ? '¡Correcto!' : 'No era así'} · Es ${it.v ? 'verdadero' : 'falso'}</div>
       <p style="line-height:1.6">${esc(it.exp)}</p>
       ${p ? `<button class="anchor" style="margin-top:12px" onclick="openFicha('${p.id}')">${penPt(p, '', 16)}<div><b>${esc(p.nombre).toUpperCase()}</b><span class="cc">${esc(p.concepto)}</span><p>${esc(p.idea)}</p></div></button>` : ''}
-      <button class="btn btn-gold" style="width:100%;margin-top:6px" onclick="nextRound()">${contLabel()}</button>
-    </div>` : ''}`;
+    </div>
+    <div class="stickycta"><button class="btn btn-gold" onclick="nextRound()">${contLabel()}</button></div>` : ''}`;
 }
 function ansVF(v) {
   const R = S.run, rd = R.rounds[R.i]; if (rd.ans != null) return;

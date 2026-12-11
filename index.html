@@ -373,7 +373,7 @@ footer{padding:26px 0 30px;text-align:center;font-size:11px;color:#78716C}
    CONFIGURACIÓN: id de la planilla de Google Sheets
    ========================================================= */
 const SHEET_ID = '1T2F_KAyeBAhJphTPsjX8Xd46uPX1anwo6cT1Ofz9r_Q';
-const TABS = ['Personajes','Escenarios','Pensadores','Decisiones','Frases','VerdaderoFalso','LineaDeTiempo','Contexto'];
+const TABS = ['Personajes','Escenarios','Pensadores','Decisiones','Frases','VerdaderoFalso','LineaDeTiempo','Contexto','Config'];
 const STORE = 'agora_cronicas_v3';
 
 /* ---------- utilidades ---------- */
@@ -468,7 +468,7 @@ function toObjs(rows) {
   return rows.slice(1).filter(r => r.some(c => norm(c))).map(r => Object.fromEntries(h.map((k, i) => [k, r[i] ?? ''])));
 }
 
-const DB = { per: [], esc: new Map(), pen: new Map(), dec: new Map(), frases: [], vf: [], linea: [], ctx: new Map(), source: '' };
+const DB = { per: [], esc: new Map(), pen: new Map(), dec: new Map(), frases: [], vf: [], linea: [], ctx: new Map(), config: {}, source: '' };
 function buildDB(raw) {
   const T = k => toObjs(raw[k]);
   DB.pen = new Map(T('Pensadores').filter(r => idn(r.id) && isOn(r.activo)).map(r => {
@@ -483,7 +483,7 @@ function buildDB(raw) {
     const id = idn(r.id);
     return { id, on: isOn(r.activo), orden: num(r.orden) ?? 99, titulo: norm(r.titulo), epoca: norm(r.epoca), anio: num(r.anio),
       img: imgUrl(r.imagen_url, 'escenarios', id), ctx: { f: norm(r.contexto_femenino), m: norm(r.contexto_masculino), nb: norm(r.contexto_no_binarie) },
-      pens: list(r.pensadores).filter(p => DB.pen.has(p)), quePaso: norm(r.que_paso), fx: list(r.efecto), amb: idn(r.ambiente), snd: norm(r.sonido_url) ? driveFile(norm(r.sonido_url)) : '', video: norm(r.video_url) ? driveFile(norm(r.video_url)) : '' };
+      pens: list(r.pensadores).filter(p => DB.pen.has(p)), quePaso: norm(r.que_paso), fx: list(r.efecto), amb: idn(r.ambiente), snd: norm(r.sonido_url) ? driveFile(norm(r.sonido_url)) : `sonidos/${id}.mp3`, video: norm(r.video_url) ? driveFile(norm(r.video_url)) : '' };
   });
   DB.esc = new Map(escAll.map(e => [e.id, e]));
   DB.dec = new Map();
@@ -505,6 +505,7 @@ function buildDB(raw) {
     .map(r => ({ id: 'vf_' + (idn(r.id) || idn(r.afirmacion).slice(0, 30)), txt: norm(r.afirmacion), v: /^v/i.test(norm(r.respuesta)), exp: norm(r.explicacion), pen: idn(r.pensador_id) }))
     .filter(x => !x.pen || DB.pen.has(x.pen));
   DB.ctx = new Map(T('Contexto').filter(r => idn(r.escenario_id) && idn(r.pensador_id) && norm(r.en_ese_momento)).map(r => [idn(r.escenario_id) + '|' + idn(r.pensador_id), norm(r.en_ese_momento)]));
+  DB.config = Object.fromEntries(T('Config').filter(r => idn(r.clave)).map(r => [idn(r.clave), norm(r.valor)]));
   DB.linea = T('LineaDeTiempo').filter(r => norm(r.hecho)).map(r => ({ a: num(r.anio_inicio), b: num(r.anio_fin), hecho: norm(r.hecho), desc: norm(r.descripcion), esc: idn(r.escenario_id) }))
     .filter(x => x.a != null);
 }
@@ -752,20 +753,26 @@ function stopSound() {
   if (SND.master && SND.ctx) { const m = SND.master, n = SND.nodes; m.gain.setTargetAtTime(0, SND.ctx.currentTime, .4); setTimeout(() => n.forEach(x => { try { x.stop ? x.stop() : 0; x.disconnect(); } catch (e) {} }), 1500); }
   SND.nodes = []; SND.master = null; SND.scene = null;
 }
-function syncSound(force) {
-  const id = S.screen === 'run' && S.run ? S.run.scene : null;
-  if (!id || !soundOn()) { if (SND.scene) stopSound(); return; }
-  if (SND.scene === id && !force) return;
-  stopSound(); SND.scene = id;
-  const e = DB.esc.get(id); if (!e) return;
-  if (e.snd) {
-    const a = new Audio(e.snd); a.loop = true; a.volume = 0; SND.audio = a;
-    a.play().then(() => { let v = 0; const f = setInterval(() => { v = Math.min(.55, v + .05); a.volume = v; if (v >= .55) clearInterval(f); }, 120); }).catch(() => { SND.audio = null; playAmbient(e.amb); });
-    a.onerror = () => { if (SND.audio === a) { SND.audio = null; playAmbient(e.amb); } };
-    return;
-  }
-  playAmbient(e.amb);
+function playTrack(url, fallback) {
+  const a = new Audio(url); a.loop = true; a.volume = 0; SND.audio = a;
+  a.onerror = () => { if (SND.audio === a) { SND.audio = null; fallback && fallback(); } };
+  a.play().then(() => { let v = 0; const f = setInterval(() => { if (SND.audio !== a) return clearInterval(f); v = Math.min(.55, v + .05); a.volume = v; if (v >= .55) clearInterval(f); }, 120); })
+    .catch(err => { if (err && err.name === 'NotAllowedError') SND.needGesture = true; else if (SND.audio === a) { SND.audio = null; fallback && fallback(); } });
 }
+function syncSound(force) {
+  let key = null;
+  if (S.screen === 'run' && S.run) key = S.run.scene;
+  else if (['home', 'select', 'timeline', 'gallery'].includes(S.screen)) key = '__inicio';
+  if (!key || !soundOn()) { if (SND.scene) stopSound(); return; }
+  if (SND.scene === key && !force) return;
+  stopSound(); SND.scene = key;
+  if (key === '__inicio') { const u = norm(DB.config.musica_inicio); playTrack(u ? driveFile(u) : 'sonidos/inicio.mp3', null); return; }
+  const e = DB.esc.get(key); if (!e) return;
+  playTrack(e.snd, () => playAmbient(e.amb));
+}
+// los navegadores solo dejan sonar audio después del primer toque
+document.addEventListener('pointerdown', () => { if (SND.needGesture) { SND.needGesture = false; syncSound(true); } }, true);
+document.addEventListener('keydown', () => { if (SND.needGesture) { SND.needGesture = false; syncSound(true); } }, true);
 function playAmbient(kind) {
   if (!kind || kind === 'ninguno') return;
   try { SND.ctx = SND.ctx || new (window.AudioContext || window.webkitAudioContext)(); } catch (e) { return; }

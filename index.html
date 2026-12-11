@@ -598,7 +598,7 @@ function buildDB(raw) {
   T('Decisiones').forEach(r => {
     const e = idn(r.escenario_id), p = idn(r.pensador_id); if (!e || !DB.pen.has(p)) return;
     if (!DB.dec.has(e)) DB.dec.set(e, []);
-    DB.dec.get(e).push({ esc: e, pen: p, opcion: norm(r.opcion), opcionP: norm(r.opcion_personaje), postura: norm(r.postura), devolucion: norm(r.devolucion), leccion: norm(r.leccion),
+    DB.dec.get(e).push({ esc: e, pen: p, opcion: norm(r.opcion), opcionP: norm(r.opcion_personaje), og: { f: norm(r.opcion_f), m: norm(r.opcion_m), nb: norm(r.opcion_nb) }, dg: { f: norm(r.devolucion_f), m: norm(r.devolucion_m), nb: norm(r.devolucion_nb) }, postura: norm(r.postura), devolucion: norm(r.devolucion), leccion: norm(r.leccion),
       fx: { libertad: num(r.libertad) || 0, vida: num(r.vida) || 0, orden: num(r.orden) || 0, etica: num(r.etica) || 0 } });
   });
   DB.per = T('Personajes').filter(r => idn(r.id) && isOn(r.activo)).map(r => {
@@ -747,7 +747,9 @@ function startRun(perId, sceneId) {
 }
 function perWho(per) { return per && !per.gen && per.nombre ? per.nombre : ''; }
 function perAs(per, e) { if (!per || per.gen || !per.rol) return ''; return 'como ' + per.rol.toLowerCase(); }
-const optTxt = d => d.opcionP || d.opcion;
+const curG = () => { try { const p = S.run && curPer(); return (p && p.g) || P.g || 'nb'; } catch (e) { return P.g || 'nb'; } };
+const optTxt = d => (d.og && d.og[curG()]) || d.opcionP || d.opcion;
+const devTxt = d => (d.dg && d.dg[curG()]) || d.devolucion;
 function curPer() { const R = S.run; if (R.mode !== 'trav') return R.per; const rd = R.rounds[Math.min(R.i, R.rounds.length - 1)]; return R.perBy[rd.id || rd.ctx]; }
 function vRun() {
   const R = S.run; if (!R) return vHome();
@@ -1070,7 +1072,7 @@ function vDecResult(d, decs) {
     ${(() => { const per = curPer(), w = perWho(per), as = perAs(per), e = DB.esc.get(S.run.scene); return `
     <div class="top2">${penPt(p, '', 20)}<div><span class="kicker">Pensaste como ${esc(p.nombre)}</span><h3 class="serif" style="font-size:20px;margin-top:4px">${esc(optTxt(d))}</h3></div></div>
     <p style="line-height:1.6;font-weight:600">${w ? esc(w) + (as ? ', ' + esc(as) + ',' : '') + ' tomaste' : 'Tomaste'} partido en «${esc(e ? e.titulo : '')}» y elegiste el camino de ${esc(p.nombre)}.</p>`; })()}
-    <p style="line-height:1.6">${esc(d.devolucion)}</p>
+    <p style="line-height:1.6">${esc(devTxt(d))}</p>
     ${S.run.newCard ? `<button class="newcard" onclick="openFicha('${p.id}')">${penPt(p, '', 14)}<span>🃏 ¡Nueva carta para tu álbum: ${esc(p.nombre)}!</span></button>` : ''}
     <div class="lesson"><small>📌 Guardado en tu diario</small><p>${esc(d.leccion)}</p></div>
     ${(() => { const e = DB.esc.get(S.run.scene); return e && e.quePaso ? `<div class="hist"><small>📜 ¿Qué pasó en la historia?</small><p>${esc(e.quePaso)}</p></div>` : ''; })()}

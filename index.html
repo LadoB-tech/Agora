@@ -516,6 +516,54 @@ body{padding-bottom:calc(78px + env(safe-area-inset-bottom))}
 .run .quote{padding:22px 4px 6px}
 .run .result.enter{animation-duration:.35s}
 footer{padding-bottom:20px}
+/* pregunta del debate */
+.qtop{margin:0 0 18px;padding:16px 18px;border-radius:18px;background:linear-gradient(160deg,rgba(251,191,36,.14),rgba(251,191,36,.04));border:1px solid rgba(251,191,36,.35)}
+.qtop small{font-size:11px;letter-spacing:.14em;text-transform:uppercase;color:var(--gold);font-weight:800}
+.qtop h3{font-family:var(--serif);font-size:21px;line-height:1.3;margin-top:6px;color:#FFF7E0}
+/* regla de épocas */
+.rwrap{overflow-x:auto;scrollbar-width:none;margin:10px -18px 4px;padding:0 26px}.rwrap::-webkit-scrollbar{display:none}
+.ruler{position:relative;height:66px;margin:8px 0 2px}
+.rl-line{position:absolute;left:0;right:0;top:22px;height:3px;border-radius:2px;background:#2A3142}
+.rl-fill{position:absolute;left:0;top:22px;height:3px;border-radius:2px;background:var(--gold);transition:width .35s}
+.rl-dot{position:absolute;top:16px;width:15px;height:15px;margin-left:-7.5px;border-radius:50%;background:#1A2232;border:2px solid var(--gold);transition:.25s;padding:0}
+.rl-dot.p{background:var(--gold2)}
+.rl-dot.on{transform:scale(1.45);background:var(--gold);box-shadow:0 0 0 5px rgba(251,191,36,.25);z-index:2}
+.rl-dot:before{content:"";position:absolute;inset:-8px -4px}
+.rl-lab{position:absolute;top:42px;transform:translateX(-50%);font-size:10px;font-weight:800;letter-spacing:.08em;text-transform:uppercase;color:#78716C;white-space:nowrap;padding:4px 2px}
+.rl-lab.on{color:var(--gold)}
+/* historia */
+.tlw{max-width:900px}
+.tlc{display:flex;gap:12px;overflow-x:auto;scroll-snap-type:x mandatory;padding:8px 18px 14px;margin:0 -18px;scrollbar-width:none}
+.tlc::-webkit-scrollbar{display:none}
+.tcard{flex:none;width:min(84vw,340px);scroll-snap-align:start;scroll-margin-left:18px;border-radius:20px;overflow:hidden;background:#131925}
+.tcard.soon{opacity:.6;filter:grayscale(.7)}
+.tcard .im{height:160px;background:linear-gradient(160deg,#5A3A1A,#1A120A)}
+.tcard .im img{width:100%;height:100%;object-fit:cover}
+.tcard .b{padding:14px 16px 16px}
+.tcard small{font-size:11px;font-weight:800;letter-spacing:.08em;color:var(--gold)}
+.tcard h4{font-family:var(--serif);font-size:19px;margin:5px 0 6px;line-height:1.25}
+.tcard p{font-size:14px;line-height:1.55;color:#D6D3D1}
+.tcard .btn{width:100%;margin-top:12px;padding:12px;font-size:14px}
+.tcard .soonl{margin-top:10px;font-size:12px;color:var(--muted)}
+.tlpens{margin-top:10px}
+.tlpens .row{display:flex;gap:10px;overflow-x:auto;padding:10px 0 4px;scrollbar-width:none}
+.tav{flex:none;display:flex;flex-direction:column;align-items:center;gap:5px;width:64px}
+.tav .pt{width:52px;height:52px}
+.tav small{font-size:10.5px;color:#D6D3D1;text-align:center;line-height:1.2}
+/* jugar */
+.selw{max-width:760px}
+.selstick{position:sticky;top:56px;z-index:20;background:linear-gradient(180deg,var(--bg) 85%,rgba(10,13,20,0));padding:10px 0 4px}
+.sera{font-family:var(--serif);color:var(--gold);font-size:14px;letter-spacing:.14em;text-transform:uppercase;margin:20px 0 8px}
+.srow{display:flex;gap:12px;align-items:center;width:100%;text-align:left;padding:10px;margin-bottom:10px;border-radius:18px;background:#131925;border:2px solid transparent;transition:border-color .25s}
+.srow.on{border-color:var(--gold)}
+.srow .im{width:84px;height:84px;border-radius:14px;overflow:hidden;flex:none;background:linear-gradient(160deg,#5A3A1A,#1A120A)}
+.srow .im img{width:100%;height:100%;object-fit:cover}
+.srow .b{flex:1;min-width:0}
+.srow small{font-size:11px;font-weight:800;color:var(--gold);letter-spacing:.04em}
+.srow h3{font-family:var(--serif);font-size:17px;line-height:1.25;margin-top:3px}
+.srow .faces{display:flex;gap:4px;margin-top:6px}.srow .faces .pt{width:24px;height:24px}
+.srow .go{font-size:26px;color:var(--muted);padding:0 6px}
+@media(min-width:900px){.srow .im{width:120px;height:90px}.srow h3{font-size:19px}.selstick{top:56px}}
 /* fondo con la imagen del escenario (elegir personaje) */
 .pagebg{position:fixed;inset:0;z-index:-1;overflow:hidden}
 .pagebg img{width:100%;height:100%;object-fit:cover;filter:saturate(1.05);transform:scale(1.04);animation:kb 30s ease-in-out infinite alternate}
@@ -758,6 +806,7 @@ function render() {
   const pbg = document.querySelector('#app .pagebg'); if (pbg) document.body.prepend(pbg);
   if (S.screen === 'home') startSlides();
   if (S.screen === 'timeline') initTimeline();
+  if (S.screen === 'select' && !S.scene) initSelectRuler();
   startFX(); syncSound(); stagger(); typewriter(); celebrate(); showTrophies();
 }
 
@@ -805,17 +854,19 @@ function sceneChars(e) {
 function vSelect() {
   const e = S.scene && DB.esc.get(S.scene);
   if (!e) {
-    const scenes = activeScenes();
-    return `<div class="wrap">
-      <div class="kicker">Paso 1 · Momento histórico</div>
-      <h2 class="t" style="margin-top:8px">¿Qué momento de la historia querés vivir?</h2>
-      <p class="muted" style="margin-top:8px;max-width:680px;line-height:1.6">Cada momento tiene sus propios personajes y sus propios pensadores en disputa. También podés entrar desde la línea del tiempo.</p>
-      <div class="scenes">${scenes.map(s => { const cs = sceneChars(s); return `
-        <button class="scard" onclick="go('select',{scene:'${s.id}'})">
-          <img src="${esc(s.img)}" alt="" loading="lazy" ${tryAttr(s.img)} onerror="imgFail(this)">
-          <div class="b"><span class="chip">${fmtY(s.anio)} · ${hace(s.anio)}</span><h3>${esc(s.titulo)}</h3>${playedTag(s.id)}
-            <div class="faces">${cs.slice(0, 3).map(c => perPt(c, 'round', 9)).join('')}<small>${cs.filter(c => !c.gen).length ? cs.filter(c => !c.gen).map(c => esc(c.nombre)).join(', ') : 'Personajes por cargar'}</small></div>
-          </div>
+    const sc = selScenes(); let era = null;
+    return `<div class="wrap selw">
+      <div class="selstick">
+        <h2 class="t">¿Qué momento querés vivir?</h2>
+        <p class="muted" style="margin-top:4px;font-size:13.5px">Ordenados en el tiempo. Tocá la línea para saltar.</p>
+        ${rulerHTML(sc, 0)}
+      </div>
+      <div class="slist">${sc.map(({ s, era: er }, i) => { const head = er !== era ? `<div class="sera">${esc(er)}</div>` : ''; era = er; const cs = sceneChars(s); return `${head}
+        <button class="srow ${i ? '' : 'on'}" data-i="${i}" onclick="go('select',{scene:'${s.id}'})">
+          <div class="im"><img src="${esc(s.img)}" alt="" loading="lazy" ${tryAttr(s.img)} onerror="imgFail(this)"></div>
+          <div class="b"><small>${fmtY(s.anio)} · ${hace(s.anio)}</small><h3>${esc(s.titulo)}</h3>${playedTag(s.id)}
+            <div class="faces">${cs.slice(0, 3).map(c => perPt(c, 'round', 9)).join('')}</div></div>
+          <span class="go">›</span>
         </button>`; }).join('')}</div>
     </div>`;
   }
@@ -900,6 +951,7 @@ function heroHTML(e, per, ctx) {
 function sceneMini(e, per) {
   return `<div class="mini"><img src="${esc(e.img)}" alt="" ${tryAttr(e.img)} onerror="this.style.visibility='hidden'"><div><small>${esc(fmtY(e.anio))}</small><b>${esc(e.titulo)}</b></div></div>`;
 }
+function sceneQ(t) { const m = String(t || '').match(/¿[^¿?]+\?\s*$/); return m ? m[0].trim() : ''; }
 const STEP_NAMES = ['La situación', 'Quiénes debaten', 'Tu decisión', 'Lo que pasó'];
 function sceneStep(R) { return R.ans != null ? 3 : (R.sst != null ? R.sst : (R.introDone ? 2 : 0)); }
 function setStep(n) { const R = S.run; R.sst = n; R.introDone = n >= 2; sfx('page'); render(); window.scrollTo({ top: 0, behavior: 'smooth' }); }
@@ -1193,6 +1245,7 @@ function vScene(rd) {
   if (st === 1) return `${back(0)}${sceneMini(e, per)}${vIntro(e)}
     <div class="stickycta"><button class="btn btn-gold" onclick="setStep(2)">Escuchar el debate →</button></div>`;
   if (st === 2) return `${back(1)}${sceneMini(e, per)}
+      ${sceneQ(ctx) ? `<div class="qtop"><small>La pregunta del debate</small><h3>${esc(sceneQ(ctx))}</h3></div>` : ''}
       <div class="debate">
         ${decs.map((d, k) => { const p = DB.pen.get(d.pen); return `
           <div class="bub ${k % 2 ? 'r' : 'l'}">${penPt(p, 'round', 16)}
@@ -1600,45 +1653,80 @@ function vLegacy() {
 const ERAS = ['Antigua', 'Medieval', 'Renacimiento y Barroco', 'Ilustración', 'Siglo XIX', 'Siglos XX y XXI'];
 function eraIdxYear(y) { return y < 476 ? 0 : y < 1453 ? 1 : y < 1700 ? 2 : y < 1800 ? 3 : y < 1900 ? 4 : 5; }
 function eraIdxPen(p) { const i = ERAS.findIndex(e => idn(e) === idn(p.epoca)); return i >= 0 ? i : eraIdxYear(p.nac); }
-function vTimeline() {
-  const items = [
-    ...DB.linea.map(l => ({ k: 'ev', y: l.a, e: eraIdxYear(l.a), l })),
-    ...[...DB.pen.values()].filter(p => p.nac != null).map(p => ({ k: 'pe', y: p.nac, e: eraIdxPen(p), p }))
-  ].sort((a, b) => a.e - b.e || a.y - b.y || (a.k === 'pe' ? -1 : 1));
-  let era = null, flip = 0, pflip = 0; const out = [];
-  items.forEach(it => {
-    const e = ERAS[it.e]; if (e !== era) { era = e; out.push(`<div class="tl-era">${e}</div>`); }
-    if (it.k === 'ev') {
-      const l = it.l, sc = l.esc ? DB.esc.get(l.esc) : null, playable = sc && sc.on && (DB.dec.get(sc.id) || []).length;
-      out.push(`<div class="tl-ev ${flip++ % 2 ? 'down' : ''} ${playable ? 'play' : sc ? 'soon' : ''}" ${playable ? `onclick="playScene('${sc.id}')" role="button" tabindex="0"` : ''}>
-        ${sc ? `<div class="thumb"><img src="${esc(sc.img)}" alt="" loading="lazy" ${tryAttr(sc.img)} onerror="imgFail(this)"></div>` : ''}
-        <div class="b"><div class="yr">${fmtRange(l.a, l.b)} · ${hace(l.a)}</div><h4>${esc(l.hecho)}</h4><p>${esc(l.desc)}</p>${playable ? playedTag(sc.id) : ''}
-        ${playable ? `<button class="btn btn-gold" onclick="event.stopPropagation();playScene('${sc.id}')">▶ Jugar este escenario</button>` : sc ? `<div class="yr" style="margin-top:8px;color:var(--muted)">Próximamente</div>` : ''}</div>
-      </div>`);
-    } else {
-      const p = it.p;
-      out.push(`<button class="tl-pe ${pflip++ % 2 ? 'dn' : 'up'}" data-id="${p.id}" onclick="tlSelect('${p.id}')">${penPt(p, 'round', 18)}<b>${esc(p.nombre)}</b><small>${penYears(p)}</small></button>`);
-    }
+/* ---------- REGLA DE ÉPOCAS (línea horizontal compartida) ---------- */
+const SEGS = ['Antigua', 'Medieval', 'Moderna', 'S. XIX', 'XX–XXI'];
+const segOf = i => [0, 1, 2, 2, 3, 4][i] ?? 4;
+function rulerHTML(pts, act) {
+  // pts: [{seg, playable}] en orden cronológico; cada época ocupa el mismo ancho
+  const bySeg = SEGS.map((_, s) => pts.map((p, i) => ({ p, i })).filter(o => o.p.seg === s));
+  const W = bySeg.map(a => a.length ? a.length + 1 : 0), tot = W.reduce((x, y) => x + y, 0) || 1;
+  const pos = [], mid = []; let acc = 0;
+  bySeg.forEach((arr, s) => { arr.forEach((o, k) => pos[o.i] = (acc + k + 1) / tot * 100); mid[s] = (acc + W[s] / 2) / tot * 100; acc += W[s]; });
+  const actSeg = pts[act] ? pts[act].seg : 0;
+  return `<div class="rwrap"><div class="ruler" data-n="${pts.length}" style="min-width:${Math.max(0, tot * 22)}px">
+    <div class="rl-line"></div><div class="rl-fill" style="width:${pos[act] ?? 0}%"></div>
+    ${pts.map((p, i) => `<button class="rl-dot ${p.playable ? 'p' : ''} ${i === act ? 'on' : ''}" style="left:${pos[i]}%" data-i="${i}" aria-label="${esc(p.label || '')}"></button>`).join('')}
+    ${SEGS.map((n, s) => bySeg[s].length ? `<button class="rl-lab ${s === actSeg ? 'on' : ''}" style="left:${mid[s]}%" data-s="${s}">${n}</button>` : '').join('')}
+  </div></div>`;
+}
+function rulerSet(root, act) {
+  const r = root.querySelector('.ruler'); if (!r) return;
+  r.querySelectorAll('.rl-dot').forEach(d => d.classList.toggle('on', +d.dataset.i === act));
+  const d = r.querySelector(`.rl-dot[data-i="${act}"]`); if (d) { r.querySelector('.rl-fill').style.width = d.style.left; const w = r.parentElement; if (w.scrollWidth > w.clientWidth) w.scrollTo({ left: d.offsetLeft - w.clientWidth / 2, behavior: 'smooth' }); }
+  const seg = +(d && d.dataset.seg || -1);
+  return d;
+}
+function rulerBind(root, pts, onPick) {
+  const r = root.querySelector('.ruler'); if (!r) return;
+  r.addEventListener('click', ev => {
+    const d = ev.target.closest('.rl-dot'), l = ev.target.closest('.rl-lab');
+    if (d) onPick(+d.dataset.i);
+    else if (l) { const i = pts.findIndex(p => p.seg === +l.dataset.s); if (i >= 0) onPick(i); }
   });
-  return `<div class="wrap">
-    <div class="tl-head">
-      <div><div class="kicker">Mapa histórico</div><h2 class="t" style="margin-top:6px">Línea del tiempo</h2>
-      <p class="muted" style="margin-top:6px;font-size:14px">Deslizá para recorrer los conflictos y los pensadores. Los hechos con borde dorado se pueden jugar. Tocá un pensador para ver sus conexiones.</p></div>
-      <div class="tl-nav"><button onclick="tlMove(-1)" aria-label="Anterior">←</button><button onclick="tlMove(1)" aria-label="Siguiente">→</button></div>
-    </div>
-  </div>
-  <div class="tl" id="tl"><div class="tl-track">${out.join('')}</div></div>
-`;
 }
+function rulerSegLabel(root, seg) { root.querySelectorAll('.rl-lab').forEach(b => b.classList.toggle('on', +b.dataset.s === seg)); }
+
+/* ---------- HISTORIA: hechos en una línea horizontal ---------- */
+function tlItems() { return [...DB.linea].sort((a, b) => a.a - b.a).map(l => { const sc = l.esc ? DB.esc.get(l.esc) : null; return { l, sc, seg: segOf(eraIdxYear(l.a)), playable: !!(sc && sc.on && (DB.dec.get(sc.id) || []).length), label: l.hecho }; }); }
+function tlPens(seg) { return [...DB.pen.values()].filter(p => p.nac != null && segOf(eraIdxPen(p)) === seg).sort((a, b) => a.nac - b.nac); }
+function vTimeline() {
+  const it = tlItems(), act = Math.min(S.tlIdx || 0, Math.max(0, it.length - 1));
+  const seg = it[act] ? it[act].seg : 0;
+  return `<div class="wrap tlw">
+    <h2 class="t">Línea del tiempo</h2>
+    <p class="muted" style="margin-top:4px;font-size:13.5px">Tocá una época o un punto, o deslizá las tarjetas. Los puntos dorados se pueden jugar.</p>
+    ${rulerHTML(it, act)}
+    <div class="tlc" id="tlc">${it.map(({ l, sc, playable }, i) => `
+      <div class="tcard ${playable ? 'play' : sc ? 'soon' : ''}" data-i="${i}">
+        <div class="im">${sc ? `<img src="${esc(sc.img)}" alt="" loading="lazy" ${tryAttr(sc.img)} onerror="imgFail(this)">` : ''}</div>
+        <div class="b"><small>${fmtRange(l.a, l.b)} · ${hace(l.a).toUpperCase()}</small><h4>${esc(l.hecho)}</h4><p>${esc(l.desc)}</p>
+        ${playable ? `${playedTag(sc.id)}<button class="btn btn-gold" onclick="playScene('${sc.id}')">▶ Jugar este momento</button>` : sc ? `<div class="soonl">Próximamente</div>` : ''}</div>
+      </div>`).join('')}</div>
+    <div class="tlpens"><span class="kicker">Pensadores de esta época</span><div class="row" id="tlpens">${tlPensHTML(seg)}</div></div>
+  </div>`;
+}
+function tlPensHTML(seg) { return tlPens(seg).map(p => `<button class="tav" onclick="openFicha('${p.id}')">${penPt(p, 'round', 14)}<small>${esc(p.nombre)}</small></button>`).join(''); }
 function initTimeline() {
-  const tl = $('#tl'); if (!tl) return;
-  tl.addEventListener('click', ev => { if ((ev.target === tl || ev.target.classList.contains('tl-track')) && tl.dataset.sel) tlSelect(tl.dataset.sel); });
-  if (!REDUCED && 'IntersectionObserver' in window) {
-    const io = new IntersectionObserver(es => es.forEach(en => { if (en.isIntersecting) { en.target.classList.remove('tlh'); en.target.classList.add('pop'); en.target.addEventListener('animationend', () => en.target.classList.remove('pop'), { once: true }); io.unobserve(en.target); } }), { root: tl, threshold: .15 });
-    tl.querySelectorAll('.tl-track>*').forEach(c => { c.classList.add('tlh'); io.observe(c); });
-  }
-  tl.addEventListener('wheel', e => { if (Math.abs(e.deltaY) > Math.abs(e.deltaX)) { tl.scrollLeft += e.deltaY; e.preventDefault(); } }, { passive: false });
+  const root = document.querySelector('.tlw'), c = $('#tlc'); if (!root || !c) return;
+  const it = tlItems(); let cur = S.tlIdx || 0, lock = 0;
+  const apply = i => { cur = i; S.tlIdx = i; rulerSet(root, i); rulerSegLabel(root, it[i].seg); const box = $('#tlpens'); if (box && box.dataset.seg != it[i].seg) { box.dataset.seg = it[i].seg; box.innerHTML = tlPensHTML(it[i].seg); } };
+  const goTo = (i, smooth = true) => { const card = c.querySelector(`.tcard[data-i="${i}"]`); if (!card) return; lock = Date.now(); c.scrollTo({ left: card.offsetLeft - c.offsetLeft - 18 + c.scrollLeft * 0, behavior: smooth ? 'smooth' : 'auto' }); apply(i); sfx('click'); };
+  rulerBind(root, it, i => goTo(i));
+  $('#tlpens').dataset.seg = it[cur] ? it[cur].seg : 0;
+  requestAnimationFrame(() => { const card = c.querySelector(`.tcard[data-i="${cur}"]`); if (card) c.scrollLeft = card.offsetLeft - c.offsetLeft - 18; });
+  let tm; c.addEventListener('scroll', () => { clearTimeout(tm); tm = setTimeout(() => { if (Date.now() - lock < 700) return; const mid = c.scrollLeft + 40; let best = 0, bd = 1e9; c.querySelectorAll('.tcard').forEach(n => { const d = Math.abs(n.offsetLeft - c.offsetLeft - 18 - c.scrollLeft); if (d < bd) { bd = d; best = +n.dataset.i; } }); if (best !== cur) apply(best); }, 90); }, { passive: true });
+  c.addEventListener('wheel', e => { if (Math.abs(e.deltaY) > Math.abs(e.deltaX)) { c.scrollLeft += e.deltaY; e.preventDefault(); } }, { passive: false });
 }
+/* ---------- JUGAR: regla para saltar entre momentos ---------- */
+function initSelectRuler() {
+  const root = document.querySelector('.selw'); if (!root) return;
+  const sc = selScenes(), rows = [...root.querySelectorAll('.srow')]; let cur = 0, lock = 0;
+  const apply = i => { cur = i; rulerSet(root, i); rulerSegLabel(root, sc[i].seg); rows.forEach(r => r.classList.toggle('on', +r.dataset.i === i)); };
+  rulerBind(root, sc, i => { const r = rows[i]; if (!r) return; lock = Date.now(); const top = r.getBoundingClientRect().top + window.scrollY - (root.querySelector('.selstick').offsetHeight + 70); window.scrollTo({ top, behavior: 'smooth' }); apply(i); sfx('click'); });
+  const onScroll = () => { if (!document.body.contains(root)) return window.removeEventListener('scroll', onScroll); if (Date.now() - lock < 800) return; const lim = root.querySelector('.selstick').getBoundingClientRect().bottom + 20; let best = 0; rows.forEach((r, i) => { if (r.getBoundingClientRect().top <= lim + 40) best = i; }); if (best !== cur) apply(best); };
+  window.addEventListener('scroll', onScroll, { passive: true });
+}
+function selScenes() { return [...activeScenes()].sort((a, b) => (a.anio ?? 0) - (b.anio ?? 0)).map(s => ({ s, seg: segOf(eraIdxYear(s.anio ?? 0)), era: ERAS[eraIdxYear(s.anio ?? 0)], playable: true, label: s.titulo })); }
 function chips(ids) { return ids.map(id => { const o = DB.pen.get(id); return `<button class="pchip" onclick="openFicha('${id}')">${penPt(o, 'round')}${esc(o.nombre)}</button>`; }).join(''); }
 function genBlock(p) {
   const rows = [['↑ Deriva de', 'var(--gold)', p.inf], ['⚡ Critica a', 'var(--bad)', p.crit], ['↓ Influyó en', 'var(--ok)', p.to]].filter(r => r[2].length);
@@ -1663,7 +1751,7 @@ function tlSelect(id) {
 }
 function tlFocus(id) { const n = document.querySelector(`.tl-pe[data-id="${id}"]`); if (n) n.scrollIntoView({ behavior: 'smooth', inline: 'center', block: 'nearest' }); }
 function tlMove(d) { const tl = $('#tl'); tl.scrollBy({ left: d * tl.clientWidth * .8, behavior: 'smooth' }); }
-function playScene(id) { closeModal(); go('select', { scene: id }); }
+function playScene(id) { try { closeModal(); } catch (e) {} go('select', { scene: id }); }
 
 /* ---------- GALERÍA ---------- */
 function vGallery() {

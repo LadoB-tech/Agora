@@ -598,7 +598,7 @@ function buildDB(raw) {
   T('Decisiones').forEach(r => {
     const e = idn(r.escenario_id), p = idn(r.pensador_id); if (!e || !DB.pen.has(p)) return;
     if (!DB.dec.has(e)) DB.dec.set(e, []);
-    DB.dec.get(e).push({ esc: e, pen: p, opcion: norm(r.opcion), postura: norm(r.postura), devolucion: norm(r.devolucion), leccion: norm(r.leccion),
+    DB.dec.get(e).push({ esc: e, pen: p, opcion: norm(r.opcion), opcionP: norm(r.opcion_personaje), postura: norm(r.postura), devolucion: norm(r.devolucion), leccion: norm(r.leccion),
       fx: { libertad: num(r.libertad) || 0, vida: num(r.vida) || 0, orden: num(r.orden) || 0, etica: num(r.etica) || 0 } });
   });
   DB.per = T('Personajes').filter(r => idn(r.id) && isOn(r.activo)).map(r => {
@@ -745,6 +745,9 @@ function startRun(perId, sceneId) {
   S.run = { mode: 'one', per, scene: e.id, rounds, i: 0, ok: 0, total: 0, used: [], lessons: [], ans: null, vf: {}, fin: {}, newCards: [] };
   go('run');
 }
+function perWho(per) { return per && !per.gen && per.nombre ? per.nombre : ''; }
+function perAs(per, e) { if (!per || per.gen || !per.rol) return ''; return 'como ' + per.rol.toLowerCase(); }
+const optTxt = d => d.opcionP || d.opcion;
 function curPer() { const R = S.run; if (R.mode !== 'trav') return R.per; const rd = R.rounds[Math.min(R.i, R.rounds.length - 1)]; return R.perBy[rd.id || rd.ctx]; }
 function vRun() {
   const R = S.run; if (!R) return vHome();
@@ -1025,9 +1028,9 @@ function vScene(rd) {
           <div class="bub ${k % 2 ? 'r' : 'l'}">${penPt(p, 'round', 16)}
             <div class="say"><b>${esc(p.nombre).toUpperCase()}</b><h4>${esc(d.opcion)}</h4><p>${esc(d.postura)}</p></div>
           </div>`; }).join('')}
-        <div class="q" style="margin-top:16px">¿Con quién estás de acuerdo?</div>
-        <div class="agree">${decs.map((d, k) => { const p = DB.pen.get(d.pen); return `
-          <button class="opt" onclick="chooseDec(${k})">${penPt(p, '', 16)}<div><span class="tag">Estoy con</span><h4>${esc(p.nombre)}</h4></div></button>`; }).join('')}</div>
+        <div class="q" style="margin-top:16px">${perWho(per) ? esc(perWho(per)) + ', ¿qué hacés?' : 'Ahora te toca a vos: ¿qué hacés?'}</div>
+        ${decs.map((d, k) => { const p = DB.pen.get(d.pen); return `
+          <button class="opt" onclick="chooseDec(${k})">${penPt(p, '', 16)}<div><span class="tag">Con ${esc(p.nombre)}</span><h4>${esc(optTxt(d))}</h4></div></button>`; }).join('')}
       </div>`
     : vDecResult(ans, decs)}
     </div>
@@ -1052,7 +1055,7 @@ function applyDec(k) {
   const e = DB.esc.get(rd.id), per = curPer();
   if (!P.diary.some(x => x.esc === e.id && x.pen === d.pen)) P.diary.unshift({ esc: e.id, escT: e.titulo, pen: d.pen, txt: d.leccion, fecha: new Date().toLocaleDateString('es-AR') });
   P.hist = P.hist || {};
-  P.hist[e.id] = { pen: d.pen, opcion: d.opcion, per: per.gen ? '' : per.nombre, rol: per.gen ? '' : per.rol, fecha: new Date().toLocaleDateString('es-AR') };
+  P.hist[e.id] = { pen: d.pen, opcion: optTxt(d), per: per.gen ? '' : per.nombre, rol: per.gen ? '' : per.rol, fecha: new Date().toLocaleDateString('es-AR') };
   R.lessons.push(d);
   R.newCard = !P.cards[d.pen]; P.cards[d.pen] = (P.cards[d.pen] || 0) + 1; if (R.newCard) R.newCards.push(d.pen);
   P.choices = (P.choices || 0) + 1;
@@ -1064,13 +1067,15 @@ function vDecResult(d, decs) {
   const L = { libertad: 'Libertad', vida: 'Vida', orden: 'Orden', etica: 'Ética' };
   const others = decs.filter(x => x !== d);
   return `<div class="panel result enter">
-    <div class="top2">${penPt(p, '', 20)}<div><span class="kicker">Estás con ${esc(p.nombre)}</span><h3 class="serif" style="font-size:20px;margin-top:4px">${esc(d.opcion)}</h3></div></div>
+    ${(() => { const per = curPer(), w = perWho(per), as = perAs(per), e = DB.esc.get(S.run.scene); return `
+    <div class="top2">${penPt(p, '', 20)}<div><span class="kicker">Pensaste como ${esc(p.nombre)}</span><h3 class="serif" style="font-size:20px;margin-top:4px">${esc(optTxt(d))}</h3></div></div>
+    <p style="line-height:1.6;font-weight:600">${w ? esc(w) + (as ? ', ' + esc(as) + ',' : '') + ' tomaste' : 'Tomaste'} partido en «${esc(e ? e.titulo : '')}» y elegiste el camino de ${esc(p.nombre)}.</p>`; })()}
     <p style="line-height:1.6">${esc(d.devolucion)}</p>
     ${S.run.newCard ? `<button class="newcard" onclick="openFicha('${p.id}')">${penPt(p, '', 14)}<span>🃏 ¡Nueva carta para tu álbum: ${esc(p.nombre)}!</span></button>` : ''}
     <div class="lesson"><small>📌 Guardado en tu diario</small><p>${esc(d.leccion)}</p></div>
     ${(() => { const e = DB.esc.get(S.run.scene); return e && e.quePaso ? `<div class="hist"><small>📜 ¿Qué pasó en la historia?</small><p>${esc(e.quePaso)}</p></div>` : ''; })()}
     <div class="posts"><small>⚖️ Lo que aprendimos de cada postura</small>${decs.map(o => { const q = DB.pen.get(o.pen); return `
-      <div class="post ${o === d ? 'mine' : ''}">${penPt(q, '', 14)}<div><b>${esc(q.nombre)}</b>${o === d ? '<span class="tag2">TU ELECCIÓN</span>' : ''}<h5>${esc(o.opcion)}</h5><p>${esc(o.leccion)}</p></div></div>`; }).join('')}</div>
+      <div class="post ${o === d ? 'mine' : ''}">${penPt(q, '', 14)}<div><b>${esc(q.nombre)}</b>${o === d ? '<span class="tag2">TU ELECCIÓN</span>' : ''}<h5>${esc(optTxt(o))}</h5><p>${esc(o.leccion)}</p></div></div>`; }).join('')}</div>
     <div style="display:flex;gap:10px;flex-wrap:wrap">
       <button class="btn btn-gem" style="flex:1;min-width:220px" onclick="investigar('${S.run.scene}')">🔎 Investigar más sobre esta época</button>
       <button class="btn btn-gold" style="flex:1;min-width:220px" onclick="nextRound()">${contLabel()}</button>

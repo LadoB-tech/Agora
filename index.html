@@ -344,6 +344,72 @@ footer{padding:26px 0 30px;text-align:center;font-size:11px;color:#78716C}
 .spin{width:44px;height:44px;border-radius:50%;border:3px solid rgba(251,191,36,.2);border-top-color:var(--gold);animation:sp 1s linear infinite}
 @keyframes sp{to{transform:rotate(360deg)}}
 @media (prefers-reduced-motion: reduce){*{animation:none!important;transition:none!important}}
+
+/* ===== ganar / perder: misiones, estrellas, trofeos, travesía, legado ===== */
+.mision{display:flex;gap:12px;align-items:flex-start;padding:14px 16px;margin:14px 0;border-radius:14px;background:linear-gradient(135deg,rgba(251,191,36,.12),rgba(251,191,36,.03));border:1px dashed rgba(251,191,36,.6)}
+.mision .ic{font-size:26px;line-height:1}
+.mision small{font-size:10px;letter-spacing:.14em;text-transform:uppercase;font-weight:800;color:var(--gold)}
+.mision p{font-size:14.5px;line-height:1.5;margin:3px 0 8px;font-weight:600}
+.mchips{display:flex;flex-wrap:wrap;gap:6px}
+.mchip{font-size:11px;font-weight:700;padding:4px 9px;border-radius:999px;background:rgba(10,13,20,.6);border:1px solid var(--line)}
+.mres{display:block;padding:12px 14px;border-radius:14px;margin:12px 0;font-weight:700}
+.mres.ok{background:rgba(52,211,153,.1);border:1px solid rgba(52,211,153,.5);color:#A7F3D0}
+.mres.bad{background:rgba(248,113,113,.08);border:1px solid rgba(248,113,113,.45);color:#FECACA}
+.mres span{font-weight:500;font-size:13px;color:var(--text);margin-left:6px}
+.stars{display:inline-flex;gap:2px;letter-spacing:0}
+.stars i{font-style:normal;color:#44403C}
+.stars i.on{color:var(--gold);text-shadow:0 0 10px rgba(251,191,36,.55)}
+.stars.big{font-size:46px;gap:8px;margin:8px 0}
+.stars.big i.on{animation:starIn .6s cubic-bezier(.2,1.6,.4,1) both}
+.stars.big i:nth-child(2){animation-delay:.25s}.stars.big i:nth-child(3){animation-delay:.5s}
+@keyframes starIn{from{transform:scale(0) rotate(-60deg);opacity:0}to{transform:none;opacity:1}}
+.tl-ev .stars,.scard .stars{font-size:14px;margin-top:6px}
+.ending{margin:16px auto;max-width:560px;padding:18px;border-radius:18px;background:var(--card);border:1px solid rgba(251,191,36,.35)}
+.ending small{font-size:10px;letter-spacing:.14em;text-transform:uppercase;font-weight:800;color:var(--gold)}
+.ending h3{font-family:var(--serif);font-size:26px;margin:4px 0 6px}
+.ending p{font-size:14px;line-height:1.6;color:#D6D3D1}
+.newcard{display:inline-flex;align-items:center;gap:10px;padding:10px 14px;margin:10px 0;border-radius:14px;background:rgba(56,189,248,.08);border:1px solid rgba(56,189,248,.45);font-size:13px;font-weight:700;color:#BAE6FD;cursor:pointer}
+.newcard .pt{width:40px;height:40px}
+.hearts{display:inline-flex;gap:4px;font-size:22px;align-items:center;vertical-align:middle}
+.hearts i{font-style:normal}.hearts i.off{filter:grayscale(1) brightness(.4)}
+.travhud{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:10px;padding:10px 14px;border-radius:14px;background:var(--card);border:1px solid var(--line);font-size:13px}
+.crash{margin:12px 0;padding:14px;border-radius:14px;background:rgba(248,113,113,.1);border:1px solid rgba(248,113,113,.55)}
+.crash b{color:#FCA5A5;font-family:var(--serif);font-size:18px;display:block}
+.crash p{font-size:13.5px;line-height:1.5;margin-top:4px}
+.lifelost{color:#FCA5A5;font-weight:800;margin-left:6px}
+.legacy .head{display:grid;grid-template-columns:auto 1fr;gap:20px;align-items:center;padding:22px}
+@media(max-width:640px){.legacy .head{grid-template-columns:1fr;text-align:center}}
+.rankb{width:110px;height:110px;border-radius:50%;display:grid;place-items:center;font-size:52px;background:radial-gradient(circle,rgba(251,191,36,.25),rgba(251,191,36,.04));border:2px solid var(--gold);margin:auto}
+.legacy h2{font-family:var(--serif);font-size:28px}
+.pbar{height:10px;border-radius:99px;background:rgba(255,255,255,.08);overflow:hidden;margin:10px 0 6px}
+.pbar i{display:block;height:100%;background:linear-gradient(90deg,var(--gold2),var(--gold));border-radius:99px;transition:width 1.2s}
+.lsec{margin-top:26px}
+.lsec>h3{font-family:var(--serif);font-size:20px;margin-bottom:12px}
+.trophies{display:grid;grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:12px}
+.tro{padding:16px 12px;border-radius:16px;background:var(--card);border:1px solid var(--line);text-align:center;--tc:#57534E}
+.tro.l1{--tc:#CD7F32}.tro.l2{--tc:#D1D5DB}.tro.l3{--tc:#FBBF24}
+.tro .cup{width:64px;height:64px;margin:0 auto 8px;color:var(--tc);filter:drop-shadow(0 0 12px color-mix(in srgb,var(--tc) 45%,transparent))}
+.tro.l0 .cup{opacity:.35;filter:none}
+.tro b{display:block;font-size:13px}.tro small{font-size:11px;color:var(--muted);display:block;margin-top:3px}
+.tro .lv{font-size:10px;font-weight:800;letter-spacing:.12em;text-transform:uppercase;color:var(--tc);margin-top:6px;display:block}
+.album{display:grid;grid-template-columns:repeat(auto-fill,minmax(108px,1fr));gap:10px}
+.acard{padding:10px 8px;border-radius:14px;background:linear-gradient(160deg,#1F2937,#0F141E);border:1px solid rgba(251,191,36,.45);text-align:center;cursor:pointer;transition:transform .2s}
+.acard:hover{transform:translateY(-3px) rotate(-1deg)}
+.acard .pt{width:70px;height:70px;margin:0 auto 6px}
+.acard b{font-size:12px;display:block}.acard small{font-size:10px;color:var(--muted)}
+.acard.locked{border-color:var(--line);cursor:default;background:#11161F}
+.acard .lockq{width:70px;height:70px;margin:0 auto 6px;border-radius:12px;display:grid;place-items:center;font-family:var(--serif);font-size:32px;color:#44403C;background:#0B0F16;border:1px dashed #292524}
+.acard.locked b{color:#57534E}
+.trophy-pop{text-align:center;padding:26px 10px}
+.trophy-pop .cup{width:130px;height:130px;margin:0 auto;animation:starIn .9s cubic-bezier(.2,1.6,.4,1) both}
+.trophy-pop h3{font-family:var(--serif);font-size:28px;margin-top:12px}
+.trophy-pop p{color:#D6D3D1;line-height:1.6;margin-top:8px}
+.gpick{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:12px;margin-top:18px}
+.gpick button{padding:18px;border-radius:16px;background:var(--card);border:1px solid var(--line);font-weight:700;font-size:15px;transition:.2s}
+.gpick button:hover{border-color:var(--gold);transform:translateY(-2px)}
+.rules{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:10px;margin-top:16px}
+.rules div{padding:14px;border-radius:14px;background:var(--card);border:1px solid var(--line);font-size:13.5px;line-height:1.5}
+.rules b{display:block;font-size:20px;margin-bottom:4px}
 </style>
 </head>
 <body>
@@ -357,6 +423,7 @@ footer{padding:26px 0 30px;text-align:center;font-size:11px;color:#78716C}
       <button data-s="select" onclick="go('select')">⚔️ <span class="lbl">Jugar</span></button>
       <button data-s="timeline" onclick="go('timeline')">🕰️ <span class="lbl">Línea del tiempo</span></button>
       <button data-s="gallery" onclick="go('gallery')">🏛️ <span class="lbl">Pensadores</span></button>
+      <button data-s="legacy" onclick="go('legacy')">🏆 <span class="lbl">Mi legado</span></button>
       <button onclick="openDiary()">📖 <span class="lbl">Diario</span> (<span id="dcount">0</span>)</button>
       <button id="sndbtn" onclick="toggleSndPanel(event)" title="Sonido">🔊</button>
     </nav>
@@ -495,7 +562,7 @@ function buildDB(raw) {
     const id = idn(r.id);
     return { id, on: isOn(r.activo), orden: num(r.orden) ?? 99, titulo: norm(r.titulo), epoca: norm(r.epoca), anio: num(r.anio),
       img: imgUrl(r.imagen_url, 'escenarios', id), ctx: { f: norm(r.contexto_femenino), m: norm(r.contexto_masculino), nb: norm(r.contexto_no_binarie) },
-      pens: list(r.pensadores).filter(p => DB.pen.has(p)), quePaso: norm(r.que_paso), fx: list(r.efecto), amb: idn(r.ambiente), snd: norm(r.sonido_url) ? driveFile(norm(r.sonido_url)) : `sonidos/${id}.mp3`, video: norm(r.video_url) ? driveFile(norm(r.video_url)) : '' };
+      pens: list(r.pensadores).filter(p => DB.pen.has(p)), quePaso: norm(r.que_paso), mision: norm(r.mision), regla: parseRule(r.mision_regla), fx: list(r.efecto), amb: idn(r.ambiente), snd: norm(r.sonido_url) ? driveFile(norm(r.sonido_url)) : `sonidos/${id}.mp3`, video: norm(r.video_url) ? driveFile(norm(r.video_url)) : '' };
   });
   DB.esc = new Map(escAll.map(e => [e.id, e]));
   DB.dec = new Map();
@@ -539,7 +606,7 @@ async function loadData() {
 const activeScenes = () => [...DB.esc.values()].filter(e => e.on && (DB.dec.get(e.id) || []).length).sort((a, b) => a.orden - b.orden);
 
 /* ---------- progreso guardado ---------- */
-let P = { g: null, per: null, met: {}, quiz: {}, diary: [], best: 0, runs: 0 };
+let P = { g: null, per: null, met: {}, quiz: {}, diary: [], best: 0, runs: 0, stars: {}, cards: {}, fx: { libertad: 0, vida: 0, orden: 0, etica: 0 }, choices: 0, trophies: {}, trav: { best: 0, bestY: null, won: 0, runs: 0 } };
 function loadP() { try { const s = JSON.parse(localStorage.getItem(STORE)); if (s) P = Object.assign(P, s); } catch (e) {} }
 function saveP() { try { localStorage.setItem(STORE, JSON.stringify(P)); } catch (e) {} updCount(); }
 function updCount() { $('#dcount').textContent = P.diary.length; }
@@ -557,11 +624,11 @@ function render() {
   clearInterval(slideTimer);
   const ti = $('#tlinfo'); if (ti) ti.classList.remove('on');
   document.querySelectorAll('#nav button[data-s]').forEach(b => b.classList.toggle('on', b.dataset.s === S.screen || (S.screen === 'run' && b.dataset.s === 'select')));
-  const v = { home: vHome, select: vSelect, run: vRun, timeline: vTimeline, gallery: vGallery }[S.screen] || vHome;
+  const v = { home: vHome, select: vSelect, run: vRun, timeline: vTimeline, gallery: vGallery, legacy: vLegacy, trav: vTravStart }[S.screen] || vHome;
   $('#app').innerHTML = `<div class="enter">${v()}</div>`;
   if (S.screen === 'home') startSlides();
   if (S.screen === 'timeline') initTimeline();
-  startFX(); syncSound(); animateBars(); stagger(); typewriter(); celebrate();
+  startFX(); syncSound(); animateBars(); stagger(); typewriter(); celebrate(); showTrophies();
 }
 
 /* ---------- INICIO ---------- */
@@ -577,13 +644,14 @@ function vHome() {
       <p class="lead">Elegí un momento de la historia, encarná a alguien que lo vivió y decidí. Cada postura tiene detrás un pensador, y cada decisión mueve la balanza entre libertad, vida, orden y ética.</p>
       <div class="cta">
         <button class="btn btn-gold" onclick="go('select')">▶ Elegir un momento histórico</button>
+        <button class="btn btn-ghost" onclick="go('trav')">❤️ Modo Travesía</button>
         <button class="btn btn-ghost" onclick="go('timeline')">🕰️ Línea del tiempo</button>
       </div>
       <div class="facts">
         <div><b>${scenes.length}</b>escenarios</div>
         <div><b>${DB.pen.size}</b>pensadores</div>
         <div><b>${known}/${DB.pen.size}</b>descubiertos</div>
-        ${P.best ? `<div><b>${P.best}</b>mejor puntaje</div>` : ''}
+        <div><b>${totalStars()}/${maxStars()} ★</b>${esc(rankOf().name)}</div>
       </div>
     </div>
   </section>`;
@@ -616,7 +684,7 @@ function vSelect() {
       <div class="scenes">${scenes.map(s => { const cs = sceneChars(s); return `
         <button class="scard" onclick="go('select',{scene:'${s.id}'})">
           <img src="${esc(s.img)}" alt="" loading="lazy" ${tryAttr(s.img)} onerror="imgFail(this)">
-          <div class="b"><span class="chip">${fmtY(s.anio)} · ${hace(s.anio)}</span><h3>${esc(s.titulo)}</h3>
+          <div class="b"><span class="chip">${fmtY(s.anio)} · ${hace(s.anio)}</span><h3>${esc(s.titulo)}</h3>${starsHTML(P.stars[s.id] || 0)}
             <div class="faces">${cs.slice(0, 3).map(c => perPt(c, 'round', 9)).join('')}<small>${cs.filter(c => !c.gen).length ? cs.filter(c => !c.gen).map(c => esc(c.nombre)).join(', ') : 'Personajes por cargar'}</small></div>
           </div>
         </button>`; }).join('')}</div>
@@ -646,17 +714,22 @@ function startRun(perId, sceneId) {
   const e = DB.esc.get(sceneId); if (!e) return go('select');
   const per = sceneChars(e).find(p => p.id === perId); if (!per) return go('select', { scene: sceneId });
   const rounds = [{ t: 'scene', id: e.id }, { t: 'vf', ctx: e.id }, { t: 'vf', ctx: e.id }];
-  S.run = { per, scene: e.id, rounds, i: 0, stats: { libertad: 50, vida: 50, orden: 50, etica: 50 }, ok: 0, total: 0, used: [], lessons: [], ans: null };
+  S.run = { mode: 'one', per, scene: e.id, rounds, i: 0, stats: { libertad: 50, vida: 50, orden: 50, etica: 50 }, ok: 0, total: 0, used: [], lessons: [], ans: null, fxScene: {}, vf: {}, fin: {}, newCards: [] };
   go('run');
 }
-function curPer() { return S.run.per; }
+function curPer() { const R = S.run; if (R.mode !== 'trav') return R.per; const rd = R.rounds[Math.min(R.i, R.rounds.length - 1)]; return R.perBy[rd.id || rd.ctx]; }
 function vRun() {
   const R = S.run; if (!R) return vHome();
-  if (R.i >= R.rounds.length) return vSummary();
+  if (R.i >= R.rounds.length) return R.mode === 'trav' ? vTravEnd() : vSummary();
   const rd = R.rounds[R.i];
-  if (rd.t !== 'scene' && !rd.item) { if (!prepareQuiz(rd)) { R.i++; return vRun(); } }
-  const prog = `<div class="progress">${R.rounds.map((_, k) => `<i class="${k < R.i ? 'done' : k === R.i ? 'now' : ''}"></i>`).join('')}</div>`;
-  const body = rd.t === 'scene' ? vScene(rd) : rd.t === 'frase' ? vFrase(rd) : vVF(rd);
+  if ((rd.t === 'vf' || rd.t === 'frase') && !rd.item) { if (!prepareQuiz(rd)) { R.i++; return vRun(); } }
+  let prog;
+  if (R.mode === 'trav') {
+    const cur = R.order.indexOf(rd.id || rd.ctx);
+    prog = `<div class="travhud"><div><b>Travesía</b> · Momento ${cur + 1} de ${R.order.length}</div>${heartsHTML(R.lives)}</div>
+      <div class="progress">${R.order.map((_, k) => `<i class="${k < cur ? 'done' : k === cur ? 'now' : ''}"></i>`).join('')}</div>`;
+  } else prog = `<div class="progress">${R.rounds.map((_, k) => `<i class="${k < R.i ? 'done' : k === R.i ? 'now' : ''}"></i>`).join('')}</div>`;
+  const body = rd.t === 'scene' ? vScene(rd) : rd.t === 'tramo' ? vTramo(rd) : rd.t === 'frase' ? vFrase(rd) : vVF(rd);
   return `<div class="wrap">${prog}${body}</div>`;
 }
 function statsBar(st) {
@@ -788,7 +861,7 @@ function playTrack(url, fallback) {
 function syncSound(force) {
   let key = null;
   if (S.screen === 'run' && S.run) key = S.run.scene;
-  else if (['home', 'select', 'timeline', 'gallery'].includes(S.screen)) key = '__inicio';
+  else if (['home', 'select', 'timeline', 'gallery', 'legacy', 'trav'].includes(S.screen)) key = '__inicio';
   if (!key || !soundOn()) { if (SND.scene) stopSound(); return; }
   if (SND.scene === key && !force) return;
   stopSound(); SND.scene = key;
@@ -905,7 +978,7 @@ function vIntro(e) {
   </div>`;
 }
 function vScene(rd) {
-  const R = S.run, e = DB.esc.get(rd.id), per = curPer(), decs = DB.dec.get(e.id) || [];
+  const R = S.run, e = DB.esc.get(rd.id), per = curPer(), decs = DB.dec.get(e.id) || []; R.scene = e.id;
   scenePens(e).forEach(id => P.met[id] = 1); saveP();
   const ctx = e.ctx[per.g] || e.ctx.f || e.ctx.m || e.ctx.nb;
   const next = R.rounds.slice(R.i + 1).find(r => r.t === 'scene'); if (next) { const im = new Image(); im.src = DB.esc.get(next.id).img; }
@@ -913,12 +986,14 @@ function vScene(rd) {
   const pensList = scenePens(e).map(id => DB.pen.get(id));
   if (!R.introDone) return `
   ${heroHTML(e, per, ctx)}
+  ${misionHTML(e)}
   <div style="margin-top:14px">${vIntro(e)}</div>`;
   return `
   ${heroHTML(e, per, ctx)}
   ${statsBar(R.stats)}
   <div class="layout">
     <div>${!ans ? `
+      ${misionHTML(e)}
       <div class="q">¿Qué postura tomás?</div>
       ${decs.map((d, k) => { const p = DB.pen.get(d.pen); return `
         <button class="opt" onclick="chooseDec(${k})">${penPt(p, '', 16)}
@@ -948,6 +1023,11 @@ function applyDec(k) {
   const e = DB.esc.get(rd.id);
   if (!P.diary.some(x => x.esc === e.id && x.pen === d.pen)) P.diary.unshift({ esc: e.id, escT: e.titulo, pen: d.pen, txt: d.leccion, fecha: new Date().toLocaleDateString('es-AR') });
   R.lessons.push(d);
+  R.fxScene[e.id] = d.fx;
+  R.newCard = !P.cards[d.pen]; P.cards[d.pen] = (P.cards[d.pen] || 0) + 1; if (R.newCard) R.newCards.push(d.pen);
+  Object.keys(P.fx).forEach(k => P.fx[k] += d.fx[k] || 0); P.choices = (P.choices || 0) + 1;
+  R.crash = null;
+  if (R.mode === 'trav') { const k0 = Object.keys(R.stats).find(k => R.stats[k] <= 0); if (k0) { R.lives--; R.crash = k0; R.stats[k0] = 30; } }
   saveP(); render(); focusResult();
 }
 function focusResult() { const el = document.querySelector('.result'); if (el) setTimeout(() => el.scrollIntoView({ behavior: 'smooth', block: 'center' }), 80); }
@@ -959,13 +1039,16 @@ function vDecResult(d, decs) {
     <div class="top2">${penPt(p, '', 20)}<div><span class="kicker">Tu postura</span><h3 class="serif" style="font-size:20px;margin-top:4px">${esc(d.opcion)}</h3></div></div>
     <p style="line-height:1.6">${esc(d.devolucion)}</p>
     <div class="deltas">${Object.entries(d.fx).filter(([, v]) => v).map(([k, v]) => `<span class="delta ${v > 0 ? 'up' : 'down'}">${v > 0 ? '+' : ''}${v} ${L[k]}</span>`).join('')}</div>
+    ${(() => { const e = DB.esc.get(S.run.scene), ok = ruleOk(missionOf(e).rule, d.fx); return `<div class="mres ${ok ? 'ok' : 'bad'}">${ok ? '🎯 ¡Misión cumplida!' : '🎯 Misión no cumplida'} <span>${ok ? 'Tu decisión logró el objetivo.' : 'Esta postura no alcanzó el objetivo. Podés volver a jugar y probar otra.'}</span></div>`; })()}
+    ${S.run.crash ? `<div class="crash"><b>💔 ${esc(CRASH[S.run.crash][0])}</b><p>${esc(CRASH[S.run.crash][1])} Perdiste una vida y la barra vuelve a 30.</p></div>` : ''}
+    ${S.run.newCard ? `<button class="newcard" onclick="openFicha('${p.id}')">${penPt(p, '', 14)}<span>🃏 ¡Nueva carta para tu álbum: ${esc(p.nombre)}!</span></button>` : ''}
     <div class="lesson"><small>📌 Concepto guardado en tu diario</small><p>${esc(d.leccion)}</p></div>
     ${(() => { const e = DB.esc.get(S.run.scene); return e && e.quePaso ? `<div class="hist"><small>📜 ¿Qué pasó en la historia?</small><p>${esc(e.quePaso)}</p></div>` : ''; })()}
     <div class="posts"><small>⚖️ Las tres posturas</small>${decs.map(o => { const q = DB.pen.get(o.pen); return `
       <div class="post ${o === d ? 'mine' : ''}">${penPt(q, '', 14)}<div><b>${esc(q.nombre)}</b>${o === d ? '<span class="tag2">TU ELECCIÓN</span>' : ''}<h5>${esc(o.opcion)}</h5><p>${esc(o.leccion)}</p></div></div>`; }).join('')}</div>
     <div style="display:flex;gap:10px;flex-wrap:wrap">
       <button class="btn btn-gem" style="flex:1;min-width:220px" onclick="investigar('${S.run.scene}')">🔎 Investigar más sobre esta época</button>
-      <button class="btn btn-gold" style="flex:1;min-width:220px" onclick="nextRound()">Continuar →</button>
+      <button class="btn btn-gold" style="flex:1;min-width:220px" onclick="nextRound()">${contLabel()}</button>
     </div>
   </div>`;
 }
@@ -979,7 +1062,13 @@ function investigar(id) {
   const t = document.createElement('div'); t.className = 'toast'; t.textContent = 'Abrimos Gemini. La pregunta también quedó copiada, por si hay que pegarla.';
   document.body.appendChild(t); setTimeout(() => t.remove(), 4500);
 }
-function nextRound() { const R = S.run; R.i++; R.ans = null; R.introDone = true; render(); window.scrollTo({ top: 0, behavior: 'smooth' }); }
+function nextRound() {
+  const R = S.run; R.i++; R.ans = null; R.crash = null; R.newCard = false;
+  if (R.mode === 'trav' && R.lives <= 0) R.i = R.rounds.length;
+  const nx = R.rounds[R.i]; R.introDone = !(nx && nx.t === 'scene');
+  render(); window.scrollTo({ top: 0, behavior: 'smooth' });
+}
+function contLabel() { const R = S.run; return R.mode === 'trav' && R.lives <= 0 ? 'Ver cómo terminó tu travesía →' : 'Continuar →'; }
 
 /* Elige la pregunta: primero pensadores del escenario recién jugado, después los prioritarios del personaje, después cualquiera que no hayas visto */
 function prepareQuiz(rd) {
@@ -1037,15 +1126,17 @@ function vVF(rd) {
       <button class="${cls(false)}" ${done ? 'disabled' : ''} onclick="ansVF(false)">Falso</button>
     </div>
     ${done ? `<div class="panel result enter" style="margin-top:14px">
-      <div class="verdict ${right ? 'ok' : 'bad'}">${right ? '¡Correcto!' : 'No era así'} · Es ${it.v ? 'verdadero' : 'falso'}</div>
+      <div class="verdict ${right ? 'ok' : 'bad'}">${right ? '¡Correcto!' : 'No era así'} · Es ${it.v ? 'verdadero' : 'falso'}${rd.lost ? '<span class="lifelost">−1 ❤️</span>' : ''}</div>
       <p style="line-height:1.6">${esc(it.exp)}</p>
       ${p ? `<button class="anchor" style="margin-top:12px" onclick="openFicha('${p.id}')">${penPt(p, '', 16)}<div><b>${esc(p.nombre).toUpperCase()}</b><span class="cc">${esc(p.concepto)}</span><p>${esc(p.idea)}</p></div></button>` : ''}
-      <button class="btn btn-gold" style="width:100%;margin-top:6px" onclick="nextRound()">Continuar →</button>
+      <button class="btn btn-gold" style="width:100%;margin-top:6px" onclick="nextRound()">${contLabel()}</button>
     </div>` : ''}`;
 }
 function ansVF(v) {
   const R = S.run, rd = R.rounds[R.i]; if (rd.ans != null) return;
   rd.ans = v; R.total++; if (v === rd.item.v) R.ok++;
+  const q = R.vf[rd.ctx] = R.vf[rd.ctx] || { ok: 0, t: 0 }; q.t++; if (v === rd.item.v) q.ok++;
+  if (R.mode === 'trav' && v !== rd.item.v) { R.lives--; rd.lost = true; }
   if (rd.item.pen) { P.quiz[rd.item.pen] = 1; P.met[rd.item.pen] = 1; }
   saveP(); render(); focusResult();
   if (REDUCED) return;
@@ -1068,6 +1159,7 @@ function sparks(el) {
 function vSummary() {
   const R = S.run, per = curPer(), st = R.stats;
   if (!R.closed) { R.closed = true; R.celebrate = true; P.runs++; P.best = Math.max(P.best || 0, R.ok); saveP(); }
+  const fin = finishScene(R, R.scene), en = endingOf(R.fxScene[R.scene] || {}), rk = rankOf();
   const top = Object.entries(st).sort((a, b) => b[1] - a[1])[0][0];
   const T = {
     libertad: 'Tu recorrido priorizó la libertad: desconfiás de cualquier poder que decida por otros.',
@@ -1077,15 +1169,17 @@ function vSummary() {
   };
   const known = uniq([...Object.keys(P.met), ...Object.keys(P.quiz)]).filter(id => DB.pen.has(id)).length;
   return `<div class="wrap sum">
-    <span class="chip">Travesía completada</span>
+    <span class="chip">Momento completado</span>
     <h2 class="t" style="margin-top:12px">${per.gen ? 'Así terminó tu recorrido' : esc(per.nombre) + ', así terminó tu recorrido'}</h2>
-    <p style="margin-top:10px;line-height:1.6;font-size:16px">${T[top]}</p>
+    ${starsHTML(fin.stars, 'big')}
+    <div class="mres ${fin.ok ? 'ok' : 'bad'}" style="max-width:560px;margin:8px auto">${fin.ok ? '🎯 Misión cumplida' : '🎯 Misión no cumplida'} <span>${fin.ok ? (fin.vfAll ? 'y acertaste todas las preguntas.' : 'Acertá todas las preguntas para la tercera estrella.') : 'Probá otra postura para ganar más estrellas.'}</span></div>
+    <div class="ending"><small>Tu final</small><h3>${en.icon} ${esc(en.title)}</h3><p>${T[top]} ${esc(en.cost)}</p></div>
     ${statsBar(st)}
     <div class="grid4">
       <div class="box"><b data-n="${R.ok}" data-suf="/${R.total}">${R.ok}/${R.total}</b><small>aciertos</small></div>
       <div class="box"><b data-n="${R.lessons.length}">${R.lessons.length}</b><small>conceptos nuevos</small></div>
       <div class="box"><b data-n="${known}" data-suf="/${DB.pen.size}">${known}/${DB.pen.size}</b><small>pensadores</small></div>
-      <div class="box"><b data-n="${P.best}">${P.best}</b><small>mejor puntaje</small></div>
+      <div class="box"><b data-n="${totalStars()}" data-suf="/${maxStars()}">${totalStars()}/${maxStars()}</b><small>estrellas · ${esc(rk.name)}</small></div>
     </div>
     <div style="text-align:left">${R.lessons.map(d => { const p = DB.pen.get(d.pen); return `<div class="dentry">${penPt(p, '', 14)}<div><b>${esc(p.nombre)}</b> <small>· ${esc(DB.esc.get(d.esc).titulo)}</small><p>${esc(d.leccion)}</p></div></div>`; }).join('')}</div>
     <div style="display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin-top:18px">
@@ -1093,8 +1187,211 @@ function vSummary() {
       <button class="btn btn-gem" onclick="investigar('${R.scene}')">🔎 Investigar más sobre esta época</button>
       <button class="btn btn-ghost" onclick="go('select',{scene:'${R.scene}'})">Jugar con otro personaje</button>
       <button class="btn btn-ghost" onclick="go('select')">Elegir otro momento</button>
+      <button class="btn btn-ghost" onclick="go('legacy')">🏆 Ver mi legado</button>
+    </div>
+  </div>`;
+}
+
+
+/* ---------- MISIONES, ESTRELLAS, TROFEOS, TRAVESÍA Y LEGADO ---------- */
+const STATS = ['libertad', 'vida', 'orden', 'etica'];
+const SL = { libertad: 'Libertad', vida: 'Vida', orden: 'Orden', etica: 'Ética' };
+function parseRule(v) {
+  const out = list(v).map(p => { const m = norm(p).match(/^([a-zA-ZáéíóúÁÉÍÓÚ]+)\s*(>=|<=|>|<|=)\s*(-?\d+)$/); if (!m) return null; const k = idn(m[1]).replace(/[^a-z]/g, ''); return STATS.includes(k) ? { k, op: m[2], v: +m[3] } : null; }).filter(Boolean);
+  return out.length ? out : null;
+}
+const DEF_RULE = STATS.map(k => ({ k, op: '>=', v: -10 }));
+function missionOf(e) { return { txt: e.mision || 'Tomá una decisión que no haga caer ninguna barra más de 10 puntos.', rule: e.regla || DEF_RULE }; }
+function ruleOk(rule, fx) { return rule.every(c => { const x = fx[c.k] || 0; return c.op === '>=' ? x >= c.v : c.op === '<=' ? x <= c.v : c.op === '>' ? x > c.v : c.op === '<' ? x < c.v : x === c.v; }); }
+function chipTxt(c) {
+  const L = SL[c.k];
+  if ((c.op === '>' && c.v === 0) || (c.op === '>=' && c.v === 1)) return `${L} ↑ tiene que subir`;
+  if (c.op === '>=' && c.v === 0) return `${L} → no puede bajar`;
+  if (c.op === '>=' && c.v > 0) return `${L} ↑ +${c.v} o más`;
+  if (c.op === '>=' && c.v < 0) return `${L}: que no baje más de ${-c.v}`;
+  if ((c.op === '<' && c.v === 0) || (c.op === '<=' && c.v === -1)) return `${L} ↓ tiene que bajar`;
+  if (c.op === '<=' && c.v === 0) return `${L} → no puede subir`;
+  return `${L} ${c.op} ${c.v}`;
+}
+function misionHTML(e) {
+  const m = missionOf(e), same = !e.regla;
+  return `<div class="mision"><span class="ic">🎯</span><div><small>Tu misión</small><p>${esc(m.txt)}</p>
+    ${same ? '' : `<div class="mchips">${m.rule.map(c => `<span class="mchip">${esc(chipTxt(c))}</span>`).join('')}</div>`}</div></div>`;
+}
+function starsHTML(n, cls = '') { return `<span class="stars ${cls}" aria-label="${n} de 3 estrellas">${[1, 2, 3].map(k => `<i class="${k <= n ? 'on' : ''}">★</i>`).join('')}</span>`; }
+function heartsHTML(n) { return `<span class="hearts" aria-label="${n} vidas">${[1, 2, 3].map(k => `<i class="${k <= n ? '' : 'off'}">❤️</i>`).join('')}</span>`; }
+function totalStars() { return activeScenes().reduce((a, e) => a + (P.stars[e.id] || 0), 0); }
+function maxStars() { return activeScenes().length * 3; }
+const RANKS = [[0, '🌱', 'Aprendiz del ágora'], [.15, '🗣️', 'Voz de la asamblea'], [.35, '🏛️', 'Consejo de sabios'], [.65, '📜', 'Guardián de la memoria'], [1, '👑', 'Leyenda del ágora']];
+function rankOf() {
+  const t = totalStars(), mx = maxStars() || 1, pc = t / mx;
+  let i = 0; RANKS.forEach((r, k) => { if (pc >= r[0] && (r[0] < 1 || t === mx)) i = k; });
+  const nx = RANKS[i + 1];
+  return { i, icon: RANKS[i][1], name: RANKS[i][2], next: nx ? { name: nx[2], need: Math.max(0, Math.ceil(nx[0] * mx) - t) } : null };
+}
+const ENDINGS = {
+  libertad: ['🕊️', 'Voz libre', 'Elegiste que nadie piense ni decida por los demás.'],
+  vida: ['🫶', 'Corazón protector', 'Pusiste primero a las personas y su bienestar.'],
+  orden: ['🏛️', 'Pilar de la ciudad', 'Buscaste que la comunidad no se desarme.'],
+  etica: ['🧭', 'Brújula moral', 'Hiciste lo que creías correcto, aunque costara.']
+};
+function endingOf(fx) {
+  const top = STATS.slice().sort((a, b) => (fx[b] || 0) - (fx[a] || 0))[0], low = STATS.slice().sort((a, b) => (fx[a] || 0) - (fx[b] || 0))[0];
+  const [icon, title, note] = ENDINGS[top];
+  const cost = (fx[low] || 0) <= -15 ? ` Pero hubo un costo: la ${SL[low]} quedó muy golpeada.` : '';
+  return { icon, title, note: note + cost, cost };
+}
+const CRASH = {
+  libertad: ['Te quitaron toda la libertad', 'El poder decidió por vos y te dejó sin voz.'],
+  vida: ['Tu gente no resistió', 'El hambre, el miedo o la violencia golpearon demasiado fuerte.'],
+  orden: ['La ciudad cayó en el caos', 'Ya nadie respeta ninguna regla y todo se desarma.'],
+  etica: ['Traicionaste lo que creías', 'Cruzaste tantos límites que ya no te reconocés.']
+};
+function eraOfScene(e) { return eraIdxYear(e.anio ?? 0); }
+function trophyLevels() {
+  const by = {};
+  activeScenes().forEach(e => (by[eraOfScene(e)] = by[eraOfScene(e)] || []).push(e));
+  return Object.entries(by).map(([i, sc]) => {
+    const st = sc.map(e => P.stars[e.id] || 0), lvl = st.every(x => x >= 3) ? 3 : st.every(x => x >= 2) ? 2 : st.every(x => x >= 1) ? 1 : 0;
+    return { era: +i, name: ERAS[+i], scenes: sc, played: st.filter(x => x).length, lvl };
+  }).sort((a, b) => a.era - b.era);
+}
+function finishScene(R, id) {
+  if (R.fin[id]) return R.fin[id];
+  const e = DB.esc.get(id), fx = R.fxScene[id], v = R.vf[id];
+  const ok = !!fx && ruleOk(missionOf(e).rule, fx), vfAll = !v || v.ok === v.t;
+  const stars = fx ? 1 + (ok ? 1 : 0) + (ok && vfAll ? 1 : 0) : 0;
+  const prev = P.stars[id] || 0; P.stars[id] = Math.max(prev, stars);
+  const newT = [];
+  trophyLevels().forEach(t => { const old = P.trophies[t.era] || 0; if (t.lvl > old) { P.trophies[t.era] = t.lvl; newT.push(t); } });
+  saveP();
+  if (newT.length) R.trophyQueue = (R.trophyQueue || []).concat(newT);
+  return (R.fin[id] = { ok, vfAll, stars, prev });
+}
+const TNAME = ['', 'Bronce', 'Plata', 'Oro'];
+const TDESC = ['', 'Jugaste todos los momentos de esta época.', 'Cumpliste todas las misiones de esta época.', '¡Tres estrellas en todos los momentos de esta época!'];
+function cupSVG() { return `<svg class="cup" viewBox="0 0 64 64" fill="currentColor" aria-hidden="true"><path d="M18 6h28v6h10v6c0 8-6 14-13 15-2 5-6 8-9 9v8h8v6H22v-6h8v-8c-3-1-7-4-9-9C14 32 8 26 8 18v-6h10V6zm-4 12c0 4 3 8 5 9-1-3-1-6-1-9h-4zm32 0c0 3 0 6-1 9 2-1 5-5 5-9h-4z"/></svg>`; }
+function showTrophies() {
+  const R = S.run; if (!R || !R.trophyQueue || !R.trophyQueue.length || S.screen !== 'run') return;
+  const t = R.trophyQueue.shift();
+  setTimeout(() => {
+    openModal(`<div class="trophy-pop"><div class="tro l${t.lvl}" style="background:none;border:0">${cupSVG()}</div>
+      <span class="kicker">¡Nuevo trofeo!</span><h3>${esc(t.name)} · ${TNAME[t.lvl]}</h3><p>${TDESC[t.lvl]}</p>
+      <button class="btn btn-gold" style="margin-top:18px" onclick="closeModal();showTrophies()">¡Genial!</button></div>`);
+    sfx('fanfare'); const h = document.querySelector('.trophy-pop h3'); if (h && !REDUCED) [0, 300, 600].forEach(d => setTimeout(() => sparks(h), d));
+  }, 900);
+}
+
+/* ---------- TRAVESÍA ---------- */
+function vTravStart() {
+  const sc = activeScenes(), T = P.trav || {};
+  return `<div class="wrap">
+    <div class="kicker">Modo desafío</div>
+    <h2 class="t" style="margin-top:8px">❤️ Travesía por la historia</h2>
+    <p class="muted" style="margin-top:8px;max-width:700px;line-height:1.6">Recorré los ${sc.length} momentos de corrido, desde ${esc(sc[0] ? fmtY(sc[0].anio) : '')} hasta ${esc(sc.length ? fmtY(sc[sc.length - 1].anio) : '')}. Lo que decidas en un momento te acompaña al siguiente.</p>
+    <div class="rules">
+      <div><b>❤️❤️❤️</b>Empezás con tres vidas.</div>
+      <div><b>❌</b>Si fallás un Verdadero o Falso, perdés una vida.</div>
+      <div><b>📉</b>Si una barra llega a 0, perdés una vida y la barra vuelve a 30.</div>
+      <div><b>🏁</b>Llegá al final con al menos una vida para ganar.</div>
+    </div>
+    ${T.best ? `<p style="margin-top:16px">🏅 Tu récord: llegaste a completar <b>${T.best} de ${sc.length}</b> momentos${T.bestY != null ? ` (hasta ${esc(fmtY(T.bestY))})` : ''}${T.won ? ` · Travesías ganadas: <b>${T.won}</b>` : ''}.</p>` : ''}
+    <h3 class="serif" style="margin-top:22px;font-size:20px">¿Con qué tipo de personaje querés recorrerla?</h3>
+    <div class="gpick">${Object.entries(GENDERS).map(([g, l]) => `<button onclick="startTrav('${g}')">${l}</button>`).join('')}
+      <button onclick="startTrav(pickOne(['f','m','nb']))">🎲 Al azar</button></div>
+  </div>`;
+}
+function startTrav(g) {
+  const order = activeScenes(); if (!order.length) return go('select');
+  const perBy = {}; order.forEach(e => { const cs = sceneChars(e); perBy[e.id] = cs.find(c => c.g === g) || cs[0]; });
+  const rounds = order.flatMap(e => [{ t: 'scene', id: e.id }, { t: 'vf', ctx: e.id }, { t: 'tramo', id: e.id }]);
+  S.run = { mode: 'trav', g, order: order.map(e => e.id), perBy, scene: order[0].id, rounds, i: 0, lives: 3, stats: { libertad: 50, vida: 50, orden: 50, etica: 50 }, ok: 0, total: 0, used: [], lessons: [], ans: null, fxScene: {}, vf: {}, fin: {}, newCards: [], done: 0 };
+  go('run');
+}
+function vTramo(rd) {
+  const R = S.run, e = DB.esc.get(rd.id), fin = finishScene(R, rd.id), k = R.order.indexOf(rd.id), nx = DB.esc.get(R.order[k + 1]);
+  if (!rd.seen) { rd.seen = true; R.done = Math.max(R.done, k + 1); R.celebrate = true; }
+  return `<div class="sum" style="text-align:center">
+    <span class="chip">${fmtY(e.anio)} · ${esc(e.titulo)}</span>
+    <h2 class="t" style="margin-top:10px">Momento superado</h2>
+    ${starsHTML(fin.stars, 'big')}
+    <div class="mres ${fin.ok ? 'ok' : 'bad'}" style="max-width:560px;margin:8px auto">${fin.ok ? '🎯 Misión cumplida' : '🎯 Misión no cumplida'}</div>
+    <p style="margin:10px 0">Te quedan ${heartsHTML(R.lives)}</p>
+    ${statsBar(R.stats)}
+    <button class="btn btn-gold" style="margin-top:16px" onclick="nextRound()">${nx ? `Siguiente: ${esc(fmtY(nx.anio))} · ${esc(nx.titulo)} →` : 'Ver el final de la travesía →'}</button>
+  </div>`;
+}
+function vTravEnd() {
+  const R = S.run, n = R.order.length, won = R.lives > 0 && R.done >= n;
+  if (!R.closed) {
+    R.closed = true; R.celebrate = won; const T = P.trav = P.trav || { best: 0, bestY: null, won: 0, runs: 0 };
+    T.runs = (T.runs || 0) + 1; if (won) T.won = (T.won || 0) + 1;
+    if (R.done > (T.best || 0)) { T.best = R.done; const last = DB.esc.get(R.order[R.done - 1]); T.bestY = last ? last.anio : null; }
+    P.runs++; saveP();
+  }
+  const tot = {}; STATS.forEach(k => tot[k] = Object.values(R.fxScene).reduce((a, f) => a + (f[k] || 0), 0));
+  const en = endingOf(tot), last = DB.esc.get(R.order[Math.max(0, R.done - 1)]);
+  const st = R.order.reduce((a, id) => a + (R.fin[id] ? R.fin[id].stars : 0), 0);
+  return `<div class="wrap sum">
+    <span class="chip">${won ? 'Travesía completada' : 'Fin de la travesía'}</span>
+    <h2 class="t" style="margin-top:12px">${won ? '¡Llegaste al final de la historia!' : 'Te quedaste sin vidas'}</h2>
+    <p style="margin-top:8px">${won ? `Terminaste con ${heartsHTML(R.lives)}` : `Llegaste hasta ${last && R.done ? `<b>${esc(fmtY(last.anio))} · ${esc(last.titulo)}</b>` : 'el comienzo'}.`}</p>
+    <div class="ending"><small>Tu final</small><h3>${en.icon} ${esc(en.title)}</h3><p>${esc(en.note)}</p></div>
+    ${statsBar(R.stats)}
+    <div class="grid4">
+      <div class="box"><b data-n="${R.done}" data-suf="/${n}">${R.done}/${n}</b><small>momentos</small></div>
+      <div class="box"><b data-n="${st}">${st}</b><small>estrellas ganadas</small></div>
+      <div class="box"><b data-n="${R.ok}" data-suf="/${R.total}">${R.ok}/${R.total}</b><small>aciertos</small></div>
+      <div class="box"><b data-n="${P.trav.best}" data-suf="/${n}">${P.trav.best}/${n}</b><small>tu récord</small></div>
+    </div>
+    <div style="display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin-top:18px">
+      <button class="btn btn-gold" onclick="go('trav')">❤️ Jugar otra travesía</button>
+      <button class="btn btn-ghost" onclick="go('legacy')">🏆 Ver mi legado</button>
       <button class="btn btn-ghost" onclick="go('timeline')">Ver línea del tiempo</button>
     </div>
+  </div>`;
+}
+
+/* ---------- MI LEGADO ---------- */
+function vLegacy() {
+  const rk = rankOf(), t = totalStars(), mx = maxStars(), tro = trophyLevels();
+  const top = (P.choices || 0) ? STATS.slice().sort((a, b) => (P.fx[b] || 0) - (P.fx[a] || 0))[0] : null;
+  const fav = Object.entries(P.cards || {}).sort((a, b) => b[1] - a[1]).find(([id]) => DB.pen.has(id));
+  const PROF = {
+    libertad: 'Sos una mente de la Libertad: desconfiás de cualquier poder que decida por los demás.',
+    vida: 'Sos una mente del Cuidado: para vos, primero están las personas y su bienestar.',
+    orden: 'Sos una mente del Orden: creés que sin reglas compartidas la comunidad se desarma.',
+    etica: 'Sos una mente de la Ética: hay límites que no se cruzan, aunque cueste caro.'
+  };
+  const cards = [...DB.pen.values()].sort((a, b) => (a.nac ?? 0) - (b.nac ?? 0)), got = cards.filter(p => P.cards && P.cards[p.id]).length;
+  return `<div class="wrap legacy">
+    <div class="kicker">Tu progreso en este navegador</div>
+    <div class="panel head" style="margin-top:10px">
+      <div class="rankb">${rk.icon}</div>
+      <div><span class="kicker">Tu rango</span><h2>${esc(rk.name)}</h2>
+        <div class="pbar"><i style="width:${mx ? Math.round(t / mx * 100) : 0}%"></i></div>
+        <p class="muted" style="font-size:13px">⭐ ${t} de ${mx} estrellas${rk.next ? ` · Te faltan ${rk.next.need} para <b>${esc(rk.next.name)}</b>` : ' · ¡Completaste todo el juego!'}</p></div>
+    </div>
+    <div class="lsec"><h3>🧭 Tu perfil filosófico</h3>
+      <div class="panel" style="padding:18px">
+        ${top ? `<p style="font-size:16px;line-height:1.6"><b>${esc(PROF[top])}</b></p>
+          ${statsBar(Object.fromEntries(STATS.map(k => [k, clamp(50 + Math.round((P.fx[k] || 0) / Math.max(1, P.choices) * 2))])))}
+          <p class="muted" style="font-size:13px">Calculado a partir de tus ${P.choices} decisiones.</p>
+          ${fav ? `<button class="newcard" onclick="openFicha('${fav[0]}')">${penPt(DB.pen.get(fav[0]), '', 14)}<span>Tu alma gemela filosófica: ${esc(DB.pen.get(fav[0]).nombre)} (coincidiste ${fav[1]} ${fav[1] === 1 ? 'vez' : 'veces'})</span></button>` : ''}`
+        : '<p class="muted">Todavía no tomaste decisiones. Jugá un momento y tu perfil empieza a armarse.</p>'}
+      </div></div>
+    <div class="lsec"><h3>🏆 Trofeos por época</h3>
+      <div class="trophies">${tro.map(x => `<div class="tro l${x.lvl}">${cupSVG()}<b>${esc(x.name)}</b><small>${x.played} de ${x.scenes.length} momentos jugados</small><span class="lv">${x.lvl ? TNAME[x.lvl] : 'Sin trofeo'}</span></div>`).join('')}</div>
+      <p class="muted" style="font-size:12.5px;margin-top:10px">Bronce: jugar todos los momentos de la época · Plata: cumplir todas sus misiones · Oro: tres estrellas en todos.</p></div>
+    <div class="lsec"><h3>❤️ Travesía</h3>
+      <div class="panel" style="padding:18px;display:flex;gap:14px;align-items:center;justify-content:space-between;flex-wrap:wrap">
+        <p>${P.trav && P.trav.best ? `Tu récord: <b>${P.trav.best} de ${activeScenes().length}</b> momentos${P.trav.bestY != null ? ` (hasta ${esc(fmtY(P.trav.bestY))})` : ''} · Travesías ganadas: <b>${P.trav.won || 0}</b>` : 'Todavía no jugaste una travesía.'}</p>
+        <button class="btn btn-gold" onclick="go('trav')">Jugar travesía</button></div></div>
+    <div class="lsec"><h3>🃏 Álbum de cartas <small class="muted" style="font-size:13px">${got} de ${cards.length}</small></h3>
+      <p class="muted" style="font-size:13px;margin:-4px 0 12px">Ganás la carta de un pensador cuando elegís su postura.</p>
+      <div class="album">${cards.map(p => P.cards && P.cards[p.id]
+        ? `<button class="acard" onclick="openFicha('${p.id}')">${penPt(p, '', 22)}<b>${esc(p.nombre)}</b><small>${P.cards[p.id] > 1 ? '×' + P.cards[p.id] : esc(p.epoca)}</small></button>`
+        : `<div class="acard locked"><div class="lockq">?</div><b>???</b><small>${esc(p.epoca)}</small></div>`).join('')}</div></div>
   </div>`;
 }
 
@@ -1114,7 +1411,7 @@ function vTimeline() {
       const l = it.l, sc = l.esc ? DB.esc.get(l.esc) : null, playable = sc && sc.on && (DB.dec.get(sc.id) || []).length;
       out.push(`<div class="tl-ev ${flip++ % 2 ? 'down' : ''} ${playable ? 'play' : sc ? 'soon' : ''}" ${playable ? `onclick="playScene('${sc.id}')" role="button" tabindex="0"` : ''}>
         ${sc ? `<div class="thumb"><img src="${esc(sc.img)}" alt="" loading="lazy" ${tryAttr(sc.img)} onerror="imgFail(this)"></div>` : ''}
-        <div class="b"><div class="yr">${fmtRange(l.a, l.b)} · ${hace(l.a)}</div><h4>${esc(l.hecho)}</h4><p>${esc(l.desc)}</p>
+        <div class="b"><div class="yr">${fmtRange(l.a, l.b)} · ${hace(l.a)}</div><h4>${esc(l.hecho)}</h4><p>${esc(l.desc)}</p>${playable ? starsHTML(P.stars[sc.id] || 0) : ''}
         ${playable ? `<button class="btn btn-gold" onclick="event.stopPropagation();playScene('${sc.id}')">▶ Jugar este escenario</button>` : sc ? `<div class="yr" style="margin-top:8px;color:var(--muted)">Próximamente</div>` : ''}</div>
       </div>`);
     } else {

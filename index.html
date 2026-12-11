@@ -1686,36 +1686,44 @@ function rulerBind(root, pts, onPick) {
 }
 function rulerSegLabel(root, seg) { root.querySelectorAll('.rl-lab').forEach(b => b.classList.toggle('on', +b.dataset.s === seg)); }
 
-/* ---------- HISTORIA: hechos en una línea horizontal ---------- */
-function tlItems() { return [...DB.linea].sort((a, b) => a.a - b.a).map(l => { const sc = l.esc ? DB.esc.get(l.esc) : null; return { l, sc, seg: segOf(eraIdxYear(l.a)), playable: !!(sc && sc.on && (DB.dec.get(sc.id) || []).length), label: l.hecho }; }); }
-function tlPens(seg) { return [...DB.pen.values()].filter(p => p.nac != null && segOf(eraIdxPen(p)) === seg).sort((a, b) => a.nac - b.nac); }
 function vTimeline() {
-  const it = tlItems(), act = Math.min(S.tlIdx || 0, Math.max(0, it.length - 1));
-  const seg = it[act] ? it[act].seg : 0;
-  return `<div class="wrap tlw">
-    <h2 class="t">Línea del tiempo</h2>
-    <p class="muted" style="margin-top:4px;font-size:13.5px">Tocá una época o un punto, o deslizá las tarjetas. Los puntos dorados se pueden jugar.</p>
-    ${rulerHTML(it, act)}
-    <div class="tlc" id="tlc">${it.map(({ l, sc, playable }, i) => `
-      <div class="tcard ${playable ? 'play' : sc ? 'soon' : ''}" data-i="${i}">
-        <div class="im">${sc ? `<img src="${esc(sc.img)}" alt="" loading="lazy" ${tryAttr(sc.img)} onerror="imgFail(this)">` : ''}</div>
-        <div class="b"><small>${fmtRange(l.a, l.b)} · ${hace(l.a).toUpperCase()}</small><h4>${esc(l.hecho)}</h4><p>${esc(l.desc)}</p>
-        ${playable ? `${playedTag(sc.id)}<button class="btn btn-gold" onclick="playScene('${sc.id}')">▶ Jugar este momento</button>` : sc ? `<div class="soonl">Próximamente</div>` : ''}</div>
-      </div>`).join('')}</div>
-    <div class="tlpens"><span class="kicker">Pensadores de esta época</span><div class="row" id="tlpens">${tlPensHTML(seg)}</div></div>
-  </div>`;
+  const items = [
+    ...DB.linea.map(l => ({ k: 'ev', y: l.a, e: eraIdxYear(l.a), l })),
+    ...[...DB.pen.values()].filter(p => p.nac != null).map(p => ({ k: 'pe', y: p.nac, e: eraIdxPen(p), p }))
+  ].sort((a, b) => a.e - b.e || a.y - b.y || (a.k === 'pe' ? -1 : 1));
+  let era = null, flip = 0, pflip = 0; const out = [];
+  items.forEach(it => {
+    const e = ERAS[it.e]; if (e !== era) { era = e; out.push(`<div class="tl-era">${e}</div>`); }
+    if (it.k === 'ev') {
+      const l = it.l, sc = l.esc ? DB.esc.get(l.esc) : null, playable = sc && sc.on && (DB.dec.get(sc.id) || []).length;
+      out.push(`<div class="tl-ev ${flip++ % 2 ? 'down' : ''} ${playable ? 'play' : sc ? 'soon' : ''}" ${playable ? `onclick="playScene('${sc.id}')" role="button" tabindex="0"` : ''}>
+        ${sc ? `<div class="thumb"><img src="${esc(sc.img)}" alt="" loading="lazy" ${tryAttr(sc.img)} onerror="imgFail(this)"></div>` : ''}
+        <div class="b"><div class="yr">${fmtRange(l.a, l.b)} · ${hace(l.a)}</div><h4>${esc(l.hecho)}</h4><p>${esc(l.desc)}</p>${playable ? playedTag(sc.id) : ''}
+        ${playable ? `<button class="btn btn-gold" onclick="event.stopPropagation();playScene('${sc.id}')">▶ Jugar este escenario</button>` : sc ? `<div class="yr" style="margin-top:8px;color:var(--muted)">Próximamente</div>` : ''}</div>
+      </div>`);
+    } else {
+      const p = it.p;
+      out.push(`<button class="tl-pe ${pflip++ % 2 ? 'dn' : 'up'}" data-id="${p.id}" onclick="tlSelect('${p.id}')">${penPt(p, 'round', 18)}<b>${esc(p.nombre)}</b><small>${penYears(p)}</small></button>`);
+    }
+  });
+  return `<div class="wrap">
+    <div class="tl-head">
+      <div><div class="kicker">Mapa histórico</div><h2 class="t" style="margin-top:6px">Línea del tiempo</h2>
+      <p class="muted" style="margin-top:6px;font-size:14px">Deslizá para recorrer los conflictos y los pensadores. Los hechos con borde dorado se pueden jugar. Tocá un pensador para ver sus conexiones.</p></div>
+      <div class="tl-nav"><button onclick="tlMove(-1)" aria-label="Anterior">←</button><button onclick="tlMove(1)" aria-label="Siguiente">→</button></div>
+    </div>
+  </div>
+  <div class="tl" id="tl"><div class="tl-track">${out.join('')}</div></div>
+`;
 }
-function tlPensHTML(seg) { return tlPens(seg).map(p => `<button class="tav" onclick="openFicha('${p.id}')">${penPt(p, 'round', 14)}<small>${esc(p.nombre)}</small></button>`).join(''); }
 function initTimeline() {
-  const root = document.querySelector('.tlw'), c = $('#tlc'); if (!root || !c) return;
-  const it = tlItems(); let cur = S.tlIdx || 0, lock = 0;
-  const apply = i => { cur = i; S.tlIdx = i; rulerSet(root, i); rulerSegLabel(root, it[i].seg); const box = $('#tlpens'); if (box && box.dataset.seg != it[i].seg) { box.dataset.seg = it[i].seg; box.innerHTML = tlPensHTML(it[i].seg); } };
-  const goTo = (i, smooth = true) => { const card = c.querySelector(`.tcard[data-i="${i}"]`); if (!card) return; lock = Date.now(); c.scrollTo({ left: card.offsetLeft - c.offsetLeft - 18 + c.scrollLeft * 0, behavior: smooth ? 'smooth' : 'auto' }); apply(i); sfx('click'); };
-  rulerBind(root, it, i => goTo(i));
-  $('#tlpens').dataset.seg = it[cur] ? it[cur].seg : 0;
-  requestAnimationFrame(() => { const card = c.querySelector(`.tcard[data-i="${cur}"]`); if (card) c.scrollLeft = card.offsetLeft - c.offsetLeft - 18; });
-  let tm; c.addEventListener('scroll', () => { clearTimeout(tm); tm = setTimeout(() => { if (Date.now() - lock < 700) return; const mid = c.scrollLeft + 40; let best = 0, bd = 1e9; c.querySelectorAll('.tcard').forEach(n => { const d = Math.abs(n.offsetLeft - c.offsetLeft - 18 - c.scrollLeft); if (d < bd) { bd = d; best = +n.dataset.i; } }); if (best !== cur) apply(best); }, 90); }, { passive: true });
-  c.addEventListener('wheel', e => { if (Math.abs(e.deltaY) > Math.abs(e.deltaX)) { c.scrollLeft += e.deltaY; e.preventDefault(); } }, { passive: false });
+  const tl = $('#tl'); if (!tl) return;
+  tl.addEventListener('click', ev => { if ((ev.target === tl || ev.target.classList.contains('tl-track')) && tl.dataset.sel) tlSelect(tl.dataset.sel); });
+  if (!REDUCED && 'IntersectionObserver' in window) {
+    const io = new IntersectionObserver(es => es.forEach(en => { if (en.isIntersecting) { en.target.classList.remove('tlh'); en.target.classList.add('pop'); en.target.addEventListener('animationend', () => en.target.classList.remove('pop'), { once: true }); io.unobserve(en.target); } }), { root: tl, threshold: .15 });
+    tl.querySelectorAll('.tl-track>*').forEach(c => { c.classList.add('tlh'); io.observe(c); });
+  }
+  tl.addEventListener('wheel', e => { if (Math.abs(e.deltaY) > Math.abs(e.deltaX)) { tl.scrollLeft += e.deltaY; e.preventDefault(); } }, { passive: false });
 }
 /* ---------- JUGAR: regla para saltar entre momentos ---------- */
 function initSelectRuler() {

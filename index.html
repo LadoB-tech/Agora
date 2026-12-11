@@ -861,18 +861,79 @@ function setVol(kind, v) {
   else sfx('click');
 }
 function uiCtx() { try { SND.ctx = SND.ctx || new (window.AudioContext || window.webkitAudioContext)(); if (SND.ctx.state === 'suspended') SND.ctx.resume(); return SND.ctx; } catch (e) { return null; } }
+/* Efectos de sonido ambientados: cambian según la época de la escena */
+function sfxTheme() {
+  if (S.screen !== 'run' || !S.run) return 'menu';
+  const e = DB.esc.get(S.run.scene); if (!e || e.anio == null) return 'menu';
+  const i = eraIdxYear(e.anio); return i === 0 ? 'antigua' : i === 1 ? 'medieval' : i <= 3 ? 'moderna' : 'industrial';
+}
+let _lastSfx = 0;
 function sfx(kind) {
-  if (!soundOn()) return; const ac = uiCtx(); if (!ac) return; const t = ac.currentTime;
+  if (!soundOn() || !volFx()) return; const ac = uiCtx(); if (!ac) return;
+  const now = performance.now(); if (kind === 'click' && now - _lastSfx < 60) return; _lastSfx = now;
+  const t = ac.currentTime + .01, th = sfxTheme();
   const out = ac.createGain(); out.gain.value = volFx(); out.connect(ac.destination);
-  const tone = (f, start, dur, type = 'sine', vol = .2, f2) => { const o = ac.createOscillator(), g = ac.createGain(); o.type = type; o.frequency.setValueAtTime(f, t + start); if (f2) o.frequency.exponentialRampToValueAtTime(f2, t + start + dur); g.gain.setValueAtTime(.0001, t + start); g.gain.exponentialRampToValueAtTime(vol, t + start + .01); g.gain.exponentialRampToValueAtTime(.0001, t + start + dur); o.connect(g); g.connect(out); o.start(t + start); o.stop(t + start + dur + .05); };
-  const noise = (start, dur, ftype, f1, f2, vol, q = 1) => { const n = ac.createBufferSource(), f = ac.createBiquadFilter(), g = ac.createGain(); n.buffer = noiseBuf(ac, 'white'); f.type = ftype; f.Q.value = q; f.frequency.setValueAtTime(f1, t + start); if (f2) f.frequency.exponentialRampToValueAtTime(f2, t + start + dur); g.gain.setValueAtTime(.0001, t + start); g.gain.exponentialRampToValueAtTime(vol, t + start + .02); g.gain.exponentialRampToValueAtTime(.0001, t + start + dur); n.connect(f); f.connect(g); g.connect(out); n.start(t + start); n.stop(t + start + dur + .05); };
-  if (kind === 'click') { tone(420, 0, .07, 'triangle', .12, 260); noise(0, .04, 'bandpass', 2600, 0, .08, 4); }
-  else if (kind === 'stamp') { tone(130, 0, .25, 'sine', .55, 55); noise(0, .12, 'lowpass', 900, 200, .3); }
-  else if (kind === 'ok') { tone(659, 0, .3, 'sine', .18); tone(988, .12, .45, 'sine', .18); }
-  else if (kind === 'bad') { tone(196, 0, .35, 'triangle', .2, 150); }
-  else if (kind === 'page') { noise(0, .35, 'bandpass', 700, 3200, .1, 1.5); }
-  else if (kind === 'book') { noise(0, .3, 'bandpass', 1200, 2800, .1, 1.2); tone(110, .05, .2, 'sine', .25, 70); }
-  else if (kind === 'fanfare') { [523, 659, 784, 1047].forEach((f, i) => tone(f, i * .13, i === 3 ? .7 : .25, 'triangle', .16)); }
+  const env = (g, s0, a, vol, dur) => { g.gain.setValueAtTime(.0001, t + s0); g.gain.exponentialRampToValueAtTime(vol, t + s0 + a); g.gain.exponentialRampToValueAtTime(.0001, t + s0 + dur); };
+  const tone = (f, s0, dur, type = 'sine', vol = .2, f2, a = .01) => { const o = ac.createOscillator(), g = ac.createGain(); o.type = type; o.frequency.setValueAtTime(f, t + s0); if (f2) o.frequency.exponentialRampToValueAtTime(f2, t + s0 + dur); env(g, s0, a, vol, dur); o.connect(g); g.connect(out); o.start(t + s0); o.stop(t + s0 + dur + .05); };
+  const noise = (s0, dur, ft, f1, f2, vol, q = 1) => { const n = ac.createBufferSource(), f = ac.createBiquadFilter(), g = ac.createGain(); n.buffer = noiseBuf(ac, 'white'); f.type = ft; f.Q.value = q; f.frequency.setValueAtTime(f1, t + s0); if (f2) f.frequency.exponentialRampToValueAtTime(f2, t + s0 + dur); env(g, s0, .005, vol, dur); n.connect(f); f.connect(g); g.connect(out); n.start(t + s0); n.stop(t + s0 + dur + .05); };
+  // instrumentos
+  const lyre = (f, s0, vol = .22, dur = 1.1) => { tone(f, s0, dur, 'triangle', vol, 0, .004); tone(f * 2, s0, dur * .5, 'sine', vol * .35, 0, .004); noise(s0, .03, 'bandpass', f * 4, 0, vol * .3, 6); };
+  const bell = (f, s0, vol = .18, dur = 1.8) => { tone(f, s0, dur, 'sine', vol, 0, .003); tone(f * 2.76, s0, dur * .6, 'sine', vol * .35, 0, .003); tone(f * 5.4, s0, dur * .3, 'sine', vol * .15, 0, .003); };
+  const harpsi = (f, s0, vol = .12, dur = .6) => { tone(f, s0, dur, 'sawtooth', vol, 0, .002); tone(f * 2, s0, dur * .4, 'square', vol * .25, 0, .002); };
+  const horn = (f, s0, dur, vol = .14) => { tone(f, s0, dur, 'sawtooth', vol, 0, .06); tone(f * 1.005, s0, dur, 'square', vol * .3, 0, .06); };
+  const quill = (s0, vol = .12) => noise(s0, .09, 'highpass', 3500, 6000, vol, .7);
+  const key = (s0, vol = .25) => { noise(s0, .035, 'bandpass', 2800, 0, vol, 3); tone(180, s0, .04, 'square', vol * .25); };
+  const paper = (s0, vol = .12, f1 = 700, f2 = 3200, d = .35) => noise(s0, d, 'bandpass', f1, f2, vol, 1.4);
+  const thud = (f, s0, vol = .5) => { tone(f, s0, .28, 'sine', vol, f * .45); noise(s0, .1, 'lowpass', 900, 200, vol * .5); };
+  const S_ = {
+    antigua: {
+      click: () => lyre(392, 0, .16, .6),
+      choose: () => { thud(110, 0, .5); lyre(196, .02, .18, 1.2); },
+      ok: () => [392, 494, 587, 784].forEach((f, i) => lyre(f, i * .08, .2)),
+      bad: () => { lyre(147, 0, .22, 1.2); lyre(139, .05, .18, 1.2); },
+      page: () => paper(0, .14, 500, 2200, .45),
+      card: () => [294, 392, 494, 587, 784].forEach((f, i) => lyre(f, i * .07, .18)),
+      fanfare: () => { horn(196, 0, .35); horn(262, .3, .35); horn(392, .6, .9); }
+    },
+    medieval: {
+      click: () => bell(880, 0, .08, .5),
+      choose: () => bell(196, 0, .28, 2.2),
+      ok: () => { bell(523, 0, .16); bell(784, .22, .16); },
+      bad: () => { tone(220, 0, .5, 'sine', .2, 200); noise(0, .15, 'lowpass', 500, 200, .15); },
+      page: () => paper(0, .16, 400, 1800, .5),
+      card: () => [392, 523, 659].forEach((f, i) => { tone(f, i * .12, 1.2, 'sine', .08, 0, .25); tone(f * 1.5, i * .12, 1.2, 'triangle', .04, 0, .25); }),
+      fanfare: () => [523, 659, 784, 1047, 784, 1047].forEach((f, i) => bell(f, i * .16, .14, 1.4))
+    },
+    moderna: {
+      click: () => quill(0, .1),
+      choose: () => { thud(160, 0, .4); noise(.02, .08, 'lowpass', 1600, 300, .2); },
+      ok: () => [523, 659, 784, 1047].forEach((f, i) => harpsi(f, i * .07)),
+      bad: () => { harpsi(233, 0, .13, .7); harpsi(247, .02, .1, .7); },
+      page: () => paper(0, .12, 900, 3600, .3),
+      card: () => [392, 494, 587, 784, 988].forEach((f, i) => harpsi(f, i * .06, .1)),
+      fanfare: () => { horn(392, 0, .2, .12); horn(523, .18, .2, .12); horn(659, .36, .2, .12); horn(784, .54, .8, .12); }
+    },
+    industrial: {
+      click: () => key(0, .22),
+      choose: () => { thud(140, 0, .45); key(.01, .3); },
+      ok: () => { bell(1319, 0, .1, .5); bell(1568, .1, .1, .7); },
+      bad: () => { tone(185, 0, .3, 'square', .08); tone(175, 0, .3, 'sawtooth', .06); },
+      page: () => paper(0, .14, 1200, 4200, .25),
+      card: () => { [0, .05, .1, .15].forEach(d => key(d, .18)); bell(1568, .25, .1, .8); },
+      fanfare: () => [349, 440, 523, 698].forEach((f, i) => horn(f, i * .14, i === 3 ? .8 : .22, .13))
+    },
+    menu: {
+      click: () => { tone(520, 0, .09, 'triangle', .1, 380); noise(0, .03, 'bandpass', 2600, 0, .05, 4); },
+      choose: () => thud(130, 0, .45),
+      ok: () => { tone(659, 0, .3, 'sine', .18); tone(988, .12, .45, 'sine', .18); },
+      bad: () => tone(196, 0, .35, 'triangle', .2, 150),
+      page: () => paper(0, .1),
+      card: () => [523, 659, 784].forEach((f, i) => tone(f, i * .1, .5, 'triangle', .14)),
+      fanfare: () => [523, 659, 784, 1047].forEach((f, i) => tone(f, i * .13, i === 3 ? .7 : .25, 'triangle', .16))
+    }
+  };
+  const k = kind === 'stamp' ? 'choose' : kind === 'book' ? 'page' : kind;
+  const fn = (S_[th] || S_.menu)[k] || S_.menu[k]; if (fn) fn();
 }
 function noiseBuf(ac, type) {
   const len = ac.sampleRate * 3, b = ac.createBuffer(1, len, ac.sampleRate), d = b.getChannelData(0); let last = 0;
@@ -972,13 +1033,13 @@ function stagger(root) {
   if (!root) document.querySelectorAll('.opt').forEach((c, i) => { c.style.animationDelay = (i * 110 + 150) + 'ms'; c.classList.add('pop'); });
 }
 document.addEventListener('pointerdown', ev => {
-  if (REDUCED) return;
-  const el = ev.target.closest('.btn,.opt,.rcard,.scard,.choice,.gcell,.anchor,.ctxrow,.vfbtns button,.nav button,.gcard,.pchip'); if (!el) return;
+  const el = ev.target.closest('.btn,.opt,.rcard,.scard,.choice,.gcell,.anchor,.ctxrow,.vfbtns button,.nav button,.gcard,.pchip,button,.acard'); if (!el) return;
+  if (!el.matches('.opt,.vfbtns button') && !el.disabled) sfx('click');
+  if (REDUCED || !el.matches('.btn,.opt,.rcard,.scard,.choice,.gcell,.anchor,.ctxrow,.vfbtns button,.nav button,.gcard,.pchip')) return;
   const r = el.getBoundingClientRect(), size = Math.max(r.width, r.height) * 2.2, sp = document.createElement('span');
   sp.className = 'ripple'; sp.style.width = sp.style.height = size + 'px';
   sp.style.left = ev.clientX - r.left - size / 2 + 'px'; sp.style.top = ev.clientY - r.top - size / 2 + 'px';
   el.appendChild(sp); setTimeout(() => sp.remove(), 700);
-  if (!el.matches('.opt,.vfbtns button')) sfx('click');
 });
 /* tarjetas en 3D con reflejo de luz */
 let tiltEl = null;
@@ -1059,7 +1120,7 @@ function applyDec(k) {
   P.hist = P.hist || {};
   P.hist[e.id] = { pen: d.pen, opcion: optTxt(d), per: per.gen ? '' : per.nombre, rol: per.gen ? '' : per.rol, fecha: new Date().toLocaleDateString('es-AR') };
   R.lessons.push(d);
-  R.newCard = !P.cards[d.pen]; P.cards[d.pen] = (P.cards[d.pen] || 0) + 1; if (R.newCard) R.newCards.push(d.pen);
+  R.newCard = !P.cards[d.pen]; P.cards[d.pen] = (P.cards[d.pen] || 0) + 1; if (R.newCard) { R.newCards.push(d.pen); setTimeout(() => sfx('card'), 700); }
   P.choices = (P.choices || 0) + 1;
   saveP(); render(); focusResult();
 }
@@ -1097,7 +1158,7 @@ function investigar(id) {
 function nextRound() {
   const R = S.run; R.i++; R.ans = null; R.newCard = false;
   const nx = R.rounds[R.i]; R.introDone = !(nx && nx.t === 'scene');
-  render(); window.scrollTo({ top: 0, behavior: 'smooth' });
+  sfx('page'); render(); window.scrollTo({ top: 0, behavior: 'smooth' });
 }
 function contLabel() { return 'Continuar →'; }
 
@@ -1169,9 +1230,9 @@ function ansVF(v) {
   const q = R.vf[rd.ctx] = R.vf[rd.ctx] || { ok: 0, t: 0 }; q.t++; if (v === rd.item.v) q.ok++;
   if (rd.item.pen) { P.quiz[rd.item.pen] = 1; P.met[rd.item.pen] = 1; }
   saveP(); render(); focusResult();
+  sfx(v === rd.item.v ? 'ok' : 'bad');
   if (REDUCED) return;
   const ok = v === rd.item.v, btn = document.querySelector('.vfbtns .' + (ok ? 'ok' : 'bad')), panel = document.querySelector('.result');
-  sfx(ok ? 'ok' : 'bad');
   if (ok) { panel && panel.classList.add('flash-ok'); if (btn) sparks(btn); }
   else { btn && btn.classList.add('shake'); panel && panel.classList.add('shake'); }
 }

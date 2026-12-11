@@ -68,8 +68,13 @@ main{padding:22px 0 60px}
 @keyframes spark{to{transform:translate(var(--dx),var(--dy)) scale(.2);opacity:0}}
 .scap .chip{animation:rise .7s .1s cubic-bezier(.2,.7,.2,1) both}
 .scap h2{animation:rise .8s .25s cubic-bezier(.2,.7,.2,1) both}
-.scap .who{animation:rise .8s .45s cubic-bezier(.2,.7,.2,1) both}
-.scap{padding:20px 22px;margin-top:14px}
+.scap .ppl{animation:rise .8s .05s cubic-bezier(.2,.7,.2,1) both}
+.scap{padding:20px 22px;margin-top:14px;display:grid;grid-template-columns:180px 1fr;gap:24px;align-items:start}
+.scap .ppl .pt{width:180px;height:225px;border-radius:18px;border:2px solid rgba(251,191,36,.5);box-shadow:0 12px 30px rgba(0,0,0,.45);--fs:40px}
+.scap .ppl small{display:block;font-size:11px;color:var(--muted);margin-top:10px;letter-spacing:.06em;text-transform:uppercase}
+.scap .ppl b{display:block;font-family:var(--serif);font-size:18px;margin-top:2px}
+.scap .ppl>span{display:block;font-size:12px;color:var(--gold);font-weight:700;margin-top:2px}
+@media(max-width:640px){.scap{grid-template-columns:104px 1fr;gap:14px;padding:16px}.scap .ppl .pt{width:104px;height:130px;--fs:24px}.scap .ppl b{font-size:15px}}
 .scap h2{margin:10px 0 10px}
 .scap p{font-size:clamp(14px,1.7vw,16px);line-height:1.7;color:#F5F5F4;min-height:3em;cursor:pointer}
 .tw-cursor{display:inline-block;width:2px;height:1em;background:var(--gold);margin-left:2px;vertical-align:-2px;animation:blink .8s steps(1) infinite}
@@ -277,13 +282,16 @@ details.others div{margin-top:8px;padding:10px 12px;border-left:2px solid var(--
 .tl-pe .pt{width:74px;height:74px;border:2px solid rgba(251,191,36,.6);box-shadow:0 0 0 5px var(--bg)}
 .tl-pe b{font-size:12px;font-family:var(--serif)} .tl-pe small{font-size:10px;color:var(--muted)}
 .tl-pe.up{margin-bottom:150px} .tl-pe.dn{margin-top:150px}
-.tl.sel .tl-pe,.tl.sel .tl-ev,.tl.sel .tl-era{opacity:.22;transition:opacity .3s}
+.tl.sel .tl-pe,.tl.sel .tl-era{opacity:.22;transition:opacity .3s}
+.tl-ev.play{cursor:pointer}
+.tl-ev.play:hover{transform:translateY(-3px);box-shadow:0 10px 26px rgba(251,191,36,.18)}
 .tl.sel .tl-pe.hl{opacity:1}
 .tl-pe.hl-self .pt{border-color:#fff;box-shadow:0 0 0 5px var(--bg),0 0 0 8px var(--gold)}
 .tl-pe.hl-from .pt{border-color:var(--gold);box-shadow:0 0 0 5px var(--bg),0 0 0 8px rgba(251,191,36,.6)}
 .tl-pe.hl-crit .pt{border-color:var(--bad);box-shadow:0 0 0 5px var(--bg),0 0 0 8px rgba(251,113,133,.6)}
 .tl-pe.hl-to .pt{border-color:var(--ok);box-shadow:0 0 0 5px var(--bg),0 0 0 8px rgba(52,211,153,.6)}
-.tlinfo{margin-top:6px;padding:14px 16px;display:none}
+.tlinfo{position:fixed;left:12px;right:12px;bottom:14px;margin:0 auto;max-width:900px;max-height:48vh;overflow:auto;z-index:50;padding:16px 18px;display:none;border-color:rgba(251,191,36,.45);box-shadow:0 18px 50px rgba(0,0,0,.6);background:rgba(18,23,33,.97)}
+.tlinfo .x{position:absolute;top:10px;right:10px;width:32px;height:32px;border-radius:50%;background:rgba(255,255,255,.08);border:1px solid var(--line)}
 .tlinfo.on{display:block;animation:enter .3s both}
 .gen{margin-top:14px}
 .gen .lbl2{font-size:11px;font-weight:800;letter-spacing:.1em;text-transform:uppercase;margin:10px 0 6px;display:block}
@@ -353,6 +361,7 @@ footer{padding:26px 0 30px;text-align:center;font-size:11px;color:#78716C}
 <main id="app"><div class="loader"><div class="spin"></div><span class="muted">Cargando el ágora…</span></div></main>
 <footer id="foot"></footer>
 
+<div class="panel tlinfo" id="tlinfo"></div>
 <div id="modal" class="modal hidden" role="dialog" aria-modal="true">
   <div class="bgk" onclick="closeModal()"></div>
   <div class="box" id="mbox"></div>
@@ -533,6 +542,7 @@ function go(screen, opts = {}) {
 }
 function render() {
   clearInterval(slideTimer);
+  const ti = $('#tlinfo'); if (ti) ti.classList.remove('on');
   document.querySelectorAll('#nav button[data-s]').forEach(b => b.classList.toggle('on', b.dataset.s === S.screen || (S.screen === 'run' && b.dataset.s === 'select')));
   const v = { home: vHome, select: vSelect, run: vRun, timeline: vTimeline, gallery: vGallery }[S.screen] || vHome;
   $('#app').innerHTML = `<div class="enter">${v()}</div>`;
@@ -655,10 +665,12 @@ function heroHTML(e, per, ctx) {
     <canvas class="fx"></canvas>
   </div>
   <div class="panel scap">
-    <span class="chip">${esc(e.epoca).toUpperCase()} · ${fmtY(e.anio)} · ${hace(e.anio).toUpperCase()}</span>
-    <h2 class="t">${esc(e.titulo)}</h2>
-    <p class="tw" title="Tocá para ver todo el texto">${esc(ctx)}</p>
-    <div class="who">${perPt(per, 'round', 14)}<div><small>Jugás como</small><b>${esc(per.nombre)}${per.gen ? '' : ' · ' + esc(per.rol)}</b></div></div>
+    <div class="ppl">${perPt(per, '', 40)}<small>Jugás como</small><b>${esc(per.nombre)}</b>${per.gen ? '' : `<span>${esc(per.rol)}</span>`}</div>
+    <div>
+      <span class="chip">${esc(e.epoca).toUpperCase()} · ${fmtY(e.anio)} · ${hace(e.anio).toUpperCase()}</span>
+      <h2 class="t">${esc(e.titulo)}</h2>
+      <p class="tw" title="Tocá para ver todo el texto">${esc(ctx)}</p>
+    </div>
   </div>`;
 }
 
@@ -1067,10 +1079,10 @@ function vTimeline() {
     const e = ERAS[it.e]; if (e !== era) { era = e; out.push(`<div class="tl-era">${e}</div>`); }
     if (it.k === 'ev') {
       const l = it.l, sc = l.esc ? DB.esc.get(l.esc) : null, playable = sc && sc.on && (DB.dec.get(sc.id) || []).length;
-      out.push(`<div class="tl-ev ${flip++ % 2 ? 'down' : ''} ${playable ? 'play' : sc ? 'soon' : ''}">
+      out.push(`<div class="tl-ev ${flip++ % 2 ? 'down' : ''} ${playable ? 'play' : sc ? 'soon' : ''}" ${playable ? `onclick="playScene('${sc.id}')" role="button" tabindex="0"` : ''}>
         ${sc ? `<div class="thumb"><img src="${esc(sc.img)}" alt="" loading="lazy" ${tryAttr(sc.img)} onerror="imgFail(this)"></div>` : ''}
         <div class="b"><div class="yr">${fmtRange(l.a, l.b)} · ${hace(l.a)}</div><h4>${esc(l.hecho)}</h4><p>${esc(l.desc)}</p>
-        ${playable ? `<button class="btn btn-gold" onclick="playScene('${sc.id}')">▶ Jugar este escenario</button>` : sc ? `<div class="yr" style="margin-top:8px;color:var(--muted)">Próximamente</div>` : ''}</div>
+        ${playable ? `<button class="btn btn-gold" onclick="event.stopPropagation();playScene('${sc.id}')">▶ Jugar este escenario</button>` : sc ? `<div class="yr" style="margin-top:8px;color:var(--muted)">Próximamente</div>` : ''}</div>
       </div>`);
     } else {
       const p = it.p;
@@ -1085,10 +1097,11 @@ function vTimeline() {
     </div>
   </div>
   <div class="tl" id="tl"><div class="tl-track">${out.join('')}</div></div>
-  <div class="wrap"><div class="panel tlinfo" id="tlinfo"></div></div>`;
+`;
 }
 function initTimeline() {
   const tl = $('#tl'); if (!tl) return;
+  tl.addEventListener('click', ev => { if ((ev.target === tl || ev.target.classList.contains('tl-track')) && tl.dataset.sel) tlSelect(tl.dataset.sel); });
   if (!REDUCED && 'IntersectionObserver' in window) {
     const io = new IntersectionObserver(es => es.forEach(en => { if (en.isIntersecting) { en.target.classList.remove('tlh'); en.target.classList.add('pop'); en.target.addEventListener('animationend', () => en.target.classList.remove('pop'), { once: true }); io.unobserve(en.target); } }), { root: tl, threshold: .15 });
     tl.querySelectorAll('.tl-track>*').forEach(c => { c.classList.add('tlh'); io.observe(c); });
@@ -1109,9 +1122,9 @@ function tlSelect(id) {
   tl.dataset.sel = id; tl.classList.add('sel');
   const mark = (ids, c) => ids.forEach(x => { const n = tl.querySelector(`.tl-pe[data-id="${x}"]`); if (n) n.classList.add('hl', c); });
   mark(p.to, 'hl-to'); mark(p.crit, 'hl-crit'); mark(p.inf, 'hl-from'); mark([id], 'hl-self');
-  info.innerHTML = `<div style="display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;align-items:center">
+  info.innerHTML = `<div style="display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;align-items:center;padding-right:40px">
       <div style="display:flex;gap:12px;align-items:center">${penPt(p, 'round', 14)}<div><b class="serif" style="font-size:18px">${esc(p.completo)}</b><div class="muted" style="font-size:12px">${penYears(p)} · ${esc(p.corriente)}</div></div></div>
-      <div style="display:flex;gap:8px"><button class="btn btn-gold" style="padding:9px 14px;font-size:12px" onclick="openFicha('${id}')">Ver ficha</button><button class="btn btn-ghost" style="padding:9px 14px;font-size:12px" onclick="tlSelect('${id}')">Quitar</button></div>
+      <div style="display:flex;gap:8px"><button class="btn btn-gold" style="padding:9px 14px;font-size:12px" onclick="openFicha('${id}')">Ver ficha</button></div><button class="x" onclick="tlSelect('${id}')" aria-label="Cerrar">✕</button>
     </div>${genBlock(p) || '<p class="muted" style="font-size:13px;margin-top:10px">Todavía no tiene conexiones cargadas en la planilla.</p>'}`;
   info.querySelectorAll('.pchip').forEach(b => { const oid = b.getAttribute('onclick').match(/'(.+)'/)[1]; b.setAttribute('onclick', `tlSelect('${oid}');tlFocus('${oid}')`); });
   info.querySelector('.pt').style.cssText += ';width:44px;height:44px';

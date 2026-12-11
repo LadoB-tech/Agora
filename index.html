@@ -410,6 +410,35 @@ footer{padding:26px 0 30px;text-align:center;font-size:11px;color:#78716C}
 .rules{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:10px;margin-top:16px}
 .rules div{padding:14px;border-radius:14px;background:var(--card);border:1px solid var(--line);font-size:13.5px;line-height:1.5}
 .rules b{display:block;font-size:20px;margin-bottom:4px}
+/* ===== modo ágora: debate, medallas y diario ===== */
+.debate{padding:16px;margin-top:14px}
+.debate .q{margin-top:0}
+.bub{display:flex;gap:12px;align-items:flex-start;margin:12px 0}
+.bub.r{flex-direction:row-reverse;text-align:right}
+.bub .pt{width:54px;height:54px}
+.bub .say{max-width:78%;padding:12px 14px;border-radius:16px;background:rgba(10,13,20,.75);border:1px solid var(--line)}
+.bub.l .say{border-top-left-radius:4px}.bub.r .say{border-top-right-radius:4px;background:rgba(251,191,36,.06);border-color:rgba(251,191,36,.3)}
+.bub b{font-family:var(--serif);font-size:13px;letter-spacing:.06em;color:var(--gold)}
+.bub h4{font-size:14.5px;margin:4px 0;line-height:1.35}
+.bub p{font-size:13px;line-height:1.55;color:#D6D3D1}
+.agree{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:10px;margin-top:14px}
+.agree .opt{margin:0;align-items:center}
+.medals{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:12px}
+.medal{padding:16px 12px;border-radius:16px;background:var(--card);border:1px solid var(--line);text-align:center}
+.medal .disc{width:72px;height:72px;border-radius:50%;margin:0 auto 8px;display:grid;place-items:center;font-size:34px;background:radial-gradient(circle at 35% 30%,#FDE68A,#D97706 70%);box-shadow:0 0 18px rgba(251,191,36,.45);border:3px solid #FBBF24}
+.medal.off .disc{background:#11161F;border:2px dashed #292524;box-shadow:none;filter:grayscale(1);opacity:.5}
+.medal b{display:block;font-size:13px}.medal small{display:block;font-size:11px;color:var(--muted);margin-top:3px}
+.paper{background:linear-gradient(165deg,var(--parch1),var(--parch2));color:var(--ink);border-radius:18px;padding:22px;border:1px solid rgba(180,83,9,.4)}
+.paper h3{font-family:var(--serif);font-size:24px;text-align:center;letter-spacing:.06em;border-bottom:2px solid var(--ink);padding-bottom:8px}
+.paper .dl{text-align:center;font-size:11px;letter-spacing:.14em;text-transform:uppercase;color:#78350F;margin:6px 0 16px}
+.paper h4{font-family:var(--serif);font-size:15px;margin:18px 0 8px;color:#78350F;letter-spacing:.06em;text-transform:uppercase}
+.paper .story{padding:10px 0;border-bottom:1px solid rgba(28,25,23,.15)}
+.paper .story b{font-family:var(--serif);font-size:15px}
+.paper .story small{display:block;font-size:11px;color:#78350F;font-weight:700;margin-bottom:3px}
+.paper p{font-size:14px;line-height:1.6;color:#292524}
+.paper .lrn{display:flex;gap:10px;align-items:flex-start;padding:8px 0}
+.paper .lrn .pt{width:38px;height:38px}
+.paper .edit{padding:14px;border-radius:12px;background:rgba(120,53,15,.08);border:1px solid rgba(120,53,15,.3)}
 </style>
 </head>
 <body>
@@ -423,8 +452,8 @@ footer{padding:26px 0 30px;text-align:center;font-size:11px;color:#78716C}
       <button data-s="select" onclick="go('select')">⚔️ <span class="lbl">Jugar</span></button>
       <button data-s="timeline" onclick="go('timeline')">🕰️ <span class="lbl">Línea del tiempo</span></button>
       <button data-s="gallery" onclick="go('gallery')">🏛️ <span class="lbl">Pensadores</span></button>
-      <button data-s="legacy" onclick="go('legacy')">🏆 <span class="lbl">Mi legado</span></button>
-      <button onclick="openDiary()">📖 <span class="lbl">Diario</span> (<span id="dcount">0</span>)</button>
+      <button data-s="legacy" onclick="go('legacy')">🏅 <span class="lbl">Cartas y medallas</span></button>
+      <button onclick="openDiary()">📰 <span class="lbl">Diario</span> (<span id="dcount">0</span>)</button>
       <button id="sndbtn" onclick="toggleSndPanel(event)" title="Sonido">🔊</button>
     </nav>
   </div>
@@ -554,7 +583,7 @@ function buildDB(raw) {
     const id = idn(r.id);
     return [id, { id, nombre: norm(r.nombre) || id, completo: norm(r.nombre_completo) || norm(r.nombre), nac: num(r.nacimiento), muer: num(r.muerte),
       epoca: norm(r.epoca), corriente: norm(r.corriente), concepto: norm(r.concepto_clave), idea: norm(r.idea_central), foto: imgUrl(r.foto_url, 'pensadores', id),
-      inf: list(r.influido_por), crit: list(r.critica_a) }];
+      inf: list(r.influido_por), crit: list(r.critica_a), mirada: norm(r.mirada) }];
   }));
   DB.pen.forEach(p => { p.inf = p.inf.filter(x => DB.pen.has(x) && x !== p.id); p.crit = p.crit.filter(x => DB.pen.has(x) && x !== p.id); });
   DB.pen.forEach(p => { p.to = [...DB.pen.values()].filter(o => o.inf.includes(p.id)).map(o => o.id); });
@@ -606,10 +635,10 @@ async function loadData() {
 const activeScenes = () => [...DB.esc.values()].filter(e => e.on && (DB.dec.get(e.id) || []).length).sort((a, b) => a.orden - b.orden);
 
 /* ---------- progreso guardado ---------- */
-let P = { g: null, per: null, met: {}, quiz: {}, diary: [], best: 0, runs: 0, stars: {}, cards: {}, fx: { libertad: 0, vida: 0, orden: 0, etica: 0 }, choices: 0, trophies: {}, trav: { best: 0, bestY: null, won: 0, runs: 0 } };
+let P = { g: null, per: null, met: {}, quiz: {}, diary: [], runs: 0, cards: {}, choices: 0, hist: {}, played: {}, medals: {} };
 function loadP() { try { const s = JSON.parse(localStorage.getItem(STORE)); if (s) P = Object.assign(P, s); } catch (e) {} }
 function saveP() { try { localStorage.setItem(STORE, JSON.stringify(P)); } catch (e) {} updCount(); }
-function updCount() { $('#dcount').textContent = P.diary.length; }
+function updCount() { $('#dcount').textContent = Object.keys(P.hist || {}).length; }
 
 /* ---------- estado ---------- */
 let S = { screen: 'home', g: null, run: null, filter: 'Todas' };
@@ -624,11 +653,11 @@ function render() {
   clearInterval(slideTimer);
   const ti = $('#tlinfo'); if (ti) ti.classList.remove('on');
   document.querySelectorAll('#nav button[data-s]').forEach(b => b.classList.toggle('on', b.dataset.s === S.screen || (S.screen === 'run' && b.dataset.s === 'select')));
-  const v = { home: vHome, select: vSelect, run: vRun, timeline: vTimeline, gallery: vGallery, legacy: vLegacy, trav: vTravStart }[S.screen] || vHome;
+  const v = { home: vHome, select: vSelect, run: vRun, timeline: vTimeline, gallery: vGallery, legacy: vLegacy }[S.screen] || vHome;
   $('#app').innerHTML = `<div class="enter">${v()}</div>`;
   if (S.screen === 'home') startSlides();
   if (S.screen === 'timeline') initTimeline();
-  startFX(); syncSound(); animateBars(); stagger(); typewriter(); celebrate(); showTrophies();
+  startFX(); syncSound(); stagger(); typewriter(); celebrate(); showTrophies();
 }
 
 /* ---------- INICIO ---------- */
@@ -641,17 +670,16 @@ function vHome() {
     <div class="wrap">
       <div class="kicker">Filosofía · Economía · Política situada</div>
       <h1 class="big" style="margin-top:10px">${[...'ÁGORA'].map((c, i) => `<span class="lt" style="animation-delay:${i * 120}ms">${c}</span>`).join('')}<br><span style="font-size:.5em;color:var(--gold)">Crónicas de la Crisis</span></h1>
-      <p class="lead">Elegí un momento de la historia, encarná a alguien que lo vivió y decidí. Cada postura tiene detrás un pensador, y cada decisión mueve la balanza entre libertad, vida, orden y ética.</p>
+      <p class="lead">Elegí un momento de la historia, encarná a alguien que lo vivió y escuchá el debate entre los pensadores de su época. Decidí con quién estás de acuerdo, juntá sus cartas y armá tu propio diario.</p>
       <div class="cta">
         <button class="btn btn-gold" onclick="go('select')">▶ Elegir un momento histórico</button>
-        <button class="btn btn-ghost" onclick="go('trav')">❤️ Modo Travesía</button>
         <button class="btn btn-ghost" onclick="go('timeline')">🕰️ Línea del tiempo</button>
       </div>
       <div class="facts">
         <div><b>${scenes.length}</b>escenarios</div>
         <div><b>${DB.pen.size}</b>pensadores</div>
         <div><b>${known}/${DB.pen.size}</b>descubiertos</div>
-        <div><b>${totalStars()}/${maxStars()} ★</b>${esc(rankOf().name)}</div>
+        <div><b>${medalCount()}/${medalTotal()}</b>medallas</div>
       </div>
     </div>
   </section>`;
@@ -684,7 +712,7 @@ function vSelect() {
       <div class="scenes">${scenes.map(s => { const cs = sceneChars(s); return `
         <button class="scard" onclick="go('select',{scene:'${s.id}'})">
           <img src="${esc(s.img)}" alt="" loading="lazy" ${tryAttr(s.img)} onerror="imgFail(this)">
-          <div class="b"><span class="chip">${fmtY(s.anio)} · ${hace(s.anio)}</span><h3>${esc(s.titulo)}</h3>${starsHTML(P.stars[s.id] || 0)}
+          <div class="b"><span class="chip">${fmtY(s.anio)} · ${hace(s.anio)}</span><h3>${esc(s.titulo)}</h3>${playedTag(s.id)}
             <div class="faces">${cs.slice(0, 3).map(c => perPt(c, 'round', 9)).join('')}<small>${cs.filter(c => !c.gen).length ? cs.filter(c => !c.gen).map(c => esc(c.nombre)).join(', ') : 'Personajes por cargar'}</small></div>
           </div>
         </button>`; }).join('')}</div>
@@ -714,7 +742,7 @@ function startRun(perId, sceneId) {
   const e = DB.esc.get(sceneId); if (!e) return go('select');
   const per = sceneChars(e).find(p => p.id === perId); if (!per) return go('select', { scene: sceneId });
   const rounds = [{ t: 'scene', id: e.id }, { t: 'vf', ctx: e.id }, { t: 'vf', ctx: e.id }];
-  S.run = { mode: 'one', per, scene: e.id, rounds, i: 0, stats: { libertad: 50, vida: 50, orden: 50, etica: 50 }, ok: 0, total: 0, used: [], lessons: [], ans: null, fxScene: {}, vf: {}, fin: {}, newCards: [] };
+  S.run = { mode: 'one', per, scene: e.id, rounds, i: 0, ok: 0, total: 0, used: [], lessons: [], ans: null, vf: {}, fin: {}, newCards: [] };
   go('run');
 }
 function curPer() { const R = S.run; if (R.mode !== 'trav') return R.per; const rd = R.rounds[Math.min(R.i, R.rounds.length - 1)]; return R.perBy[rd.id || rd.ctx]; }
@@ -744,7 +772,7 @@ function animateBars() {
 }
 function heroHTML(e, per, ctx) {
   const media = e.video
-    ? `<video src="${esc(e.video)}" poster="${esc(e.img)}" autoplay muted loop playsinline></video>`
+    ? `<video src="${esc(e.video)}" poster="${esc(e.img)}" autoplay muted loop playsinline onerror="this.outerHTML='<img src=&quot;${esc(e.img)}&quot; alt=&quot;&quot;>'"></video>`
     : `<img src="${esc(e.img)}" alt="${esc(e.titulo)}" ${tryAttr(e.img)} onerror="imgFail(this)">`;
   return `<div class="hero" data-scene="${e.id}">
     <div class="bgimg">${media}</div>
@@ -920,7 +948,7 @@ function celebrate() {
     let v = 0; const st = Math.max(1, Math.ceil(n / 25)); b.textContent = '0' + suf;
     const tm = setInterval(() => { v = Math.min(n, v + st); b.textContent = v + suf; if (v >= n) clearInterval(tm); }, 40);
   });
-  if (!REDUCED && (R.total === 0 || R.ok / R.total >= .5)) {
+  if (!REDUCED) {
     const h = document.querySelector('.sum h2');
     [0, 350, 700].forEach(d => setTimeout(() => h && sparks(h), d));
   }
@@ -969,12 +997,12 @@ function scenePrev(e) {
 function vIntro(e) {
   const here = scenePens(e), prev = scenePrev(e);
   return `<div class="panel intro enter">
-    <span class="kicker">Antes de decidir</span>
+    <span class="kicker">Antes del debate</span>
     <h3>¿Qué pasaba con los pensadores en ${fmtY(e.anio)}?</h3>
     ${here.map(id => { const p = DB.pen.get(id); return `<button class="ctxrow" onclick="openFicha('${id}')">${penPt(p, '', 16)}
       <div><b>${esc(p.nombre)}</b><small>${penYears(p)}</small><p>${esc(DB.ctx.get(e.id + '|' + id) || p.idea)}</p></div></button>`; }).join('')}
     ${prev.length ? `<div class="gen"><span class="lbl2" style="color:var(--gold)">↑ Ideas que venían de antes</span><div class="row2">${chips(prev)}</div></div>` : ''}
-    <button class="btn btn-gold" style="width:100%;margin-top:16px" onclick="S.run.introDone=true;render();window.scrollTo({top:0,behavior:'smooth'})">Ahora te toca decidir →</button>
+    <button class="btn btn-gold" style="width:100%;margin-top:16px" onclick="S.run.introDone=true;render();window.scrollTo({top:0,behavior:'smooth'})">Escuchar el debate →</button>
   </div>`;
 }
 function vScene(rd) {
@@ -986,19 +1014,21 @@ function vScene(rd) {
   const pensList = scenePens(e).map(id => DB.pen.get(id));
   if (!R.introDone) return `
   ${heroHTML(e, per, ctx)}
-  ${misionHTML(e)}
   <div style="margin-top:14px">${vIntro(e)}</div>`;
   return `
   ${heroHTML(e, per, ctx)}
-  ${statsBar(R.stats)}
   <div class="layout">
     <div>${!ans ? `
-      ${misionHTML(e)}
-      <div class="q">¿Qué postura tomás?</div>
-      ${decs.map((d, k) => { const p = DB.pen.get(d.pen); return `
-        <button class="opt" onclick="chooseDec(${k})">${penPt(p, '', 16)}
-          <div><span class="tag">${esc(p.nombre)}</span><h4>${esc(d.opcion)}</h4><p>${esc(d.postura)}</p></div>
-        </button>`; }).join('')}`
+      <div class="panel debate">
+        <div class="q">🗣️ El debate en el ágora</div>
+        ${decs.map((d, k) => { const p = DB.pen.get(d.pen); return `
+          <div class="bub ${k % 2 ? 'r' : 'l'}">${penPt(p, 'round', 16)}
+            <div class="say"><b>${esc(p.nombre).toUpperCase()}</b><h4>${esc(d.opcion)}</h4><p>${esc(d.postura)}</p></div>
+          </div>`; }).join('')}
+        <div class="q" style="margin-top:16px">¿Con quién estás de acuerdo?</div>
+        <div class="agree">${decs.map((d, k) => { const p = DB.pen.get(d.pen); return `
+          <button class="opt" onclick="chooseDec(${k})">${penPt(p, '', 16)}<div><span class="tag">Estoy con</span><h4>${esc(p.nombre)}</h4></div></button>`; }).join('')}</div>
+      </div>`
     : vDecResult(ans, decs)}
     </div>
     <aside class="panel dispute">
@@ -1018,16 +1048,14 @@ function chooseDec(k) {
 }
 function applyDec(k) {
   const R = S.run, rd = R.rounds[R.i], d = (DB.dec.get(rd.id) || [])[k]; if (!d || R.ans != null) return;
-  R.ans = k; R.prev = { ...R.stats }; sfx('stamp');
-  Object.keys(R.stats).forEach(s => R.stats[s] = clamp(R.stats[s] + (d.fx[s] || 0)));
-  const e = DB.esc.get(rd.id);
+  R.ans = k; sfx('stamp');
+  const e = DB.esc.get(rd.id), per = curPer();
   if (!P.diary.some(x => x.esc === e.id && x.pen === d.pen)) P.diary.unshift({ esc: e.id, escT: e.titulo, pen: d.pen, txt: d.leccion, fecha: new Date().toLocaleDateString('es-AR') });
+  P.hist = P.hist || {};
+  P.hist[e.id] = { pen: d.pen, opcion: d.opcion, per: per.gen ? '' : per.nombre, rol: per.gen ? '' : per.rol, fecha: new Date().toLocaleDateString('es-AR') };
   R.lessons.push(d);
-  R.fxScene[e.id] = d.fx;
   R.newCard = !P.cards[d.pen]; P.cards[d.pen] = (P.cards[d.pen] || 0) + 1; if (R.newCard) R.newCards.push(d.pen);
-  Object.keys(P.fx).forEach(k => P.fx[k] += d.fx[k] || 0); P.choices = (P.choices || 0) + 1;
-  R.crash = null;
-  if (R.mode === 'trav') { const k0 = Object.keys(R.stats).find(k => R.stats[k] <= 0); if (k0) { R.lives--; R.crash = k0; R.stats[k0] = 30; } }
+  P.choices = (P.choices || 0) + 1;
   saveP(); render(); focusResult();
 }
 function focusResult() { const el = document.querySelector('.result'); if (el) setTimeout(() => el.scrollIntoView({ behavior: 'smooth', block: 'center' }), 80); }
@@ -1036,15 +1064,12 @@ function vDecResult(d, decs) {
   const L = { libertad: 'Libertad', vida: 'Vida', orden: 'Orden', etica: 'Ética' };
   const others = decs.filter(x => x !== d);
   return `<div class="panel result enter">
-    <div class="top2">${penPt(p, '', 20)}<div><span class="kicker">Tu postura</span><h3 class="serif" style="font-size:20px;margin-top:4px">${esc(d.opcion)}</h3></div></div>
+    <div class="top2">${penPt(p, '', 20)}<div><span class="kicker">Estás con ${esc(p.nombre)}</span><h3 class="serif" style="font-size:20px;margin-top:4px">${esc(d.opcion)}</h3></div></div>
     <p style="line-height:1.6">${esc(d.devolucion)}</p>
-    <div class="deltas">${Object.entries(d.fx).filter(([, v]) => v).map(([k, v]) => `<span class="delta ${v > 0 ? 'up' : 'down'}">${v > 0 ? '+' : ''}${v} ${L[k]}</span>`).join('')}</div>
-    ${(() => { const e = DB.esc.get(S.run.scene), ok = ruleOk(missionOf(e).rule, d.fx); return `<div class="mres ${ok ? 'ok' : 'bad'}">${ok ? '🎯 ¡Misión cumplida!' : '🎯 Misión no cumplida'} <span>${ok ? 'Tu decisión logró el objetivo.' : 'Esta postura no alcanzó el objetivo. Podés volver a jugar y probar otra.'}</span></div>`; })()}
-    ${S.run.crash ? `<div class="crash"><b>💔 ${esc(CRASH[S.run.crash][0])}</b><p>${esc(CRASH[S.run.crash][1])} Perdiste una vida y la barra vuelve a 30.</p></div>` : ''}
     ${S.run.newCard ? `<button class="newcard" onclick="openFicha('${p.id}')">${penPt(p, '', 14)}<span>🃏 ¡Nueva carta para tu álbum: ${esc(p.nombre)}!</span></button>` : ''}
-    <div class="lesson"><small>📌 Concepto guardado en tu diario</small><p>${esc(d.leccion)}</p></div>
+    <div class="lesson"><small>📌 Guardado en tu diario</small><p>${esc(d.leccion)}</p></div>
     ${(() => { const e = DB.esc.get(S.run.scene); return e && e.quePaso ? `<div class="hist"><small>📜 ¿Qué pasó en la historia?</small><p>${esc(e.quePaso)}</p></div>` : ''; })()}
-    <div class="posts"><small>⚖️ Las tres posturas</small>${decs.map(o => { const q = DB.pen.get(o.pen); return `
+    <div class="posts"><small>⚖️ Lo que aprendimos de cada postura</small>${decs.map(o => { const q = DB.pen.get(o.pen); return `
       <div class="post ${o === d ? 'mine' : ''}">${penPt(q, '', 14)}<div><b>${esc(q.nombre)}</b>${o === d ? '<span class="tag2">TU ELECCIÓN</span>' : ''}<h5>${esc(o.opcion)}</h5><p>${esc(o.leccion)}</p></div></div>`; }).join('')}</div>
     <div style="display:flex;gap:10px;flex-wrap:wrap">
       <button class="btn btn-gem" style="flex:1;min-width:220px" onclick="investigar('${S.run.scene}')">🔎 Investigar más sobre esta época</button>
@@ -1063,12 +1088,11 @@ function investigar(id) {
   document.body.appendChild(t); setTimeout(() => t.remove(), 4500);
 }
 function nextRound() {
-  const R = S.run; R.i++; R.ans = null; R.crash = null; R.newCard = false;
-  if (R.mode === 'trav' && R.lives <= 0) R.i = R.rounds.length;
+  const R = S.run; R.i++; R.ans = null; R.newCard = false;
   const nx = R.rounds[R.i]; R.introDone = !(nx && nx.t === 'scene');
   render(); window.scrollTo({ top: 0, behavior: 'smooth' });
 }
-function contLabel() { const R = S.run; return R.mode === 'trav' && R.lives <= 0 ? 'Ver cómo terminó tu travesía →' : 'Continuar →'; }
+function contLabel() { return 'Continuar →'; }
 
 /* Elige la pregunta: primero pensadores del escenario recién jugado, después los prioritarios del personaje, después cualquiera que no hayas visto */
 function prepareQuiz(rd) {
@@ -1117,7 +1141,7 @@ function vVF(rd) {
   const it = rd.item, R = S.run, done = rd.ans != null, p = it.pen ? DB.pen.get(it.pen) : null, right = done && rd.ans === it.v;
   const cls = val => !done ? '' : val === it.v ? 'ok' : val === rd.ans ? 'bad' : '';
   return `<div class="quote">
-      <div class="kicker">Verdadero o falso</div>
+      <div class="kicker">¿Verdadero o falso?</div>
       <blockquote style="font-style:normal;font-family:var(--sans);font-weight:600">${esc(it.txt)}</blockquote>
       <div class="score" style="margin-top:14px">Aciertos: ${R.ok}/${R.total}</div>
     </div>
@@ -1126,7 +1150,7 @@ function vVF(rd) {
       <button class="${cls(false)}" ${done ? 'disabled' : ''} onclick="ansVF(false)">Falso</button>
     </div>
     ${done ? `<div class="panel result enter" style="margin-top:14px">
-      <div class="verdict ${right ? 'ok' : 'bad'}">${right ? '¡Correcto!' : 'No era así'} · Es ${it.v ? 'verdadero' : 'falso'}${rd.lost ? '<span class="lifelost">−1 ❤️</span>' : ''}</div>
+      <div class="verdict ${right ? 'ok' : 'bad'}">${right ? '¡Correcto!' : 'No era así'} · Es ${it.v ? 'verdadero' : 'falso'}</div>
       <p style="line-height:1.6">${esc(it.exp)}</p>
       ${p ? `<button class="anchor" style="margin-top:12px" onclick="openFicha('${p.id}')">${penPt(p, '', 16)}<div><b>${esc(p.nombre).toUpperCase()}</b><span class="cc">${esc(p.concepto)}</span><p>${esc(p.idea)}</p></div></button>` : ''}
       <button class="btn btn-gold" style="width:100%;margin-top:6px" onclick="nextRound()">${contLabel()}</button>
@@ -1136,7 +1160,6 @@ function ansVF(v) {
   const R = S.run, rd = R.rounds[R.i]; if (rd.ans != null) return;
   rd.ans = v; R.total++; if (v === rd.item.v) R.ok++;
   const q = R.vf[rd.ctx] = R.vf[rd.ctx] || { ok: 0, t: 0 }; q.t++; if (v === rd.item.v) q.ok++;
-  if (R.mode === 'trav' && v !== rd.item.v) { R.lives--; rd.lost = true; }
   if (rd.item.pen) { P.quiz[rd.item.pen] = 1; P.met[rd.item.pen] = 1; }
   saveP(); render(); focusResult();
   if (REDUCED) return;
@@ -1157,42 +1180,72 @@ function sparks(el) {
   }
 }
 function vSummary() {
-  const R = S.run, per = curPer(), st = R.stats;
-  if (!R.closed) { R.closed = true; R.celebrate = true; P.runs++; P.best = Math.max(P.best || 0, R.ok); saveP(); }
-  const fin = finishScene(R, R.scene), en = endingOf(R.fxScene[R.scene] || {}), rk = rankOf();
-  const top = Object.entries(st).sort((a, b) => b[1] - a[1])[0][0];
-  const T = {
-    libertad: 'Tu recorrido priorizó la libertad: desconfiás de cualquier poder que decida por otros.',
-    vida: 'Pusiste la vida y el cuidado material por delante de los principios abstractos.',
-    orden: 'Elegiste la estabilidad: para vos, sin orden no hay derechos que valgan.',
-    etica: 'Te guiaste por la ética: hay límites que no se cruzan aunque cueste caro.'
-  };
+  const R = S.run, per = curPer();
+  if (!R.closed) { R.closed = true; R.celebrate = true; P.runs++; saveP(); }
+  finishScene(R, R.scene);
+  const e = DB.esc.get(R.scene), hs = (P.hist || {})[R.scene], p = hs && DB.pen.get(hs.pen);
   const known = uniq([...Object.keys(P.met), ...Object.keys(P.quiz)]).filter(id => DB.pen.has(id)).length;
+  const got = Object.keys(P.cards || {}).filter(id => DB.pen.has(id)).length;
   return `<div class="wrap sum">
     <span class="chip">Momento completado</span>
     <h2 class="t" style="margin-top:12px">${per.gen ? 'Así terminó tu recorrido' : esc(per.nombre) + ', así terminó tu recorrido'}</h2>
-    ${starsHTML(fin.stars, 'big')}
-    <div class="mres ${fin.ok ? 'ok' : 'bad'}" style="max-width:560px;margin:8px auto">${fin.ok ? '🎯 Misión cumplida' : '🎯 Misión no cumplida'} <span>${fin.ok ? (fin.vfAll ? 'y acertaste todas las preguntas.' : 'Acertá todas las preguntas para la tercera estrella.') : 'Probá otra postura para ganar más estrellas.'}</span></div>
-    <div class="ending"><small>Tu final</small><h3>${en.icon} ${esc(en.title)}</h3><p>${T[top]} ${esc(en.cost)}</p></div>
-    ${statsBar(st)}
+    ${p ? `<div class="ending"><small>En ${esc(fmtY(e.anio))} estuviste con</small><h3>${esc(p.nombre)}</h3><p>${esc(hs.opcion)}</p></div>` : ''}
     <div class="grid4">
-      <div class="box"><b data-n="${R.ok}" data-suf="/${R.total}">${R.ok}/${R.total}</b><small>aciertos</small></div>
-      <div class="box"><b data-n="${R.lessons.length}">${R.lessons.length}</b><small>conceptos nuevos</small></div>
-      <div class="box"><b data-n="${known}" data-suf="/${DB.pen.size}">${known}/${DB.pen.size}</b><small>pensadores</small></div>
-      <div class="box"><b data-n="${totalStars()}" data-suf="/${maxStars()}">${totalStars()}/${maxStars()}</b><small>estrellas · ${esc(rk.name)}</small></div>
+      <div class="box"><b data-n="${R.lessons.length}">${R.lessons.length}</b><small>ideas nuevas</small></div>
+      <div class="box"><b data-n="${known}" data-suf="/${DB.pen.size}">${known}/${DB.pen.size}</b><small>pensadores conocidos</small></div>
+      <div class="box"><b data-n="${got}" data-suf="/${DB.pen.size}">${got}/${DB.pen.size}</b><small>cartas</small></div>
+      <div class="box"><b data-n="${medalCount()}" data-suf="/${medalTotal()}">${medalCount()}/${medalTotal()}</b><small>medallas</small></div>
     </div>
-    <div style="text-align:left">${R.lessons.map(d => { const p = DB.pen.get(d.pen); return `<div class="dentry">${penPt(p, '', 14)}<div><b>${esc(p.nombre)}</b> <small>· ${esc(DB.esc.get(d.esc).titulo)}</small><p>${esc(d.leccion)}</p></div></div>`; }).join('')}</div>
+    ${e && e.quePaso ? `<div class="hist" style="text-align:left"><small>📜 ¿Qué pasó en la historia?</small><p>${esc(e.quePaso)}</p></div>` : ''}
     <div style="display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin-top:18px">
-      ${(() => { const sc = activeScenes(), i = sc.findIndex(x => x.id === R.scene), nx = sc[i + 1]; return nx ? `<button class="btn btn-gold" onclick="go('select',{scene:'${nx.id}'})">Siguiente momento: ${esc(nx.titulo)} →</button>` : ''; })()}
+      <button class="btn btn-gold" onclick="openDiary()">📰 Ver mi diario</button>
+      ${(() => { const sc = activeScenes(), i = sc.findIndex(x => x.id === R.scene), nx = sc[i + 1]; return nx ? `<button class="btn btn-ghost" onclick="go('select',{scene:'${nx.id}'})">Siguiente momento: ${esc(nx.titulo)} →</button>` : ''; })()}
       <button class="btn btn-gem" onclick="investigar('${R.scene}')">🔎 Investigar más sobre esta época</button>
       <button class="btn btn-ghost" onclick="go('select',{scene:'${R.scene}'})">Jugar con otro personaje</button>
       <button class="btn btn-ghost" onclick="go('select')">Elegir otro momento</button>
-      <button class="btn btn-ghost" onclick="go('legacy')">🏆 Ver mi legado</button>
     </div>
   </div>`;
 }
 
-
+/* ---------- JUGADO, MEDALLAS POR ÉPOCA Y MIRADA DEL DIARIO ---------- */
+function playedTag(id) { return (P.played || {})[id] ? '<div class="chip" style="margin-top:6px;color:var(--ok);border-color:rgba(52,211,153,.5)">✓ Jugado</div>' : ''; }
+function medalEras() {
+  const by = {};
+  activeScenes().forEach(e => { const i = eraIdxYear(e.anio ?? 0); (by[i] = by[i] || []).push(e); });
+  return Object.entries(by).map(([i, sc]) => ({ era: +i, name: ERAS[+i], scenes: sc, played: sc.filter(e => (P.played || {})[e.id]).length })).sort((a, b) => a.era - b.era);
+}
+const medalTotal = () => medalEras().length;
+const medalCount = () => medalEras().filter(m => m.played === m.scenes.length).length;
+const MEDAL_ICON = ['🏛️', '⛪', '🔭', '💡', '🏭', '📻'];
+function finishScene(R, id) {
+  if (R.fin[id]) return R.fin[id];
+  P.played = P.played || {}; P.played[id] = 1; P.medals = P.medals || {};
+  const newM = medalEras().filter(m => m.played === m.scenes.length && !P.medals[m.era]);
+  newM.forEach(m => P.medals[m.era] = 1);
+  saveP();
+  if (newM.length) R.medalQueue = (R.medalQueue || []).concat(newM);
+  return (R.fin[id] = { done: true });
+}
+function showTrophies() {
+  const R = S.run; if (!R || !R.medalQueue || !R.medalQueue.length || S.screen !== 'run') return;
+  const m = R.medalQueue.shift();
+  setTimeout(() => {
+    openModal(`<div class="trophy-pop"><div class="medal" style="background:none;border:0"><div class="disc" style="width:120px;height:120px;font-size:56px">${MEDAL_ICON[m.era] || '🏅'}</div></div>
+      <span class="kicker">¡Nueva medalla!</span><h3>${esc(m.name)}</h3><p>Jugaste todos los momentos de esta época.</p>
+      <button class="btn btn-gold" style="margin-top:18px" onclick="closeModal();showTrophies()">¡Genial!</button></div>`);
+    sfx('fanfare'); const hh = document.querySelector('.trophy-pop h3'); if (hh && !REDUCED) [0, 300, 600].forEach(d => setTimeout(() => sparks(hh), d));
+  }, 900);
+}
+/* La mirada del diario sale de los pensadores con los que estuviste de acuerdo */
+function diaryLook() {
+  const hs = Object.values(P.hist || {}).filter(x => DB.pen.has(x.pen)); if (!hs.length) return null;
+  const cnt = {}; hs.forEach(x => cnt[x.pen] = (cnt[x.pen] || 0) + 1);
+  const pens = Object.keys(cnt).sort((a, b) => cnt[b] - cnt[a]).map(id => DB.pen.get(id));
+  const cor = {}; pens.forEach(p => { if (p.corriente) cor[p.corriente] = (cor[p.corriente] || 0) + cnt[p.id]; });
+  const corr = Object.keys(cor).sort((a, b) => cor[b] - cor[a]).slice(0, 2);
+  const top = pens.slice(0, 3), y = (a) => a.length > 1 ? a.slice(0, -1).join(', ') + ' y ' + a[a.length - 1] : a.join('');
+  return { pens: top, corr, txt: `Tu diario mira el mundo ${corr.length ? 'desde ' + y(corr.map(c => c.toLowerCase())) : 'con ojos propios'}. Sus columnistas de cabecera serían ${y(top.map(p => p.nombre))}. ${top[0].mirada || top[0].idea}` };
+}
 /* ---------- MISIONES, ESTRELLAS, TROFEOS, TRAVESÍA Y LEGADO ---------- */
 const STATS = ['libertad', 'vida', 'orden', 'etica'];
 const SL = { libertad: 'Libertad', vida: 'Vida', orden: 'Orden', etica: 'Ética' };
@@ -1256,7 +1309,7 @@ function trophyLevels() {
     return { era: +i, name: ERAS[+i], scenes: sc, played: st.filter(x => x).length, lvl };
   }).sort((a, b) => a.era - b.era);
 }
-function finishScene(R, id) {
+function finishSceneOld(R, id) {
   if (R.fin[id]) return R.fin[id];
   const e = DB.esc.get(id), fx = R.fxScene[id], v = R.vf[id];
   const ok = !!fx && ruleOk(missionOf(e).rule, fx), vfAll = !v || v.ok === v.t;
@@ -1271,7 +1324,7 @@ function finishScene(R, id) {
 const TNAME = ['', 'Bronce', 'Plata', 'Oro'];
 const TDESC = ['', 'Jugaste todos los momentos de esta época.', 'Cumpliste todas las misiones de esta época.', '¡Tres estrellas en todos los momentos de esta época!'];
 function cupSVG() { return `<svg class="cup" viewBox="0 0 64 64" fill="currentColor" aria-hidden="true"><path d="M18 6h28v6h10v6c0 8-6 14-13 15-2 5-6 8-9 9v8h8v6H22v-6h8v-8c-3-1-7-4-9-9C14 32 8 26 8 18v-6h10V6zm-4 12c0 4 3 8 5 9-1-3-1-6-1-9h-4zm32 0c0 3 0 6-1 9 2-1 5-5 5-9h-4z"/></svg>`; }
-function showTrophies() {
+function showTrophiesOld() {
   const R = S.run; if (!R || !R.trophyQueue || !R.trophyQueue.length || S.screen !== 'run') return;
   const t = R.trophyQueue.shift();
   setTimeout(() => {
@@ -1354,41 +1407,21 @@ function vTravEnd() {
 
 /* ---------- MI LEGADO ---------- */
 function vLegacy() {
-  const rk = rankOf(), t = totalStars(), mx = maxStars(), tro = trophyLevels();
-  const top = (P.choices || 0) ? STATS.slice().sort((a, b) => (P.fx[b] || 0) - (P.fx[a] || 0))[0] : null;
-  const fav = Object.entries(P.cards || {}).sort((a, b) => b[1] - a[1]).find(([id]) => DB.pen.has(id));
-  const PROF = {
-    libertad: 'Sos una mente de la Libertad: desconfiás de cualquier poder que decida por los demás.',
-    vida: 'Sos una mente del Cuidado: para vos, primero están las personas y su bienestar.',
-    orden: 'Sos una mente del Orden: creés que sin reglas compartidas la comunidad se desarma.',
-    etica: 'Sos una mente de la Ética: hay límites que no se cruzan, aunque cueste caro.'
-  };
+  const md = medalEras(), look = diaryLook();
   const cards = [...DB.pen.values()].sort((a, b) => (a.nac ?? 0) - (b.nac ?? 0)), got = cards.filter(p => P.cards && P.cards[p.id]).length;
   return `<div class="wrap legacy">
     <div class="kicker">Tu progreso en este navegador</div>
-    <div class="panel head" style="margin-top:10px">
-      <div class="rankb">${rk.icon}</div>
-      <div><span class="kicker">Tu rango</span><h2>${esc(rk.name)}</h2>
-        <div class="pbar"><i style="width:${mx ? Math.round(t / mx * 100) : 0}%"></i></div>
-        <p class="muted" style="font-size:13px">⭐ ${t} de ${mx} estrellas${rk.next ? ` · Te faltan ${rk.next.need} para <b>${esc(rk.next.name)}</b>` : ' · ¡Completaste todo el juego!'}</p></div>
-    </div>
-    <div class="lsec"><h3>🧭 Tu perfil filosófico</h3>
-      <div class="panel" style="padding:18px">
-        ${top ? `<p style="font-size:16px;line-height:1.6"><b>${esc(PROF[top])}</b></p>
-          ${statsBar(Object.fromEntries(STATS.map(k => [k, clamp(50 + Math.round((P.fx[k] || 0) / Math.max(1, P.choices) * 2))])))}
-          <p class="muted" style="font-size:13px">Calculado a partir de tus ${P.choices} decisiones.</p>
-          ${fav ? `<button class="newcard" onclick="openFicha('${fav[0]}')">${penPt(DB.pen.get(fav[0]), '', 14)}<span>Tu alma gemela filosófica: ${esc(DB.pen.get(fav[0]).nombre)} (coincidiste ${fav[1]} ${fav[1] === 1 ? 'vez' : 'veces'})</span></button>` : ''}`
-        : '<p class="muted">Todavía no tomaste decisiones. Jugá un momento y tu perfil empieza a armarse.</p>'}
-      </div></div>
-    <div class="lsec"><h3>🏆 Trofeos por época</h3>
-      <div class="trophies">${tro.map(x => `<div class="tro l${x.lvl}">${cupSVG()}<b>${esc(x.name)}</b><small>${x.played} de ${x.scenes.length} momentos jugados</small><span class="lv">${x.lvl ? TNAME[x.lvl] : 'Sin trofeo'}</span></div>`).join('')}</div>
-      <p class="muted" style="font-size:12.5px;margin-top:10px">Bronce: jugar todos los momentos de la época · Plata: cumplir todas sus misiones · Oro: tres estrellas en todos.</p></div>
-    <div class="lsec"><h3>❤️ Travesía</h3>
-      <div class="panel" style="padding:18px;display:flex;gap:14px;align-items:center;justify-content:space-between;flex-wrap:wrap">
-        <p>${P.trav && P.trav.best ? `Tu récord: <b>${P.trav.best} de ${activeScenes().length}</b> momentos${P.trav.bestY != null ? ` (hasta ${esc(fmtY(P.trav.bestY))})` : ''} · Travesías ganadas: <b>${P.trav.won || 0}</b>` : 'Todavía no jugaste una travesía.'}</p>
-        <button class="btn btn-gold" onclick="go('trav')">Jugar travesía</button></div></div>
+    <h2 class="t" style="margin-top:8px">Cartas y medallas</h2>
+    <div class="lsec"><h3>📰 La mirada de tu diario</h3>
+      <div class="panel" style="padding:18px">${look ? `<p style="font-size:15px;line-height:1.65">${esc(look.txt)}</p>
+        <div class="gen"><div class="row2">${chips(look.pens.map(p => p.id))}</div></div>
+        <button class="btn btn-gold" style="margin-top:14px" onclick="openDiary()">📰 Leer mi diario completo</button>`
+      : '<p class="muted">Todavía no participaste de ningún debate. Jugá un momento y tu diario empieza a escribirse.</p>'}</div></div>
+    <div class="lsec"><h3>🏅 Medallas por época <small class="muted" style="font-size:13px">${medalCount()} de ${medalTotal()}</small></h3>
+      <div class="medals">${md.map(m => `<div class="medal ${m.played === m.scenes.length ? '' : 'off'}"><div class="disc">${MEDAL_ICON[m.era] || '🏅'}</div><b>${esc(m.name)}</b><small>${m.played} de ${m.scenes.length} momentos jugados</small></div>`).join('')}</div>
+      <p class="muted" style="font-size:12.5px;margin-top:10px">Ganás la medalla de una época cuando jugás todos sus momentos.</p></div>
     <div class="lsec"><h3>🃏 Álbum de cartas <small class="muted" style="font-size:13px">${got} de ${cards.length}</small></h3>
-      <p class="muted" style="font-size:13px;margin:-4px 0 12px">Ganás la carta de un pensador cuando elegís su postura.</p>
+      <p class="muted" style="font-size:13px;margin:-4px 0 12px">Ganás la carta de un pensador cuando estás de acuerdo con él en un debate.</p>
       <div class="album">${cards.map(p => P.cards && P.cards[p.id]
         ? `<button class="acard" onclick="openFicha('${p.id}')">${penPt(p, '', 22)}<b>${esc(p.nombre)}</b><small>${P.cards[p.id] > 1 ? '×' + P.cards[p.id] : esc(p.epoca)}</small></button>`
         : `<div class="acard locked"><div class="lockq">?</div><b>???</b><small>${esc(p.epoca)}</small></div>`).join('')}</div></div>
@@ -1411,7 +1444,7 @@ function vTimeline() {
       const l = it.l, sc = l.esc ? DB.esc.get(l.esc) : null, playable = sc && sc.on && (DB.dec.get(sc.id) || []).length;
       out.push(`<div class="tl-ev ${flip++ % 2 ? 'down' : ''} ${playable ? 'play' : sc ? 'soon' : ''}" ${playable ? `onclick="playScene('${sc.id}')" role="button" tabindex="0"` : ''}>
         ${sc ? `<div class="thumb"><img src="${esc(sc.img)}" alt="" loading="lazy" ${tryAttr(sc.img)} onerror="imgFail(this)"></div>` : ''}
-        <div class="b"><div class="yr">${fmtRange(l.a, l.b)} · ${hace(l.a)}</div><h4>${esc(l.hecho)}</h4><p>${esc(l.desc)}</p>${playable ? starsHTML(P.stars[sc.id] || 0) : ''}
+        <div class="b"><div class="yr">${fmtRange(l.a, l.b)} · ${hace(l.a)}</div><h4>${esc(l.hecho)}</h4><p>${esc(l.desc)}</p>${playable ? playedTag(sc.id) : ''}
         ${playable ? `<button class="btn btn-gold" onclick="event.stopPropagation();playScene('${sc.id}')">▶ Jugar este escenario</button>` : sc ? `<div class="yr" style="margin-top:8px;color:var(--muted)">Próximamente</div>` : ''}</div>
       </div>`);
     } else {
@@ -1499,17 +1532,27 @@ function openFicha(id) {
     </div></div>`);
 }
 function openDiary() {
-  openModal(`<div class="diary">
-    <span class="kicker">Guardado en este navegador</span>
-    <h3 class="serif" style="font-size:24px;margin:6px 0 16px">📖 Diario de conceptos</h3>
-    ${P.diary.length ? P.diary.map(d => { const p = DB.pen.get(d.pen); return `<div class="dentry">${p ? penPt(p, '', 14) : ''}<div><b>${esc(p ? p.nombre : d.pen)}</b> <small>· ${esc(d.escT)} · ${esc(d.fecha)}</small><p>${esc(d.txt)}</p></div></div>`; }).join('')
-      : '<p class="muted" style="padding:20px 0">Todavía no hay conceptos. Tomá decisiones en los escenarios y se guardan acá.</p>'}
-    ${P.diary.length ? `<button class="btn btn-ghost" style="margin-top:10px;font-size:12px" id="clr" onclick="clearDiary(this)">Borrar diario</button>` : ''}
-  </div>`);
+  const hs = Object.entries(P.hist || {}).map(([id, x]) => ({ e: DB.esc.get(id), x })).filter(o => o.e && DB.pen.has(o.x.pen)).sort((a, b) => (a.e.anio ?? 0) - (b.e.anio ?? 0));
+  const look = diaryLook();
+  if (!hs.length) { openModal(`<div class="diary"><h3 class="serif" style="font-size:24px;margin:6px 0 16px">📰 Tu diario</h3><p class="muted" style="padding:20px 0">Todavía está en blanco. Participá de un debate y se escribe la primera historia.</p></div>`); return; }
+  const learned = hs.flatMap(o => (DB.dec.get(o.e.id) || []).map(d => ({ d, e: o.e })));
+  openModal(`<div class="diary"><div class="paper">
+    <h3>EL ÁGORA DE LA HISTORIA</h3>
+    <div class="dl">Tu diario · ${hs.length} ${hs.length === 1 ? 'momento' : 'momentos'} · ${new Date().toLocaleDateString('es-AR')}</div>
+    <h4>📜 Las historias</h4>
+    ${hs.map(o => { const p = DB.pen.get(o.x.pen); return `<div class="story"><small>${esc(fmtY(o.e.anio))} · ${esc(o.e.titulo)}</small>
+      <p>${o.x.per ? `<b>${esc(o.x.per)}</b>${o.x.rol ? ', ' + esc(o.x.rol.toLowerCase()) + ',' : ''} estuvo` : 'Estuviste'} con <b>${esc(p.nombre)}</b>: ${esc(o.x.opcion)}.</p>
+      ${o.e.quePaso ? `<p style="font-size:13px;color:#57534E;margin-top:4px">${esc(o.e.quePaso)}</p>` : ''}</div>`; }).join('')}
+    <h4>📚 Lo que aprendimos</h4>
+    ${learned.map(({ d, e }) => { const p = DB.pen.get(d.pen); return `<div class="lrn">${penPt(p, 'round', 12)}<p><b>${esc(p.nombre)}</b> <small style="color:#78350F">(${esc(fmtY(e.anio))})</small> — ${esc(d.leccion)}</p></div>`; }).join('')}
+    <h4>🧭 La mirada de este diario</h4>
+    <div class="edit"><p>${esc(look.txt)}</p></div>
+  </div>
+  <button class="btn btn-ghost" style="margin-top:12px;font-size:12px" id="clr" onclick="clearDiary(this)">Borrar diario</button></div>`);
 }
 function clearDiary(b) {
   if (!b.dataset.sure) { b.dataset.sure = 1; b.textContent = 'Tocá de nuevo para confirmar'; return; }
-  P.diary = []; saveP(); openDiary();
+  P.diary = []; P.hist = {}; saveP(); openDiary();
 }
 
 

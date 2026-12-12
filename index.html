@@ -610,13 +610,17 @@ footer{padding-bottom:20px}
 .seatrow{display:flex;flex-wrap:wrap;justify-content:center;gap:14px;margin-top:14px}
 .seatrow .seat{position:relative;transform:none}
 .seatpop{text-align:center;padding:8px 4px}
-.seatpop .pt{width:110px;height:110px;margin:0 auto 10px;border:3px solid rgba(251,191,36,.7)}
+.seatpop>.pt{width:110px;height:110px;margin:0 auto 10px;border:3px solid rgba(251,191,36,.7)}
 .seatpop h3{font-family:var(--serif);font-size:26px}
 .seatpop .yrs{font-size:12px;color:var(--muted);margin-top:2px}
 .seatpop .cc{display:inline-block;margin-top:8px;font-size:11px;font-weight:800;letter-spacing:.1em;text-transform:uppercase;color:var(--gold)}
 .seatpop .blk{text-align:left;margin-top:14px;padding:12px 14px;border-radius:14px;background:rgba(10,13,20,.6);border:1px solid var(--line)}
 .seatpop .blk small{font-size:10px;letter-spacing:.14em;text-transform:uppercase;font-weight:800;color:var(--gold)}
 .seatpop .blk p{font-size:14.5px;line-height:1.55;margin-top:4px}
+.seatpop .sfr{font-family:var(--serif);font-style:italic;font-size:15px;line-height:1.45;margin-top:8px}
+.seatpop .sfr em{display:block;font-family:inherit;font-style:normal;font-size:11px;color:var(--muted);margin-top:3px}
+.seatpop .sgen .gen{margin-top:6px}
+.seatpop{max-height:78vh;overflow:auto}
 .turnbar{display:flex;justify-content:center;gap:10px;margin:14px 0 6px;flex-wrap:wrap}
 .turnbar button{display:flex;flex-direction:column;align-items:center;gap:4px;background:none;border:0;color:var(--text);opacity:.4;transition:.3s;cursor:pointer}
 .turnbar button .pt{width:54px;height:54px;border:2px solid transparent}
@@ -1403,19 +1407,21 @@ function vMesa(e, ctx) {
     ${prev.length ? `<div class="gen" style="margin-top:14px"><span class="lbl2" style="color:var(--gold)">↑ Ideas que venían de antes</span><div class="row2">${chips(prev)}</div></div>` : ''}`;
 }
 function openSeat(id) {
-  const R = S.run, e = DB.esc.get(R.scene), p = DB.pen.get(id); if (!p) return;
-  R.seen = R.seen || {}; R.seen[id] = 1; P.met[id] = 1; saveP();
-  const b = document.querySelector(`.seat[data-id="${id}"]`); if (b) b.classList.add('on');
+  const R = S.run, e = R && DB.esc.get(R.scene), p = DB.pen.get(id); if (!p) return;
+  const atTable = e && debIds(e).includes(id);
+  if (atTable) { R.seen = R.seen || {}; R.seen[id] = 1; P.met[id] = 1; saveP(); const b = document.querySelector(`.seat[data-id="${id}"]`); if (b) b.classList.add('on'); }
   const now = e && DB.ctx.get(e.id + '|' + id);
+  const fr = DB.frases.filter(f => f.autor === id);
   openModal(`<div class="seatpop">${penPt(p, 'round', 30)}
     <h3>${esc(p.nombre)}</h3><div class="yrs">${esc(p.completo)} · ${penYears(p)}</div>
     ${p.corriente ? `<span class="cc">${esc(p.corriente)}${p.concepto ? ' · ' + esc(p.concepto) : ''}</span>` : ''}
     ${now ? `<div class="blk"><small>En ${esc(fmtY(e.anio))}</small><p>${esc(now)}</p></div>` : ''}
-    ${p.idea ? `<div class="blk"><small>Su idea</small><p>${esc(p.idea)}</p></div>` : ''}
-    <div style="display:flex;gap:10px;margin-top:16px;flex-wrap:wrap">
-      <button class="btn btn-ghost" style="flex:1" onclick="openFicha('${id}')">Ver ficha completa</button>
-      <button class="btn btn-gold" style="flex:1" onclick="closeModal()">Volver a la mesa</button>
-    </div></div>`);
+    ${p.idea ? `<div class="blk"><small>Quién fue y qué pensaba</small><p>${esc(p.idea)}</p></div>` : ''}
+    ${fr.length ? `<div class="blk"><small>${fr.length > 1 ? 'Frases famosas' : 'Una frase famosa'}</small>${fr.map(f => `<div class="sfr">“${esc(f.cita)}”${f.fuente ? `<em>${esc(f.fuente)}</em>` : ''}</div>`).join('')}</div>` : ''}
+    ${genBlock(p) ? `<div class="blk sgen"><small>Con quiénes se relaciona</small>${genBlock(p)}</div>` : ''}
+    <button class="btn btn-gold" style="width:100%;margin-top:16px" onclick="closeModal()">${atTable ? 'Volver a la mesa' : 'Cerrar'}</button>
+  </div>`);
+  document.querySelectorAll('.seatpop .pchip').forEach(c => { const m = (c.getAttribute('onclick') || '').match(/'([^']+)'/); if (m) c.setAttribute('onclick', `openSeat('${m[1]}')`); });
 }
 function R_turn(k, fromStep) {
   const R = S.run; R.turn = k;

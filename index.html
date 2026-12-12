@@ -620,6 +620,16 @@ footer{padding-bottom:20px}
 .seatpop .sfr{font-family:var(--serif);font-style:italic;font-size:15px;line-height:1.45;margin-top:8px}
 .seatpop .sfr em{display:block;font-family:inherit;font-style:normal;font-size:11px;color:var(--muted);margin-top:3px}
 .seatpop .sgen .gen{margin-top:6px}
+.seatpop .gen{margin-top:6px}
+.seatpop .ccpt{display:block;font-family:var(--serif);font-size:17px;margin-top:6px}
+.seatpop .obras{margin:6px 0 0 18px;font-size:14.5px;line-height:1.6}
+.seatpop .blk.now{border-color:rgba(251,191,36,.45)}
+.seatpop .blk.dato p{font-style:italic}
+.seatpop .more{font-size:12px;color:var(--muted);margin:14px 0 2px;letter-spacing:.04em}
+.seatpop .apar{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+.seatpop .atag{font-size:12px;padding:6px 10px;border-radius:999px;background:rgba(255,255,255,.06);border:1px solid var(--line);color:inherit}
+.seatpop .atag.go{cursor:pointer;font-weight:700}
+.seatpop .back{width:100%;margin-top:16px;position:sticky;bottom:0;box-shadow:0 -10px 20px rgba(10,13,20,.9)}
 .seatpop{max-height:78vh;overflow:auto}
 .turnbar{display:flex;justify-content:center;gap:10px;margin:14px 0 6px;flex-wrap:wrap}
 .turnbar button{display:flex;flex-direction:column;align-items:center;gap:4px;background:none;border:0;color:var(--text);opacity:.4;transition:.3s;cursor:pointer}
@@ -848,7 +858,7 @@ function buildDB(raw) {
   DB.pen = new Map(T('Pensadores').filter(r => idn(r.id) && isOn(r.activo)).map(r => {
     const id = idn(r.id);
     return [id, { id, nombre: norm(r.nombre) || id, completo: norm(r.nombre_completo) || norm(r.nombre), nac: num(r.nacimiento), muer: num(r.muerte),
-      epoca: norm(r.epoca), corriente: norm(r.corriente), concepto: norm(r.concepto_clave), idea: norm(r.idea_central), foto: imgUrl(r.foto_url, 'pensadores', id),
+      epoca: norm(r.epoca), corriente: norm(r.corriente), concepto: norm(r.concepto_clave), idea: norm(r.idea_central), bio: norm(r.biografia), obras: norm(r.obras), dato: norm(r.dato_curioso), foto: imgUrl(r.foto_url, 'pensadores', id),
       inf: list(r.influido_por), crit: list(r.critica_a), mirada: norm(r.mirada) }];
   }));
   DB.pen.forEach(p => { p.inf = p.inf.filter(x => DB.pen.has(x) && x !== p.id); p.crit = p.crit.filter(x => DB.pen.has(x) && x !== p.id); });
@@ -1406,22 +1416,43 @@ function vMesa(e, ctx) {
     <p class="mesahint">👆 Tocá a cada pensador para saber quién es y qué hacía en ese momento. Es opcional.</p>
     ${prev.length ? `<div class="gen" style="margin-top:14px"><span class="lbl2" style="color:var(--gold)">↑ Ideas que venían de antes</span><div class="row2">${chips(prev)}</div></div>` : ''}`;
 }
-function openSeat(id) {
-  const R = S.run, e = R && DB.esc.get(R.scene), p = DB.pen.get(id); if (!p) return;
-  const atTable = e && debIds(e).includes(id);
-  if (atTable) { R.seen = R.seen || {}; R.seen[id] = 1; P.met[id] = 1; saveP(); const b = document.querySelector(`.seat[data-id="${id}"]`); if (b) b.classList.add('on'); }
+function fichaHTML(id, mesa) {
+  const p = DB.pen.get(id), R = S.run, e = mesa && R && DB.esc.get(R.scene);
   const now = e && DB.ctx.get(e.id + '|' + id);
-  const fr = DB.frases.filter(f => f.autor === id);
-  openModal(`<div class="seatpop">${penPt(p, 'round', 30)}
+  const fr = DB.frases.filter(f => f.autor === id)[0];
+  const scs = activeScenes().filter(s => s.pens.includes(id) || (DB.dec.get(s.id) || []).some(d => d.pen === id));
+  const blk = (t, h, cls = '') => h ? `<div class="blk ${cls}"><small>${t}</small>${h}</div>` : '';
+  const P_ = t => t ? `<p>${esc(t)}</p>` : '';
+  const obras = p.obras ? `<ul class="obras">${p.obras.split(/\s*[;\n]\s*/).filter(Boolean).map(o => `<li>${esc(o)}</li>`).join('')}</ul>` : '';
+  const idea = (p.concepto || p.idea) ? `${p.concepto ? `<b class="ccpt">${esc(p.concepto)}</b>` : ''}${P_(p.idea)}` : '';
+  const apar = scs.length ? `<div class="apar">${scs.map(s => mesa ? `<span class="atag">${esc(fmtY(s.anio))} · ${esc(s.titulo)}</span>` : `<button class="atag go" onclick="playScene('${s.id}')">▶ ${esc(fmtY(s.anio))} · ${esc(s.titulo)}</button>`).join('')}</div>` : '';
+  const rest = [
+    blk('Su gran idea', idea),
+    blk('Obras clave', obras),
+    blk('Dato curioso', P_(p.dato), 'dato'),
+    blk('Una frase suya', fr ? `<div class="sfr">“${esc(fr.cita)}”${fr.fuente ? `<em>${esc(fr.fuente)}</em>` : ''}</div>` : ''),
+    blk('Sus conexiones', genBlock(p)),
+    blk('Aparece en', apar)].join('');
+  return `<div class="seatpop" data-mesa="${mesa ? 1 : 0}">${penPt(p, 'round', 30)}
     <h3>${esc(p.nombre)}</h3><div class="yrs">${esc(p.completo)} · ${penYears(p)}</div>
-    ${p.corriente ? `<span class="cc">${esc(p.corriente)}${p.concepto ? ' · ' + esc(p.concepto) : ''}</span>` : ''}
-    ${now ? `<div class="blk"><small>En ${esc(fmtY(e.anio))}</small><p>${esc(now)}</p></div>` : ''}
-    ${p.idea ? `<div class="blk"><small>Quién fue y qué pensaba</small><p>${esc(p.idea)}</p></div>` : ''}
-    ${fr.length ? `<div class="blk"><small>${fr.length > 1 ? 'Frases famosas' : 'Una frase famosa'}</small>${fr.map(f => `<div class="sfr">“${esc(f.cita)}”${f.fuente ? `<em>${esc(f.fuente)}</em>` : ''}</div>`).join('')}</div>` : ''}
-    ${genBlock(p) ? `<div class="blk sgen"><small>Con quiénes se relaciona</small>${genBlock(p)}</div>` : ''}
-    <button class="btn btn-gold" style="width:100%;margin-top:16px" onclick="closeModal()">${atTable ? 'Volver a la mesa' : 'Cerrar'}</button>
-  </div>`);
-  document.querySelectorAll('.seatpop .pchip').forEach(c => { const m = (c.getAttribute('onclick') || '').match(/'([^']+)'/); if (m) c.setAttribute('onclick', `openSeat('${m[1]}')`); });
+    ${p.corriente ? `<span class="cc">${esc(p.corriente)}</span>` : ''}
+    ${now ? blk('En ' + esc(fmtY(e.anio)), P_(now), 'now') : ''}
+    ${blk('Quién fue', P_(p.bio))}
+    ${mesa && rest ? `<div class="more">Deslizá para ver más ↓</div>` : ''}
+    ${rest}
+    ${mesa ? `<button class="btn btn-gold back" onclick="closeModal()">Volver a la mesa</button>` : ''}
+  </div>`;
+}
+function showFicha(id, mesa) {
+  if (!DB.pen.get(id)) return;
+  openModal(fichaHTML(id, mesa));
+  document.querySelectorAll('.seatpop .pchip').forEach(c => { const m = (c.getAttribute('onclick') || '').match(/'([^']+)'/); if (m) c.setAttribute('onclick', `showFicha('${m[1]}',${mesa ? 1 : 0})`); });
+  const box = document.querySelector('.seatpop'); if (box) box.scrollTop = 0;
+}
+function openSeat(id) {
+  const R = S.run, e = R && DB.esc.get(R.scene);
+  if (e && debIds(e).includes(id)) { R.seen = R.seen || {}; R.seen[id] = 1; P.met[id] = 1; saveP(); const b = document.querySelector(`.seat[data-id="${id}"]`); if (b) b.classList.add('on'); }
+  showFicha(id, 1);
 }
 function R_turn(k, fromStep) {
   const R = S.run; R.turn = k;
@@ -2008,22 +2039,7 @@ function vGallery() {
 function openModal(html) { $('#mbox').innerHTML = `<button class="close" onclick="closeModal()" aria-label="Cerrar">✕</button>${html}`; $('#modal').classList.remove('hidden'); document.body.style.overflow = 'hidden'; stagger($('#mbox')); sfx('book'); }
 function closeModal() { $('#modal').classList.add('hidden'); document.body.style.overflow = ''; }
 document.addEventListener('keydown', e => { if (e.key === 'Escape') closeModal(); });
-function openFicha(id) {
-  const p = DB.pen.get(id); if (!p) return;
-  const fr = DB.frases.filter(f => f.autor === id);
-  const scs = activeScenes().filter(s => s.pens.includes(id) || (DB.dec.get(s.id) || []).some(d => d.pen === id));
-  openModal(`<div class="ficha">${penPt(p, '', 44)}
-    <div class="b">
-      <span class="kicker">${esc(p.epoca)} · ${esc(p.corriente)}</span>
-      <h3>${esc(p.completo)}</h3>
-      <div class="meta">${penYears(p)}</div>
-      <span class="chip" style="margin-top:12px">${esc(p.concepto)}</span>
-      <p class="idea">${esc(p.idea)}</p>
-      ${fr.map(f => `<div class="fr">“${esc(f.cita)}”<small>${esc(f.fuente)}</small></div>`).join('')}
-      ${genBlock(p)}
-      ${scs.length ? `<div class="kicker" style="margin:14px 0 8px">Aparece en</div>${scs.map(s => `<button class="btn btn-ghost" style="padding:8px 12px;font-size:12px;margin:0 6px 6px 0" onclick="playScene('${s.id}')">▶ ${esc(s.titulo)}</button>`).join('')}` : ''}
-    </div></div>`);
-}
+function openFicha(id) { showFicha(id, 0); }
 function openDiary() {
   const hs = Object.entries(P.hist || {}).map(([id, x]) => ({ e: DB.esc.get(id), x })).filter(o => o.e && DB.pen.has(o.x.pen)).sort((a, b) => (a.e.anio ?? 0) - (b.e.anio ?? 0));
   const look = diaryLook();

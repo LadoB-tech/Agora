@@ -586,6 +586,121 @@ footer{padding-bottom:20px}
   .run .hero{aspect-ratio:16/8;max-height:58vh;min-height:300px}
   .run .scap h2{font-size:34px}
 }
+
+/* ===== mesa del debate y debate por turnos ===== */
+.mesa{position:relative;border-radius:20px;overflow:hidden;border:1px solid var(--line);background:#0B0F16;margin-top:14px;aspect-ratio:16/10;max-height:520px;width:100%}
+@media(max-width:640px){.mesa{aspect-ratio:4/5}}
+.mesa .mbg{position:absolute;inset:0}
+.mesa .mbg img{width:100%;height:100%;object-fit:cover;filter:brightness(.55) saturate(.9)}
+.mesa.foto .mbg img{filter:none}
+.mesa::after{content:"";position:absolute;inset:0;background:radial-gradient(ellipse at 50% 85%,rgba(251,191,36,.18),transparent 55%),linear-gradient(180deg,rgba(10,13,20,.15),rgba(10,13,20,.75));pointer-events:none}
+.mesa.foto::after{background:linear-gradient(180deg,transparent 60%,rgba(10,13,20,.7))}
+.mesa .table{position:absolute;left:12%;right:12%;bottom:20%;height:14%;border-radius:50%;background:radial-gradient(ellipse at 50% 30%,#5b4630,#2a1f14 70%);box-shadow:0 18px 40px rgba(0,0,0,.6),inset 0 4px 10px rgba(255,220,160,.15);z-index:1}
+.seat{position:absolute;z-index:2;transform:translate(-50%,-50%);display:flex;flex-direction:column;align-items:center;gap:6px;background:none;border:0;color:var(--text);cursor:pointer;width:clamp(78px,18vw,130px)}
+.seat .pt{width:clamp(62px,13vw,104px);height:clamp(62px,13vw,104px);border:3px solid rgba(251,191,36,.75);box-shadow:0 8px 26px rgba(0,0,0,.6);transition:transform .25s,box-shadow .25s}
+.seat:hover .pt,.seat:focus-visible .pt{transform:scale(1.08);box-shadow:0 0 0 4px rgba(251,191,36,.35),0 10px 30px rgba(0,0,0,.7)}
+.seat b{font-family:var(--serif);font-size:clamp(12px,2.6vw,15px);background:rgba(10,13,20,.85);padding:3px 10px;border-radius:999px;border:1px solid rgba(251,191,36,.4);white-space:nowrap}
+.seat .seen{position:absolute;top:0;right:12%;width:22px;height:22px;border-radius:50%;background:var(--ok,#34D399);color:#0A0D14;font-size:13px;font-weight:900;display:grid;place-items:center;opacity:0;transform:scale(.4);transition:.3s}
+.seat.on .seen{opacity:1;transform:none}
+.seat .ping{position:absolute;top:calc(clamp(62px,13vw,104px)/2);left:50%;width:clamp(62px,13vw,104px);height:clamp(62px,13vw,104px);transform:translate(-50%,-50%);border-radius:50%;border:2px solid var(--gold);animation:ping 2.2s infinite;pointer-events:none}
+.seat.on .ping{display:none}
+@keyframes ping{0%{opacity:.8;transform:translate(-50%,-50%) scale(1)}80%,100%{opacity:0;transform:translate(-50%,-50%) scale(1.45)}}
+@media(max-width:640px){.seat{width:86px}.seat .pt{width:58px;height:58px}.seat .ping{width:58px;height:58px;top:29px}.seat b{font-size:11.5px;white-space:normal;text-align:center;line-height:1.15;padding:3px 8px;max-width:86px}}
+.mesahint{text-align:center;font-size:13px;color:var(--muted);margin-top:10px}
+.seatrow{display:flex;flex-wrap:wrap;justify-content:center;gap:14px;margin-top:14px}
+.seatrow .seat{position:relative;transform:none}
+.seatpop{text-align:center;padding:8px 4px}
+.seatpop .pt{width:110px;height:110px;margin:0 auto 10px;border:3px solid rgba(251,191,36,.7)}
+.seatpop h3{font-family:var(--serif);font-size:26px}
+.seatpop .yrs{font-size:12px;color:var(--muted);margin-top:2px}
+.seatpop .cc{display:inline-block;margin-top:8px;font-size:11px;font-weight:800;letter-spacing:.1em;text-transform:uppercase;color:var(--gold)}
+.seatpop .blk{text-align:left;margin-top:14px;padding:12px 14px;border-radius:14px;background:rgba(10,13,20,.6);border:1px solid var(--line)}
+.seatpop .blk small{font-size:10px;letter-spacing:.14em;text-transform:uppercase;font-weight:800;color:var(--gold)}
+.seatpop .blk p{font-size:14.5px;line-height:1.55;margin-top:4px}
+.turnbar{display:flex;justify-content:center;gap:10px;margin:14px 0 6px;flex-wrap:wrap}
+.turnbar button{display:flex;flex-direction:column;align-items:center;gap:4px;background:none;border:0;color:var(--text);opacity:.4;transition:.3s;cursor:pointer}
+.turnbar button .pt{width:54px;height:54px;border:2px solid transparent}
+.turnbar button.now{opacity:1}.turnbar button.now .pt{border-color:var(--gold);box-shadow:0 0 0 4px rgba(251,191,36,.25);transform:scale(1.12)}
+.turnbar button.done{opacity:.75}
+.turnbar small{font-size:11px;font-weight:700}
+.speech{position:relative;margin-top:14px;padding:20px 20px 18px;border-radius:20px;background:linear-gradient(160deg,#1C2230,#121722);border:1px solid rgba(251,191,36,.35)}
+.speech::before{content:"";position:absolute;top:-9px;left:var(--ax,50%);width:16px;height:16px;transform:translateX(-50%) rotate(45deg);background:#1C2230;border-left:1px solid rgba(251,191,36,.35);border-top:1px solid rgba(251,191,36,.35)}
+.speech .who{display:flex;gap:12px;align-items:center}
+.speech .who .pt{width:64px;height:64px}
+.speech .who b{font-family:var(--serif);font-size:20px;display:block}
+.speech .who small{font-size:11px;color:var(--muted)}
+.speech h4{font-size:16px;line-height:1.35;margin:14px 0 8px;color:var(--gold)}
+.speech p{font-size:15.5px;line-height:1.65;color:#E7E5E4}
+.speech p::before{content:"«"}.speech p::after{content:"»"}
+.turnnav{display:flex;gap:10px;margin-top:14px}
+.turnnav .btn{flex:1}
+.skiplink{display:block;margin:12px auto 0;background:none;border:0;color:var(--muted);font-size:13px;text-decoration:underline;cursor:pointer}
+.qkicker{display:inline-flex;gap:6px;align-items:center}
+
+/* ===== debate estilo novela visual ===== */
+.vn{display:flex!important;flex-direction:column;aspect-ratio:auto!important;min-height:0!important;max-height:none!important;height:auto!important}
+.vn .vstage{position:relative;z-index:2;height:clamp(300px,50vh,430px)}
+.vn .vspk{left:4%!important;bottom:0!important;top:auto;height:calc(100% - 78px);width:auto!important;aspect-ratio:1}
+.vn .vspk .pt{width:100%;height:100%;border-radius:24px 24px 0 0;border-bottom:0}
+.vn .vme{right:4%!important;bottom:0!important;height:48%;width:auto!important;aspect-ratio:1}
+.vn .vme .pt{width:100%;height:100%;border-radius:20px 20px 0 0;border-bottom:0}
+.vn .vme b{position:absolute;left:50%;bottom:8px;transform:translateX(-50%);margin:0}
+.vn .vme small{display:none}
+.vn .vbox{position:relative!important;left:auto!important;right:auto!important;bottom:auto!important;max-height:none!important;margin:0 10px 10px;z-index:4}
+.vn .vhead{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:6px}
+.vn .vhead .nm{margin:0}
+.vn .vlist{display:flex;gap:10px;align-items:center}
+.vn .vlist small{font-size:10px;color:var(--muted);letter-spacing:.1em;text-transform:uppercase;font-weight:800}
+.vn .vo{position:relative}
+.vn .vo .pt{width:34px;height:34px}
+.vn .vo .rx{top:-9px;right:-11px;font-size:13px;width:22px;height:22px}
+.vn .vo small{display:none}
+@media(max-width:640px){.vn .vstage{height:300px}.vn .vspk{height:calc(100% - 92px)}.vn .vme{height:42%}.vn .vbox p{font-size:14.5px}}
+
+.vn{position:relative;margin-top:12px;border-radius:22px;overflow:hidden;border:1px solid rgba(251,191,36,.3);background:#06080D;aspect-ratio:16/10;min-height:440px;max-height:640px;width:100%;user-select:none}
+@media(max-width:640px){.vn{aspect-ratio:auto;height:calc(100svh - 260px);min-height:520px}}
+.vn .vbg{position:absolute;inset:0;overflow:hidden}
+.vn .vbg img{width:100%;height:100%;object-fit:cover;animation:kb 26s ease-in-out infinite alternate;filter:brightness(.6) saturate(.95)}
+.vn::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(6,8,13,.35) 0%,rgba(6,8,13,0) 30%,rgba(6,8,13,.25) 55%,rgba(6,8,13,.92) 100%);pointer-events:none;z-index:1}
+.vn .vtop{position:absolute;top:12px;left:14px;right:14px;z-index:4;display:flex;justify-content:space-between;align-items:flex-start;gap:10px}
+.vn .vq{font-family:var(--serif);font-size:clamp(14px,2.4vw,19px);line-height:1.25;background:rgba(6,8,13,.7);border:1px solid rgba(251,191,36,.35);padding:8px 12px;border-radius:12px;max-width:72%}
+.vn .vq small{display:block;font-family:var(--sans);font-size:10px;letter-spacing:.14em;text-transform:uppercase;color:var(--gold);font-weight:800;margin-bottom:2px}
+.vn .vcount{font-size:12px;font-weight:800;background:rgba(6,8,13,.7);border:1px solid var(--line);padding:6px 10px;border-radius:999px;white-space:nowrap}
+.vn .vspk{position:absolute;z-index:2;left:4%;bottom:30%;width:min(42%,300px);animation:vnIn .55s cubic-bezier(.2,.9,.3,1.2) both}
+.vn .vspk .pt{width:100%;height:auto;aspect-ratio:1;border-radius:24px;border:3px solid var(--gold);box-shadow:0 0 0 6px rgba(251,191,36,.18),0 24px 50px rgba(0,0,0,.7)}
+.vn .vspk .pt span{font-size:clamp(34px,8vw,72px)!important}
+.vn .vme{position:absolute;z-index:2;right:4%;bottom:30%;width:min(24%,170px);text-align:center;animation:vnInR .6s .1s cubic-bezier(.2,.9,.3,1.2) both}
+.vn .vme .pt{width:100%;height:auto;aspect-ratio:1;border-radius:20px;border:3px solid rgba(255,255,255,.55);box-shadow:0 18px 40px rgba(0,0,0,.7);filter:brightness(.92)}
+.vn .vme b{display:inline-block;margin-top:6px;font-size:11px;font-weight:800;letter-spacing:.12em;text-transform:uppercase;background:rgba(6,8,13,.8);padding:4px 10px;border-radius:999px;border:1px solid rgba(255,255,255,.3)}
+.vn .vme small{display:block;font-size:11px;color:#D6D3D1;margin-top:3px;text-shadow:0 2px 6px #000}
+@keyframes vnIn{from{opacity:0;transform:translateX(-40px) scale(.94)}to{opacity:1;transform:none}}
+@keyframes vnInR{from{opacity:0;transform:translateX(40px)}to{opacity:1;transform:none}}
+.vn .vothers{position:absolute;z-index:3;left:50%;transform:translateX(-50%);bottom:calc(30% + 4px);display:flex;gap:8px}
+@media(max-width:640px){.vn .vothers{bottom:auto;top:76px;left:auto;right:14px;transform:none;flex-direction:column}}
+.vn .vo{position:relative;text-align:center;opacity:.9}
+.vn .vo .pt{width:46px;height:46px;border:2px solid rgba(255,255,255,.35)}
+.vn .vo .rx{position:absolute;top:-12px;right:-12px;font-size:20px;background:#0B0F16;border:1px solid var(--line);border-radius:50%;width:30px;height:30px;display:grid;place-items:center;animation:pop .4s .5s both}
+.vn .vo small{display:block;font-size:9.5px;color:#E7E5E4;margin-top:2px;text-shadow:0 1px 4px #000;max-width:60px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.vn .vbox{position:absolute;z-index:4;left:12px;right:12px;bottom:12px;max-height:44%;overflow:auto;padding:14px 16px 12px;border-radius:16px;background:rgba(14,18,27,.94);border:1px solid rgba(251,191,36,.45);box-shadow:0 -6px 30px rgba(0,0,0,.5);cursor:pointer}
+.vn .vbox .nm{display:inline-block;font-family:var(--serif);font-size:16px;color:#0A0D14;background:linear-gradient(135deg,var(--gold),var(--gold2));padding:3px 12px;border-radius:8px;margin-bottom:8px}
+.vn .vbox h4{font-size:14px;color:var(--gold);margin-bottom:6px;line-height:1.35}
+.vn .vbox p{font-size:15px;line-height:1.6;color:#F5F5F4}
+.vn .vbox .nx{display:block;text-align:right;font-size:12px;color:var(--muted);margin-top:6px;animation:blink 1.4s infinite}
+.vn .vbox .rxl{font-size:12px;color:#D6D3D1;margin-top:8px;display:flex;flex-wrap:wrap;gap:6px}
+.vn .vbox .rxl span{background:rgba(255,255,255,.06);border:1px solid var(--line);padding:3px 8px;border-radius:999px}
+.seat.me{cursor:default}
+.seat.me .pt{border-color:#fff;box-shadow:0 0 0 4px rgba(255,255,255,.25),0 10px 30px rgba(0,0,0,.7)}
+.seat.me b{background:linear-gradient(135deg,var(--gold),var(--gold2));color:#0A0D14;border:0}
+.askme{display:flex;gap:14px;align-items:center;margin:18px 0 12px;padding:14px;border-radius:18px;background:linear-gradient(135deg,rgba(251,191,36,.12),rgba(251,191,36,.02));border:1px solid rgba(251,191,36,.35)}
+.askme .pt{width:84px;height:84px;border:3px solid var(--gold);flex:none}
+.askme h3{font-family:var(--serif);font-size:24px;line-height:1.2}
+.askme small{font-size:12px;color:var(--muted)}
+.pair{display:flex;justify-content:center;align-items:center;gap:6px;margin:4px 0 12px}
+.pair .pt{width:76px;height:76px;border:3px solid var(--gold)}
+.pair .a{animation:slideR .7s cubic-bezier(.2,.9,.3,1.2) both}.pair .b{animation:slideL .7s cubic-bezier(.2,.9,.3,1.2) both}
+.pair .hand{font-size:26px;animation:pop .4s .6s both}
+@keyframes slideR{from{transform:translateX(-60px);opacity:0}to{transform:none;opacity:1}}
+@keyframes slideL{from{transform:translateX(60px);opacity:0}to{transform:none;opacity:1}}
 </style>
 </head>
 <body>
@@ -723,7 +838,7 @@ function toObjs(rows) {
   return rows.slice(1).filter(r => r.some(c => norm(c))).map(r => Object.fromEntries(h.map((k, i) => [k, r[i] ?? ''])));
 }
 
-const DB = { per: [], esc: new Map(), pen: new Map(), dec: new Map(), frases: [], vf: [], linea: [], ctx: new Map(), config: {}, source: '' };
+const DB = { per: [], esc: new Map(), pen: new Map(), dec: new Map(), frases: [], vf: [], preg: new Map(), linea: [], ctx: new Map(), config: {}, source: '' };
 function buildDB(raw) {
   const T = k => toObjs(raw[k]);
   DB.pen = new Map(T('Pensadores').filter(r => idn(r.id) && isOn(r.activo)).map(r => {
@@ -738,7 +853,7 @@ function buildDB(raw) {
     const id = idn(r.id);
     return { id, on: isOn(r.activo), orden: num(r.orden) ?? 99, titulo: norm(r.titulo), epoca: norm(r.epoca), anio: num(r.anio),
       img: imgUrl(r.imagen_url, 'escenarios', id), ctx: { f: norm(r.contexto_femenino), m: norm(r.contexto_masculino), nb: norm(r.contexto_no_binarie) },
-      pens: list(r.pensadores).filter(p => DB.pen.has(p)), quePaso: norm(r.que_paso), mision: norm(r.mision), regla: parseRule(r.mision_regla), fx: list(r.efecto), amb: idn(r.ambiente), snd: norm(r.sonido_url) ? driveFile(norm(r.sonido_url)) : `sonidos/${id}.mp3`, video: norm(r.video_url) ? driveFile(norm(r.video_url)) : '' };
+      pens: list(r.pensadores).filter(p => DB.pen.has(p)), quePaso: norm(r.que_paso), mision: norm(r.mision), regla: parseRule(r.mision_regla), fx: list(r.efecto), amb: idn(r.ambiente), snd: norm(r.sonido_url) ? driveFile(norm(r.sonido_url)) : `sonidos/${id}.mp3`, video: norm(r.video_url) ? driveFile(norm(r.video_url)) : '', debateImg: norm(r.debate_url) ? imgUrl(r.debate_url, 'debates', id) : '' };
   });
   DB.esc = new Map(escAll.map(e => [e.id, e]));
   DB.dec = new Map();
@@ -756,9 +871,14 @@ function buildDB(raw) {
   DB.frases = T('Frases').filter(r => /^s[ií]$/i.test(norm(r.verificada)) && DB.pen.has(idn(r.autor_id)) && norm(r.cita_textual))
     .map(r => ({ id: 'fr_' + (idn(r.id) || idn(r.cita_textual).slice(0, 30)), cita: norm(r.cita_textual), autor: idn(r.autor_id),
       dis: [r.distractor_1, r.distractor_2, r.distractor_3].map(idn).filter(x => DB.pen.has(x) && x !== idn(r.autor_id)), fuente: norm(r.obra_fuente) }));
-  DB.vf = T('VerdaderoFalso').filter(r => norm(r.afirmacion) && /^[vf]/i.test(norm(r.respuesta)))
+  DB.vf = T('VerdaderoFalso').filter(r => !idn(r.escenario_id) && norm(r.afirmacion) && /^[vf]/i.test(norm(r.respuesta)))
     .map(r => ({ id: 'vf_' + (idn(r.id) || idn(r.afirmacion).slice(0, 30)), txt: norm(r.afirmacion), v: /^v/i.test(norm(r.respuesta)), exp: norm(r.explicacion), pen: idn(r.pensador_id) }))
     .filter(x => !x.pen || DB.pen.has(x.pen));
+  DB.preg = new Map();
+  T('VerdaderoFalso').filter(r => idn(r.escenario_id) && norm(r.afirmacion) && /^[vf]/i.test(norm(r.respuesta))).forEach((r, k) => {
+    const e = idn(r.escenario_id); if (!DB.preg.has(e)) DB.preg.set(e, []);
+    DB.preg.get(e).push({ id: 'pq_' + (idn(r.id) || e + '_' + k), esc: e, txt: norm(r.afirmacion), v: /^v/i.test(norm(r.respuesta)), exp: norm(r.explicacion) });
+  });
   DB.ctx = new Map(T('Contexto').filter(r => idn(r.escenario_id) && idn(r.pensador_id) && norm(r.en_ese_momento)).map(r => [idn(r.escenario_id) + '|' + idn(r.pensador_id), norm(r.en_ese_momento)]));
   DB.config = Object.fromEntries(T('Config').filter(r => idn(r.clave)).map(r => [idn(r.clave), norm(r.valor)]));
   DB.linea = T('LineaDeTiempo').filter(r => norm(r.hecho)).map(r => ({ a: num(r.anio_inicio), b: num(r.anio_fin), hecho: norm(r.hecho), desc: norm(r.descripcion), esc: idn(r.escenario_id) }))
@@ -807,7 +927,7 @@ function render() {
   if (S.screen === 'home') startSlides();
   if (S.screen === 'timeline') initTimeline();
   if (S.screen === 'select' && !S.scene) initSelectRuler();
-  startFX(); syncSound(); stagger(); typewriter(); celebrate(); showTrophies();
+  startFX(); syncSound(); stagger(); typewriter(); vnType(); celebrate(); showTrophies();
 }
 
 /* ---------- INICIO ---------- */
@@ -952,7 +1072,7 @@ function sceneMini(e, per) {
   return `<div class="mini"><img src="${esc(e.img)}" alt="" ${tryAttr(e.img)} onerror="this.style.visibility='hidden'"><div><small>${esc(fmtY(e.anio))}</small><b>${esc(e.titulo)}</b></div></div>`;
 }
 function sceneQ(t) { const m = String(t || '').match(/¿[^¿?]+\?\s*$/); return m ? m[0].trim() : ''; }
-const STEP_NAMES = ['La situación', 'Quiénes debaten', 'Tu decisión', 'Lo que pasó'];
+const STEP_NAMES = ['La situación', 'La mesa del debate', 'El debate', 'Lo que pasó'];
 function sceneStep(R) { return R.ans != null ? 3 : (R.sst != null ? R.sst : (R.introDone ? 2 : 0)); }
 function setStep(n) { const R = S.run; R.sst = n; R.introDone = n >= 2; sfx('page'); render(); window.scrollTo({ top: 0, behavior: 'smooth' }); }
 
@@ -1242,21 +1362,114 @@ function vScene(rd) {
   const back = n => `<button class="backlink" onclick="setStep(${n})">← Volver</button>`;
   if (st === 0) return `${heroHTML(e, per, ctx)}
     <div class="stickycta"><button class="btn btn-gold" onclick="setStep(1)">¿Quiénes debaten? →</button></div>`;
-  if (st === 1) return `${back(0)}${sceneMini(e, per)}${vIntro(e)}
-    <div class="stickycta"><button class="btn btn-gold" onclick="setStep(2)">Escuchar el debate →</button></div>`;
-  if (st === 2) return `${back(1)}${sceneMini(e, per)}
+  if (st === 1) return `${back(0)}${vMesa(e, ctx)}
+    <div class="stickycta"><button class="btn btn-gold" onclick="R_turn(0, true)">Escuchar el debate →</button></div>`;
+  if (st === 2 && (R.turn ?? 0) < decs.length) return `${back(1)}${vTurn(e, decs, R.turn ?? 0, ctx)}`;
+  if (st === 2) return `<button class="backlink" onclick="R_turn(${decs.length - 1})">← Volver a escuchar</button>${sceneMini(e, per)}
       ${sceneQ(ctx) ? `<div class="qtop"><small>La pregunta del debate</small><h3>${esc(sceneQ(ctx))}</h3></div>` : ''}
       <div class="debate">
-        ${decs.map((d, k) => { const p = DB.pen.get(d.pen); return `
-          <div class="bub ${k % 2 ? 'r' : 'l'}">${penPt(p, 'round', 16)}
-            <div class="say"><b>${esc(p.nombre).toUpperCase()}</b><h4>${esc(d.opcion)}</h4><p>${esc(d.postura)}</p></div>
-          </div>`; }).join('')}
-        <h3 class="ask">${perWho(per) ? esc(perWho(per)) + ', ¿qué hacés?' : '¿Qué hacés?'}</h3>
+        <div class="askme">${perPt(per, 'round', 22)}<div><small>${per.gen ? 'Te toca a vos' : esc(per.rol)}</small><h3>${perWho(per) ? esc(perWho(per)) + ', ¿qué hacés?' : '¿Qué hacés?'}</h3></div></div>
         ${decs.map((d, k) => { const p = DB.pen.get(d.pen); return `
           <button class="opt" onclick="chooseDec(${k})">${penPt(p, 'round', 16)}<div><span class="tag">Con ${esc(p.nombre)}</span><h4>${esc(optTxt(d))}</h4></div></button>`; }).join('')}
       </div>`;
   return `${sceneMini(e, per)}${vDecResult(ans, decs)}`;
 }
+
+/* ---------- MESA DEL DEBATE (pensadores tocables) Y DEBATE POR TURNOS ---------- */
+function debIds(e) { return uniq([...(DB.dec.get(e.id) || []).map(d => d.pen)]).filter(id => DB.pen.has(id)); }
+function seatPos(k, n) {
+  const t = (k + .5) / n, x = 12 + 76 * t, y = 62 - Math.sin(Math.PI * t) * 26;
+  return `left:${x.toFixed(1)}%;top:${y.toFixed(1)}%`;
+}
+function seatBtn(id, style) {
+  const p = DB.pen.get(id), seen = (S.run.seen || {})[id];
+  return `<button class="seat ${seen ? 'on' : ''}" data-id="${id}" ${style ? `style="${style}"` : ''} onclick="openSeat('${id}')" aria-label="Conocer a ${esc(p.nombre)}">
+    <span class="ping"></span>${penPt(p, 'round', 22)}<span class="seen">✓</span><b>${esc(p.nombre)}</b></button>`;
+}
+function meSeat(style) {
+  const per = curPer(); if (!per) return '';
+  return `<div class="seat me" ${style ? `style="${style}"` : ''}>${perPt(per, 'round', 22)}<b>Vos${per.gen ? '' : ' · ' + esc(per.nombre)}</b></div>`;
+}
+function vMesa(e, ctx) {
+  const ids = debIds(e), prev = scenePrev(e), foto = !!e.debateImg;
+  const q = sceneQ(ctx);
+  return `<div class="qtop"><small>${esc(fmtY(e.anio))} · La mesa del debate</small><h3>${q ? esc(q) : esc(e.titulo)}</h3></div>
+    <div class="mesa ${foto ? 'foto' : ''}">
+      <div class="mbg"><img src="${esc(foto ? e.debateImg : e.img)}" alt="" ${tryAttr(foto ? e.debateImg : e.img)} onerror="this.style.visibility='hidden'"></div>
+      ${foto ? '' : `<div class="table"></div>${ids.map((id, k) => seatBtn(id, seatPos(k, ids.length))).join('')}${meSeat('left:50%;top:84%')}`}
+    </div>
+    ${foto ? `<div class="seatrow">${ids.map(id => seatBtn(id)).join('')}${meSeat()}</div>` : ''}
+    <p class="mesahint">👆 Tocá a cada pensador para saber quién es y qué hacía en ese momento. Es opcional.</p>
+    ${prev.length ? `<div class="gen" style="margin-top:14px"><span class="lbl2" style="color:var(--gold)">↑ Ideas que venían de antes</span><div class="row2">${chips(prev)}</div></div>` : ''}`;
+}
+function openSeat(id) {
+  const R = S.run, e = DB.esc.get(R.scene), p = DB.pen.get(id); if (!p) return;
+  R.seen = R.seen || {}; R.seen[id] = 1; P.met[id] = 1; saveP();
+  const b = document.querySelector(`.seat[data-id="${id}"]`); if (b) b.classList.add('on');
+  const now = e && DB.ctx.get(e.id + '|' + id);
+  openModal(`<div class="seatpop">${penPt(p, 'round', 30)}
+    <h3>${esc(p.nombre)}</h3><div class="yrs">${esc(p.completo)} · ${penYears(p)}</div>
+    ${p.corriente ? `<span class="cc">${esc(p.corriente)}${p.concepto ? ' · ' + esc(p.concepto) : ''}</span>` : ''}
+    ${now ? `<div class="blk"><small>En ${esc(fmtY(e.anio))}</small><p>${esc(now)}</p></div>` : ''}
+    ${p.idea ? `<div class="blk"><small>Su idea</small><p>${esc(p.idea)}</p></div>` : ''}
+    <div style="display:flex;gap:10px;margin-top:16px;flex-wrap:wrap">
+      <button class="btn btn-ghost" style="flex:1" onclick="openFicha('${id}')">Ver ficha completa</button>
+      <button class="btn btn-gold" style="flex:1" onclick="closeModal()">Volver a la mesa</button>
+    </div></div>`);
+}
+function R_turn(k, fromStep) {
+  const R = S.run; R.turn = k;
+  if (fromStep) { R.sst = 2; R.introDone = true; }
+  sfx('page'); render(); window.scrollTo({ top: 0, behavior: 'smooth' });
+}
+function rxOf(o, sp) {
+  if (!o || !sp || o.id === sp.id) return null;
+  if (o.crit.includes(sp.id) || sp.crit.includes(o.id)) return ['😤', 'no está de acuerdo'];
+  if (o.inf.includes(sp.id) || sp.inf.includes(o.id)) return ['🙂', 'coincide en algo'];
+  return ['🤔', 'escucha con atención'];
+}
+function vTurn(e, decs, t, ctx) {
+  const d = decs[t], p = DB.pen.get(d.pen), n = decs.length, nx = decs[t + 1] && DB.pen.get(decs[t + 1].pen), per = curPer();
+  const q = sceneQ(ctx);
+  const others = decs.filter((_, k) => k !== t).map(o => DB.pen.get(o.pen));
+  const rxs = others.map(o => [o, rxOf(o, p)]);
+  const strong = rxs.filter(([, r]) => r && r[0] !== '🤔');
+  return `<div class="vn" onclick="vnTap(event)">
+      <div class="vbg"><img src="${esc(e.img)}" alt="" ${tryAttr(e.img)} onerror="this.style.visibility='hidden'"></div>
+      <div class="vstage">
+      <div class="vtop"><div class="vq"><small>${esc(fmtY(e.anio))} · El debate</small>${q ? esc(q) : esc(e.titulo)}</div><span class="vcount">${t + 1} / ${n}</span></div>
+      <div class="vspk" key="${t}">${penPt(p, '', 30)}</div>
+      ${per ? `<div class="vme">${perPt(per, '', 22)}<b>Vos</b>${per.gen ? '' : `<small>${esc(per.nombre)}</small>`}</div>` : ''}
+      </div>
+      <div class="vbox">
+        <div class="vhead"><span class="nm">${esc(p.nombre)}</span>
+          <div class="vlist"><small>Escuchan</small>${rxs.map(([o, r]) => `<div class="vo" title="${esc(o.nombre)}${r ? ' ' + r[1] : ''}">${penPt(o, 'round', 11)}${r ? `<span class="rx">${r[0]}</span>` : ''}</div>`).join('')}</div></div>
+        <h4>${esc(d.opcion)}</h4>
+        <p data-vn="${esc(d.postura)}">${esc(d.postura)}</p>
+        ${strong.length ? `<div class="rxl">${strong.map(([o, r]) => `<span>${r[0]} ${esc(o.nombre)} ${r[1]}</span>`).join('')}</div>` : ''}
+        <span class="nx">Tocá para ${nx ? 'escuchar a ' + esc(nx.nombre) : 'elegir tu postura'} ▸</span>
+      </div>
+    </div>
+    <div class="turnnav">
+      ${t > 0 ? `<button class="btn btn-ghost" onclick="R_turn(${t - 1})">← Anterior</button>` : ''}
+      <button class="btn btn-gold" onclick="R_turn(${t + 1})">${nx ? `Ahora habla ${esc(nx.nombre)} →` : 'Elegir de qué lado estás →'}</button>
+    </div>
+    ${nx ? `<button class="skiplink" onclick="R_turn(${n})">Saltar al final del debate</button>` : ''}`;
+}
+let vnTimer = null;
+function vnType() {
+  clearInterval(vnTimer);
+  const el = document.querySelector('.vn .vbox p[data-vn]'); if (!el || REDUCED) return;
+  const full = el.dataset.vn; let i = 0; el.textContent = ''; el.dataset.typing = '1';
+  vnTimer = setInterval(() => { if (!document.body.contains(el)) return clearInterval(vnTimer); i += 2; el.textContent = full.slice(0, i); if (i >= full.length) { clearInterval(vnTimer); el.dataset.typing = ''; } }, 18);
+}
+function vnTap(ev) {
+  if (ev.target.closest('button')) return;
+  const el = document.querySelector('.vn .vbox p[data-vn]');
+  if (el && el.dataset.typing) { clearInterval(vnTimer); el.textContent = el.dataset.vn; el.dataset.typing = ''; return; }
+  const R = S.run; R_turn((R.turn ?? 0) + 1);
+}
+
 function chooseDec(k) {
   const R = S.run, rd = R.rounds[R.i], d = (DB.dec.get(rd.id) || [])[k]; if (!d || R.ans != null || R.busy) return;
   const opts = document.querySelectorAll('.opt');
@@ -1287,7 +1500,8 @@ function vDecResult(d, decs) {
        <p>${esc(d.leccion)}</p><small class="saved">📌 Guardado en tu diario</small>`;
   return `<div class="result enter">
     <div class="rhead">
-      <span class="kicker">Pensaste como ${esc(p.nombre)}</span>
+      <div class="pair"><span class="a">${perPt(per, 'round', 18)}</span><span class="hand">🤝</span><span class="b">${penPt(p, 'round', 18)}</span></div>
+      <span class="kicker">Te pusiste del lado de ${esc(p.nombre)}</span>
       <h3>${esc(devTxt(d))}</h3>
       <p>${w ? esc(w) + ', elegiste' : 'Elegiste'}: «${esc(optTxt(d))}».</p>
       ${R.newCard ? `<div class="newcard">🃏 ¡Nueva carta para tu álbum: ${esc(p.nombre)}!</div>` : ''}
@@ -1309,7 +1523,7 @@ function investigar(id) {
   document.body.appendChild(t); setTimeout(() => t.remove(), 4500);
 }
 function nextRound() {
-  const R = S.run; R.i++; R.ans = null; R.newCard = false; R.sst = null; R.rtab = null;
+  const R = S.run; R.i++; R.ans = null; R.newCard = false; R.sst = null; R.rtab = null; R.turn = null;
   const nx = R.rounds[R.i]; R.introDone = !(nx && nx.t === 'scene');
   sfx('page'); render(); window.scrollTo({ top: 0, behavior: 'smooth' });
 }
@@ -1318,6 +1532,14 @@ function contLabel() { return 'Continuar →'; }
 /* Elige la pregunta: primero pensadores del escenario recién jugado, después los prioritarios del personaje, después cualquiera que no hayas visto */
 function prepareQuiz(rd) {
   const R = S.run, per = curPer();
+  if (rd.t === 'vf') {
+    const qs = (DB.preg.get(rd.ctx) || []).filter(x => !R.used.includes(x.id));
+    if (qs.length) {
+      const fresh = qs.filter(x => !(P.pq || {})[x.id]);
+      const item = pickOne(fresh.length ? fresh : qs);
+      R.used.push(item.id); rd.item = item; rd.ans = null; return true;
+    }
+  }
   const who = x => rd.t === 'frase' ? x.autor : x.pen;
   const sc = DB.esc.get(rd.ctx), here = sc ? scenePens(sc) : [], prev = sc ? scenePrev(sc) : [];
   const all = (rd.t === 'frase' ? DB.frases : DB.vf).filter(x => !R.used.includes(x.id));
@@ -1362,7 +1584,7 @@ function vVF(rd) {
   const it = rd.item, R = S.run, done = rd.ans != null, p = it.pen ? DB.pen.get(it.pen) : null, right = done && rd.ans === it.v;
   const cls = val => !done ? '' : val === it.v ? 'ok' : val === rd.ans ? 'bad' : '';
   return `<div class="quote">
-      <div class="kicker">¿Verdadero o falso?</div>
+      <div class="kicker">${it.esc ? `Sobre este momento` : '¿Verdadero o falso?'}</div>
       <blockquote style="font-style:normal;font-family:var(--sans);font-weight:600">${esc(it.txt)}</blockquote>
       <div class="score" style="margin-top:14px">Aciertos: ${R.ok}/${R.total}</div>
     </div>
@@ -1382,6 +1604,7 @@ function ansVF(v) {
   rd.ans = v; R.total++; if (v === rd.item.v) R.ok++;
   const q = R.vf[rd.ctx] = R.vf[rd.ctx] || { ok: 0, t: 0 }; q.t++; if (v === rd.item.v) q.ok++;
   if (rd.item.pen) { P.quiz[rd.item.pen] = 1; P.met[rd.item.pen] = 1; }
+  if (rd.item.esc) { P.pq = P.pq || {}; P.pq[rd.item.id] = 1; }
   saveP(); render(); focusResult();
   sfx(v === rd.item.v ? 'ok' : 'bad');
   if (REDUCED) return;

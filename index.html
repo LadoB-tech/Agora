@@ -689,6 +689,15 @@ footer{padding-bottom:20px}
 .vn .vme small{display:block;font-size:11px;color:#D6D3D1;margin-top:3px;text-shadow:0 2px 6px #000}
 @keyframes vnIn{from{opacity:0;transform:translateX(-40px) scale(.94)}to{opacity:1;transform:none}}
 @keyframes vnInR{from{opacity:0;transform:translateX(40px)}to{opacity:1;transform:none}}
+.vn .vspot{position:absolute;z-index:1;left:-8%;bottom:-10%;width:70%;height:120%;background:radial-gradient(ellipse at 45% 70%,rgba(251,191,36,.38),rgba(251,191,36,.12) 40%,transparent 68%);pointer-events:none;animation:spotIn .8s ease-out both}
+.vn .vstage::before{content:"";position:absolute;inset:0;z-index:1;background:rgba(6,8,13,.38);pointer-events:none;animation:dimIn .6s ease-out both}
+.vn .vme{filter:brightness(.62) saturate(.8);transition:filter .4s}
+.vn .vspk.talking .pt{animation:talk 1.1s ease-in-out infinite}
+@keyframes spotIn{from{opacity:0;transform:scale(.7)}to{opacity:1;transform:none}}
+@keyframes dimIn{from{opacity:0}to{opacity:1}}
+@keyframes talk{0%,100%{transform:translateY(0) scale(1)}50%{transform:translateY(-3px) scale(1.012)}}
+.goldflash{position:fixed;inset:0;z-index:9999;pointer-events:none;background:radial-gradient(circle at 50% 55%,rgba(255,230,150,.85),rgba(251,191,36,.45) 35%,rgba(251,191,36,0) 70%);animation:gflash 1s ease-out forwards}
+@keyframes gflash{0%{opacity:0;transform:scale(.6)}18%{opacity:1}100%{opacity:0;transform:scale(1.4)}}
 .vn .vothers{position:absolute;z-index:3;left:50%;transform:translateX(-50%);bottom:calc(30% + 4px);display:flex;gap:8px}
 @media(max-width:640px){.vn .vothers{bottom:auto;top:76px;left:auto;right:14px;transform:none;flex-direction:column}}
 .vn .vo{position:relative;text-align:center;opacity:.9}
@@ -1475,7 +1484,7 @@ function vTurn(e, decs, t, ctx) {
       <div class="vbg"><img src="${esc(e.img)}" alt="" ${tryAttr(e.img)} onerror="this.style.visibility='hidden'"></div>
       <div class="vstage">
       <div class="vtop"><div class="vq"><small>${esc(fmtY(e.anio))} · El debate</small>${q ? esc(q) : esc(e.titulo)}</div><span class="vcount">${t + 1} / ${n}</span></div>
-      <div class="vspk" key="${t}">${penPt(p, '', 30)}</div>
+      <div class="vspot"></div><div class="vspk talking" key="${t}">${penPt(p, '', 30)}</div>
       ${per ? `<div class="vme">${perPt(per, '', 22)}<b>Vos</b>${per.gen ? '' : `<small>${esc(per.nombre)}</small>`}</div>` : ''}
       </div>
       <div class="vbox">
@@ -1494,21 +1503,48 @@ function vTurn(e, decs, t, ctx) {
     ${nx ? `<button class="skiplink" onclick="R_turn(${n})">Saltar al final del debate</button>` : ''}`;
 }
 let vnTimer = null;
+function vnVoice(id) { let h = 0; for (const c of String(id || '')) h = (h * 31 + c.charCodeAt(0)) >>> 0; return 150 + (h % 9) * 28; }
+function vnQuiet() { const sp = document.querySelector('.vn .vspk'); if (sp) sp.classList.remove('talking'); }
+function vnBlip(f) {
+  if (!soundOn() || !volFx()) return; const ac = uiCtx(); if (!ac) return;
+  const t = ac.currentTime + .005, o = ac.createOscillator(), g = ac.createGain();
+  o.type = 'triangle'; o.frequency.setValueAtTime(f * (0.94 + Math.random() * .12), t);
+  g.gain.setValueAtTime(.0001, t); g.gain.exponentialRampToValueAtTime(.07 * volFx(), t + .008); g.gain.exponentialRampToValueAtTime(.0001, t + .06);
+  o.connect(g); g.connect(ac.destination); o.start(t); o.stop(t + .07);
+}
+function sfxApplause() {
+  if (!soundOn() || !volFx()) return; const ac = uiCtx(); if (!ac) return;
+  const t0 = ac.currentTime + .05, out = ac.createGain(); out.gain.value = volFx() * .9; out.connect(ac.destination);
+  for (let k = 0; k < 46; k++) {
+    const st = t0 + Math.random() * 1.3 * Math.pow(k / 46, .7), n = ac.createBufferSource(), fl = ac.createBiquadFilter(), g = ac.createGain();
+    n.buffer = noiseBuf(ac, 'white'); fl.type = 'bandpass'; fl.frequency.value = 900 + Math.random() * 1800; fl.Q.value = 1.2;
+    const fade = 1 - k / 60, v = (.05 + Math.random() * .06) * fade;
+    g.gain.setValueAtTime(.0001, st); g.gain.exponentialRampToValueAtTime(v, st + .004); g.gain.exponentialRampToValueAtTime(.0001, st + .05);
+    n.connect(fl); fl.connect(g); g.connect(out); n.start(st); n.stop(st + .06);
+  }
+}
+function flashGold() {
+  if (REDUCED) return; const fl = document.createElement('div'); fl.className = 'goldflash'; document.body.appendChild(fl); setTimeout(() => fl.remove(), 1100);
+}
 function vnType() {
   clearInterval(vnTimer);
   const el = document.querySelector('.vn .vbox p[data-vn]'); if (!el || REDUCED) return;
   const full = el.dataset.vn; let i = 0; el.textContent = ''; el.dataset.typing = '1';
-  vnTimer = setInterval(() => { if (!document.body.contains(el)) return clearInterval(vnTimer); i += 2; el.textContent = full.slice(0, i); if (i >= full.length) { clearInterval(vnTimer); el.dataset.typing = ''; } }, 18);
+  const R = S.run, d = R && (DB.dec.get(R.scene) || [])[R.turn ?? 0], voice = vnVoice(d && d.pen); let tick = 0;
+  vnTimer = setInterval(() => { if (!document.body.contains(el)) return clearInterval(vnTimer); i += 2; el.textContent = full.slice(0, i);
+    if (++tick % 4 === 0 && /[a-záéíóúñ]/i.test(full[i] || '')) vnBlip(voice);
+    if (i >= full.length) { clearInterval(vnTimer); el.dataset.typing = ''; vnQuiet(); } }, 18);
 }
 function vnTap(ev) {
   if (ev.target.closest('button')) return;
   const el = document.querySelector('.vn .vbox p[data-vn]');
-  if (el && el.dataset.typing) { clearInterval(vnTimer); el.textContent = el.dataset.vn; el.dataset.typing = ''; return; }
+  if (el && el.dataset.typing) { clearInterval(vnTimer); el.textContent = el.dataset.vn; el.dataset.typing = ''; vnQuiet(); return; }
   const R = S.run; R_turn((R.turn ?? 0) + 1);
 }
 
 function chooseDec(k) {
   const R = S.run, rd = R.rounds[R.i], d = (DB.dec.get(rd.id) || [])[k]; if (!d || R.ans != null || R.busy) return;
+  if (R.fxi !== R.i) { R.fxi = R.i; flashGold(); setTimeout(sfxApplause, 250); }
   const opts = document.querySelectorAll('.opt');
   if (opts.length && !REDUCED) { R.busy = true; opts.forEach((o, i) => { o.classList.remove('pop'); o.style.animationDelay = ''; o.classList.add(i === k ? 'picked' : 'fade'); }); setTimeout(() => { R.busy = false; applyDec(k); }, 550); return; }
   applyDec(k);

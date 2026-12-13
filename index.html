@@ -173,6 +173,21 @@ h2.t{font-family:var(--serif);font-size:clamp(22px,3.4vw,32px);line-height:1.15}
 #sndbtn{min-width:40px}
 .sndpanel{position:fixed;top:68px;right:14px;z-index:70;width:260px;padding:16px;display:none;background:rgba(18,23,33,.98);border-color:rgba(251,191,36,.45);box-shadow:0 16px 40px rgba(0,0,0,.55)}
 .sndpanel.on{display:block;animation:enter .25s both}
+.home .hello{font-size:14px;color:#E7E5E4;margin-bottom:10px}
+.home .hello b{color:var(--gold);font-family:var(--serif);font-size:17px}
+.home .hello button,.home .resetlink{background:none;border:0;color:var(--muted);font:inherit;font-size:12px;text-decoration:underline;cursor:pointer;padding:0 4px}
+.home .resetlink{display:block;margin-top:26px;font-size:12px}
+.namebox{text-align:center;padding:10px 4px}
+.namebox .nbicon{font-size:42px;margin-bottom:6px}
+.namebox h3{font-size:24px;margin-bottom:8px}
+.namebox p{font-size:14.5px;line-height:1.5;margin-bottom:18px}
+.namebox input{width:100%;padding:14px 16px;border-radius:12px;border:1px solid rgba(251,191,36,.5);background:rgba(255,255,255,.06);color:inherit;font-size:17px;text-align:center;margin-bottom:12px;outline:none}
+.namebox input:focus{border-color:var(--gold);box-shadow:0 0 0 3px rgba(251,191,36,.2)}
+.namebox input.shake{animation:nbshake .4s}
+.namebox form .btn{width:100%}
+.namebox .nbbtns{display:flex;gap:10px}.namebox .nbbtns .btn{flex:1}
+.btn-danger{background:#B91C1C;color:#fff;border:0}
+@keyframes nbshake{0%,100%{transform:none}25%{transform:translateX(-8px)}75%{transform:translateX(8px)}}
 .sndpanel label{display:flex;justify-content:space-between;font-size:12px;font-weight:700;margin:4px 0 6px}
 .sndpanel input[type=range]{width:100%;accent-color:#FBBF24;margin-bottom:12px}
 .sndpanel .btn{width:100%;padding:9px;font-size:12px}
@@ -961,6 +976,7 @@ function vHome() {
     <div class="slides">${scenes.map((s, i) => `<div class="sl ${i ? '' : 'on'}"><img src="${esc(s.img)}" alt="" ${tryAttr(s.img)} onerror="imgFail(this)"></div>`).join('')}</div>
     <canvas class="fx"></canvas>
     <div class="wrap">
+      ${P.nombre ? `<div class="hello">Hola, <b>${esc(P.nombre)}</b> <button onclick="askName()">cambiar nombre</button></div>` : ''}
       <div class="kicker">Filosofía · Economía · Política situada</div>
       <h1 class="big" style="margin-top:10px">${[...'ÁGORA'].map((c, i) => `<span class="lt" style="animation-delay:${i * 120}ms">${c}</span>`).join('')}<br><span style="font-size:.5em;color:var(--gold)">Crónicas de la Crisis</span></h1>
       <p class="lead">Elegí un momento de la historia, encarná a alguien que lo vivió y escuchá el debate entre los pensadores de su época. Decidí con quién estás de acuerdo, juntá sus cartas y armá tu propio diario.</p>
@@ -974,6 +990,7 @@ function vHome() {
         <div><b>${known}/${DB.pen.size}</b>descubiertos</div>
         <div><b>${medalCount()}/${medalTotal()}</b>medallas</div>
       </div>
+      <button class="resetlink" onclick="askReset()">↺ Reiniciar el juego</button>
     </div>
   </section>`;
 }
@@ -2073,17 +2090,17 @@ function vGallery() {
 
 /* ---------- MODALES ---------- */
 function openModal(html) { $('#mbox').innerHTML = `<button class="close" onclick="closeModal()" aria-label="Cerrar">✕</button>${html}`; $('#modal').classList.remove('hidden'); document.body.style.overflow = 'hidden'; stagger($('#mbox')); sfx('book'); }
-function closeModal() { $('#modal').classList.add('hidden'); document.body.style.overflow = ''; }
+function closeModal() { if ($('#modal').dataset.lock) return; $('#modal').classList.add('hidden'); document.body.style.overflow = ''; }
 document.addEventListener('keydown', e => { if (e.key === 'Escape') closeModal(); });
 function openFicha(id) { showFicha(id, 0); }
 function openDiary() {
   const hs = Object.entries(P.hist || {}).map(([id, x]) => ({ e: DB.esc.get(id), x })).filter(o => o.e && DB.pen.has(o.x.pen)).sort((a, b) => (a.e.anio ?? 0) - (b.e.anio ?? 0));
   const look = diaryLook();
-  if (!hs.length) { openModal(`<div class="diary"><h3 class="serif" style="font-size:24px;margin:6px 0 16px">📰 Tu diario</h3><p class="muted" style="padding:20px 0">Todavía está en blanco. Participá de un debate y se escribe la primera historia.</p></div>`); return; }
+  if (!hs.length) { openModal(`<div class="diary"><h3 class="serif" style="font-size:24px;margin:6px 0 16px">📰 ${P.nombre ? 'Diario de ' + esc(P.nombre) : 'Tu diario'}</h3><p class="muted" style="padding:20px 0">Todavía está en blanco. Participá de un debate y se escribe la primera historia.</p></div>`); return; }
   const learned = hs.flatMap(o => (DB.dec.get(o.e.id) || []).map(d => ({ d, e: o.e })));
   openModal(`<div class="diary"><div class="paper">
     <h3>EL ÁGORA DE LA HISTORIA</h3>
-    <div class="dl">Tu diario · ${hs.length} ${hs.length === 1 ? 'momento' : 'momentos'} · ${new Date().toLocaleDateString('es-AR')}</div>
+    <div class="dl">${P.nombre ? 'Diario de ' + esc(P.nombre) : 'Tu diario'} · ${hs.length} ${hs.length === 1 ? 'momento' : 'momentos'} · ${new Date().toLocaleDateString('es-AR')}</div>
     <h4>📜 Las historias</h4>
     ${hs.map(o => { const p = DB.pen.get(o.x.pen); return `<div class="story"><small>${esc(fmtY(o.e.anio))} · ${esc(o.e.titulo)}</small>
       <p>${o.x.per ? `<b>${esc(o.x.per)}</b>${o.x.rol ? ', ' + esc(o.x.rol.toLowerCase()) + ',' : ''} estuvo` : 'Estuviste'} con <b>${esc(p.nombre)}</b>: ${esc(o.x.opcion)}.</p>
@@ -2101,6 +2118,35 @@ function clearDiary(b) {
 }
 
 
+/* ---------- nombre del jugador y reinicio ---------- */
+function askName(first) {
+  openModal(`<div class="namebox">
+    <div class="nbicon">🏛️</div>
+    <h3 class="serif">${first ? 'Bienvenida, bienvenido al Ágora' : 'Cambiar tu nombre'}</h3>
+    <p class="muted">${first ? 'Antes de entrar, ¿cómo te llamás? Así te saludamos y firmamos tu diario con tu nombre.' : 'Escribí cómo querés que te llamemos.'}</p>
+    <form onsubmit="event.preventDefault();saveName()">
+      <input id="pname" maxlength="24" autocomplete="given-name" placeholder="Tu nombre" value="${esc(P.nombre || '')}">
+      <button class="btn btn-gold" type="submit">${first ? 'Entrar al Ágora →' : 'Guardar'}</button>
+    </form>
+  </div>`);
+  if (first) { const c = document.querySelector('#mbox .close'); if (c) c.remove(); $('#modal').dataset.lock = '1'; }
+  setTimeout(() => { const i = $('#pname'); if (i) i.focus(); }, 150);
+}
+function saveName() {
+  const v = ($('#pname').value || '').replace(/\s+/g, ' ').trim();
+  if (!v) { const i = $('#pname'); i.classList.add('shake'); setTimeout(() => i.classList.remove('shake'), 500); i.focus(); return; }
+  P.nombre = v.slice(0, 24); saveP(); delete $('#modal').dataset.lock; closeModal(); render();
+}
+function askReset() {
+  openModal(`<div class="namebox">
+    <div class="nbicon">↺</div>
+    <h3 class="serif">¿Reiniciar el juego?</h3>
+    <p class="muted">Se borra todo tu progreso: medallas, cartas, pensadores descubiertos, tu diario y tu nombre. No se puede deshacer.</p>
+    <div class="nbbtns"><button class="btn btn-ghost" onclick="closeModal()">Cancelar</button><button class="btn btn-danger" onclick="resetGame()">Sí, reiniciar</button></div>
+  </div>`);
+}
+function resetGame() { try { localStorage.removeItem(STORE); } catch (e) {} location.reload(); }
+
 /* ---------- arranque ---------- */
 (async function () {
   loadP(); updCount(); updSndBtn();
@@ -2109,6 +2155,7 @@ function clearDiary(b) {
     : DB.source === 'cache' ? `No se pudo leer la planilla: se muestra la última versión guardada (${new Date(DB.cacheT).toLocaleString('es-AR')}).<button onclick="location.reload()">Reintentar</button>`
     : 'No se pudo leer la planilla: se muestra la copia de respaldo.<button onclick="location.reload()">Reintentar</button>';
   render();
+  if (!P.nombre) askName(true);
 })();
 </script>
 </body>

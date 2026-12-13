@@ -1576,7 +1576,8 @@ function applyDec(k) {
   R.lessons.push(d);
   R.newCard = !P.cards[d.pen]; P.cards[d.pen] = (P.cards[d.pen] || 0) + 1; if (R.newCard) { R.newCards.push(d.pen); setTimeout(() => sfx('card'), 700); }
   P.choices = (P.choices || 0) + 1;
-  saveP(); render(); window.scrollTo({ top: 0, behavior: 'smooth' });
+  saveP(); render();
+  setTimeout(() => { const pn = DB.pen.get(d.pen); reg('partida', { momento: e.titulo, anio: fmtY(e.anio), personaje: per && !per.gen ? per.nombre + ' (' + per.rol + ')' : '', pensador: pn ? pn.nombre : d.pen, postura: optTxt(d), jugados: Object.keys(P.played || {}).length + (P.played && P.played[e.id] ? 0 : 1) }); }, 50); window.scrollTo({ top: 0, behavior: 'smooth' });
 }
 function focusResult() { const el = document.querySelector('.result'); if (el) setTimeout(() => el.scrollIntoView({ behavior: 'smooth', block: 'center' }), 80); }
 function vDecResult(d, decs) {
@@ -2118,6 +2119,16 @@ function clearDiary(b) {
 }
 
 
+/* ---------- registro de jugadores en la planilla (pestañas Visitas, Partidas y Jugadores) ---------- */
+function regURL() { return (DB.config && DB.config.registro_url) || ''; }
+function uid() { if (!P.uid) { P.uid = 'j' + Date.now().toString(36) + Math.random().toString(36).slice(2, 7); saveP(); } return P.uid; }
+function reg(tipo, extra) {
+  const u = regURL(); if (!u || !P.nombre || !/^https:\/\/script\.google\.com\//.test(u)) return;
+  const body = Object.assign({ tipo, id: uid(), nombre: P.nombre, disp: /Mobi|Android|iPhone|iPad/i.test(navigator.userAgent) ? 'celular' : 'computadora',
+    jugados: Object.keys(P.played || {}).length, medallas: medalCount(), decisiones: P.choices || 0 }, extra || {});
+  try { fetch(u, { method: 'POST', mode: 'no-cors', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify(body), keepalive: true }).catch(() => {}); } catch (e) {}
+}
+
 /* ---------- nombre del jugador y reinicio ---------- */
 function askName(first) {
   openModal(`<div class="namebox">
@@ -2135,7 +2146,7 @@ function askName(first) {
 function saveName() {
   const v = ($('#pname').value || '').replace(/\s+/g, ' ').trim();
   if (!v) { const i = $('#pname'); i.classList.add('shake'); setTimeout(() => i.classList.remove('shake'), 500); i.focus(); return; }
-  P.nombre = v.slice(0, 24); saveP(); delete $('#modal').dataset.lock; closeModal(); render();
+  const nuevo = !P.nombre; P.nombre = v.slice(0, 24); saveP(); delete $('#modal').dataset.lock; closeModal(); render(); reg(nuevo ? 'visita' : 'nombre');
 }
 function askReset() {
   openModal(`<div class="namebox">
@@ -2155,7 +2166,7 @@ function resetGame() { try { localStorage.removeItem(STORE); } catch (e) {} loca
     : DB.source === 'cache' ? `No se pudo leer la planilla: se muestra la última versión guardada (${new Date(DB.cacheT).toLocaleString('es-AR')}).<button onclick="location.reload()">Reintentar</button>`
     : 'No se pudo leer la planilla: se muestra la copia de respaldo.<button onclick="location.reload()">Reintentar</button>';
   render();
-  if (!P.nombre) askName(true);
+  if (!P.nombre) askName(true); else reg('visita');
 })();
 </script>
 </body>

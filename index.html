@@ -400,6 +400,7 @@ footer{padding:26px 0 30px;text-align:center;font-size:11px;color:#78716C}
 .vprev .vptop b{font-family:var(--serif);font-size:clamp(16px,2.6vw,22px);font-weight:400}
 .vprev .vpbar{position:absolute;left:0;right:0;bottom:0;height:4px;background:rgba(255,255,255,.15)}
 .vprev .vpbar i{display:block;height:100%;width:0;background:var(--gold);transition:width .25s linear}
+.vprev .vperrmsg{display:none;position:absolute;left:50%;bottom:22px;transform:translateX(-50%);padding:6px 12px;border-radius:999px;background:rgba(6,8,13,.8);font-size:12.5px;color:var(--muted)}.vprev.vperr .vperrmsg{display:block}.vprev.vperr video{object-fit:cover}
 .vpcta{display:flex;gap:10px}.vpcta .btn{flex:1}
 .defn{margin:8px 0 0;font-size:17px;color:#D6D3D1}.defn b{color:var(--gold);font-family:var(--serif);font-size:24px;display:inline-block;margin-left:4px}
 .ending{margin:16px auto;max-width:560px;padding:18px;border-radius:18px;background:var(--card);border:1px solid rgba(var(--goldRgb),.35)}
@@ -1167,7 +1168,7 @@ function dlgTap(ev) {
   const el = document.querySelector('.vn .vbox p[data-vn]');
   if (el && el.dataset.typing) { clearInterval(vnTimer); el.textContent = el.dataset.vn; el.dataset.typing = ''; vnQuiet(); return; }
   const R = S.run, e = DB.esc.get(R.scene), n = dlgLines(e, curPer()).length;
-  if ((R.dk ?? 0) + 1 < n) dlgGo((R.dk ?? 0) + 1); else setStep(1);
+  if ((R.dk ?? 0) + 1 < n) dlgGo((R.dk ?? 0) + 1); else toDebate();
 }
 function vDlg(e, lines, k, per) {
   const l = lines[k], n = lines.length, me = !!l.para, nx = lines[k + 1], nar = !me && /^narraci[oó]n$/i.test(l.nombre);
@@ -1192,7 +1193,7 @@ function vDlg(e, lines, k, per) {
       ${k > 0 ? `<button class="btn btn-ghost" onclick="dlgGo(${k - 1})">← Anterior</button>` : `<button class="btn btn-ghost" onclick="dlgGo(null)">← Volver</button>`}
       <button class="btn btn-gold" onclick="${nx ? `dlgGo(${k + 1})` : 'toDebate()'}">${nx ? 'Seguir →' : '¿Quiénes debaten? →'}</button>
     </div>
-    ${nx ? `<button class="skiplink" onclick="setStep(1)">Saltar la escena</button>` : ''}`;
+    ${nx ? `<button class="skiplink" onclick="toDebate()">Saltar la escena</button>` : ''}`;
 }
 
 /* ---------- PARTIDA ---------- */
@@ -1267,9 +1268,9 @@ function vidBack() { S.run.vidk = false; render(); }
 function vVid(e) {
   return `<div class="vprev enter">
     <video src="${esc(e.video)}" poster="${esc(e.img)}" autoplay muted playsinline preload="auto"
-      onended="vidDone()" onerror="vidDone()" ontimeupdate="const b=this.parentNode.querySelector('.vpbar i'); if (b && this.duration) b.style.width=(this.currentTime/this.duration*100)+'%'"></video>
+      onended="vidDone()" onerror="this.parentNode.classList.add('vperr')" ontimeupdate="const b=this.parentNode.querySelector('.vpbar i'); if (b && this.duration) b.style.width=(this.currentTime/this.duration*100)+'%'"></video>
     <div class="vptop"><small>Antes del debate</small><b>${esc(zTitle(e.titulo))}</b></div>
-    <div class="vpbar"><i></i></div>
+    <div class="vpbar"><i></i></div><div class="vperrmsg">No se pudo cargar el video</div>
   </div>
   <div class="stickycta vpcta"><button class="btn btn-ghost" onclick="vidBack()">← Volver</button><button class="btn btn-gold" onclick="vidDone()">Ir al debate →</button></div>`;
 }

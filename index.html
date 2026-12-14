@@ -601,6 +601,24 @@ footer{padding-bottom:20px}
 .zrow p{font-size:12.5px;line-height:1.45;color:#D6D3D1;margin-top:5px}
 .zrow .faces{margin-top:7px}.zrow:not(.r) .faces{justify-content:flex-end}
 .zrow .tagp{margin-top:6px}
+.zbg{position:fixed;inset:0;z-index:-1;overflow:hidden;background:var(--bg)}
+.zbg img{position:absolute;inset:-4%;width:108%;height:108%;object-fit:cover;opacity:0;transition:opacity 1.1s ease;filter:blur(1.5px) saturate(.95);animation:kb 40s ease-in-out infinite alternate}
+.zbg img.a{opacity:1}.zbg.flip img.a{opacity:0}.zbg.flip img.b{opacity:1}
+.zbg img:not([src]){display:none}
+.zbg::after{content:"";position:absolute;inset:0;background:radial-gradient(ellipse at 50% 40%,rgba(10,13,20,.3),rgba(10,13,20,.72) 75%),linear-gradient(180deg,rgba(10,13,20,.2),rgba(10,13,20,.75))}
+.zrow.on{background:rgba(10,13,20,.55);box-shadow:inset 0 0 0 1px rgba(251,191,36,.35);backdrop-filter:blur(4px)}
+.zwho{margin-top:9px}
+.zwho small{display:block;font-size:9.5px;font-weight:800;letter-spacing:.12em;text-transform:uppercase;color:var(--muted);margin-bottom:5px}
+.zppl{display:flex;gap:8px}
+.zrow:not(.r) .zppl{justify-content:flex-end}
+.zp{display:flex;flex-direction:column;align-items:center;gap:3px;width:46px}
+.zp .pt{width:40px;height:40px;border:2px solid rgba(251,191,36,.6);box-shadow:0 4px 10px rgba(0,0,0,.4)}
+.zp em{font-style:normal;font-size:10px;line-height:1.1;color:#E7E5E4;text-align:center;max-width:52px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+@media(min-width:900px){
+ .zbg img{inset:0;width:100%;height:100%;filter:saturate(1.05) brightness(.95);animation:kb 50s ease-in-out infinite alternate}
+ .zbg::after{background:linear-gradient(90deg,rgba(10,13,20,.25) 0%,rgba(10,13,20,.82) 24%,rgba(10,13,20,.9) 50%,rgba(10,13,20,.82) 76%,rgba(10,13,20,.25) 100%),linear-gradient(180deg,rgba(10,13,20,.5),transparent 30%,transparent 70%,rgba(10,13,20,.7))}
+}
+@media(max-width:640px){.zp{width:40px}.zp .pt{width:34px;height:34px}.zppl{gap:5px}.zrow:not(.r) .zppl{justify-content:flex-end}}
 .zrow .im{position:relative}
 .zrow.soon{opacity:.55;cursor:default}
 .zrow.soon .im{filter:grayscale(1) brightness(.7);border-style:dashed;border-color:rgba(255,255,255,.3)}
@@ -1070,10 +1088,11 @@ function vSelect() {
         <p class="muted" style="margin-top:4px;font-size:13.5px">Ordenados en el tiempo. Tocá la línea para saltar.</p>
         ${rulerHTML(sc, 0)}
       </div>
+      <div class="zbg" aria-hidden="true"><img class="a" alt=""><img class="b" alt=""></div>
       <div class="zz">${zItems(sc).map(({ s, era: er, i, soon }) => { if (soon) { const h = er !== era ? `<div class="zera"><span>${esc(er)}</span></div>` : ''; era = er; return h + zSoon(s, zSide++); } const head = er !== era ? `<div class="zera"><span>${esc(er)}</span></div>` : ''; era = er; const cs = sceneChars(s); const ln = DB.linea.find(l => l.esc === s.id); const side = zSide++ % 2 ? 'r' : 'l'; return `${head}
         <button class="srow zrow ${side} ${i ? '' : 'on'}" data-i="${i}" onclick="go('select',{scene:'${s.id}'})">
           <div class="ztxt"><h3>${esc(zTitle(s.titulo))}</h3>${ln ? `<p>${esc(ln.desc)}</p>` : ''}${playedTag(s.id)}
-            <div class="faces">${cs.slice(0, 3).map(c => perPt(c, 'round', 9)).join('')}</div></div>
+            ${cs.length ? `<div class="zwho"><small>Podés ser</small><div class="zppl">${cs.slice(0, 3).map(c => `<span class="zp">${perPt(c, 'round', 12)}<em>${esc(c.nombre)}</em></span>`).join('')}</div></div>` : ''}</div>
           <div class="zdot"></div>
           <div class="zpic"><span class="zarr">${side === 'l' ? '→' : '←'}</span><div class="im"><img src="${esc(s.img)}" alt="" loading="lazy" ${tryAttr(s.img)} onerror="imgFail(this)"></div><div class="zyr"><b>${fmtY(s.anio)}</b><small>${hace(s.anio)}</small></div></div>
         </button>`; }).join('')}</div>
@@ -2092,7 +2111,8 @@ function initTimeline() {
 function initSelectRuler() {
   const root = document.querySelector('.selw'); if (!root) return;
   const sc = selScenes(), rows = [...root.querySelectorAll('.srow')]; let cur = 0, lock = 0;
-  const apply = i => { cur = i; rulerSet(root, i); rulerSegLabel(root, sc[i].seg); rows.forEach(r => r.classList.toggle('on', +r.dataset.i === i)); };
+  const apply = i => { cur = i; rulerSet(root, i); rulerSegLabel(root, sc[i].seg); rows.forEach(r => r.classList.toggle('on', +r.dataset.i === i)); zBg(sc[i].s); };
+  zBg(sc[0] && sc[0].s);
   rulerBind(root, sc, i => { const r = rows[i]; if (!r) return; lock = Date.now(); const top = r.getBoundingClientRect().top + window.scrollY - (root.querySelector('.selstick').offsetHeight + 70); window.scrollTo({ top, behavior: 'smooth' }); apply(i); sfx('click'); });
   const onScroll = () => { if (!document.body.contains(root)) return window.removeEventListener('scroll', onScroll); if (Date.now() - lock < 800) return; const lim = root.querySelector('.selstick').getBoundingClientRect().bottom + 20; let best = 0; rows.forEach((r, i) => { if (r.getBoundingClientRect().top <= lim + 40) best = i; }); if (best !== cur) apply(best); };
   window.addEventListener('scroll', onScroll, { passive: true });
@@ -2109,6 +2129,14 @@ function zSoon(s, k) {
     <div class="zdot"></div>
     <div class="zpic"><div class="im">${s.img ? `<img src="${esc(s.img)}" alt="" loading="lazy" ${tryAttr(s.img)} onerror="imgFail(this)">` : ''}<span class="zlock">🔒</span></div><div class="zyr"><b>${fmtY(s.anio)}</b><small>${hace(s.anio)}</small></div></div>
   </div>`;
+}
+function zBg(e) {
+  const box = document.querySelector('.zbg'); if (!box || !e || !e.img || box.dataset.cur === e.id) return;
+  box.dataset.cur = e.id;
+  const [a, b] = box.querySelectorAll('img'), show = box.classList.contains('flip') ? a : b, hide = show === a ? b : a;
+  show.onload = () => { box.classList.toggle('flip'); show.onload = null; };
+  show.onerror = () => { show.onerror = null; };
+  show.src = e.img;
 }
 function zReveal() {
   const rows = document.querySelectorAll('.zz .zrow'); if (!rows.length) return;

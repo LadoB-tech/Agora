@@ -386,6 +386,7 @@ footer{padding:26px 0 30px;text-align:center;font-size:11px;color:#78716C}
 .stars.big i:nth-child(2){animation-delay:.25s}.stars.big i:nth-child(3){animation-delay:.5s}
 @keyframes starIn{from{transform:scale(0) rotate(-60deg);opacity:0}to{transform:none;opacity:1}}
 .tl-ev .stars,.scard .stars{font-size:14px;margin-top:6px}
+.defn{margin:8px 0 0;font-size:17px;color:#D6D3D1}.defn b{color:var(--gold);font-family:var(--serif);font-size:24px;display:inline-block;margin-left:4px}
 .ending{margin:16px auto;max-width:560px;padding:18px;border-radius:18px;background:var(--card);border:1px solid rgba(251,191,36,.35)}
 .ending small{font-size:10px;letter-spacing:.14em;text-transform:uppercase;font-weight:800;color:var(--gold)}
 .ending h3{font-family:var(--serif);font-size:26px;margin:4px 0 6px}
@@ -969,7 +970,7 @@ function buildDB(raw) {
   T('Decisiones').forEach(r => {
     const e = idn(r.escenario_id), p = idn(r.pensador_id); if (!e || !DB.pen.has(p)) return;
     if (!DB.dec.has(e)) DB.dec.set(e, []);
-    DB.dec.get(e).push({ esc: e, pen: p, opcion: norm(r.opcion), opcionP: norm(r.opcion_personaje), og: { f: norm(r.opcion_f), m: norm(r.opcion_m), nb: norm(r.opcion_nb) }, dg: { f: norm(r.devolucion_f), m: norm(r.devolucion_m), nb: norm(r.devolucion_nb) }, postura: norm(r.postura), devolucion: norm(r.devolucion), leccion: norm(r.leccion),
+    DB.dec.get(e).push({ esc: e, pen: p, opcion: norm(r.opcion), opcionP: norm(r.opcion_personaje), og: { f: norm(r.opcion_f), m: norm(r.opcion_m), nb: norm(r.opcion_nb) }, dg: { f: norm(r.devolucion_f), m: norm(r.devolucion_m), nb: norm(r.devolucion_nb) }, postura: norm(r.postura), def: norm(r.definicion), devolucion: norm(r.devolucion), leccion: norm(r.leccion),
       fx: { libertad: num(r.libertad) || 0, vida: num(r.vida) || 0, orden: num(r.orden) || 0, etica: num(r.etica) || 0 } });
   });
   DB.per = T('Personajes').filter(r => idn(r.id) && isOn(r.activo)).map(r => {
@@ -1842,7 +1843,8 @@ function vSummary() {
   const got = Object.keys(P.cards || {}).filter(id => DB.pen.has(id)).length;
   return `<div class="wrap sum">
     <span class="chip">Momento completado</span>
-    <h2 class="t" style="margin-top:12px">${per.gen ? 'Así terminó tu recorrido' : esc(per.nombre) + ', así terminó tu recorrido'}</h2>
+    ${(() => { const nm = P.nombre || (per.gen ? '' : per.nombre), d = hs && (DB.dec.get(R.scene) || []).find(x => x.pen === hs.pen), df = (d && d.def) || (p && p.corriente) || '';
+      return `<h2 class="t" style="margin-top:12px">${nm ? esc(nm) + ', a' : 'A'}prendiste sobre «${esc(e ? zTitle(e.titulo) : '')}»</h2>${df ? `<p class="defn">y te definís como: <b>${esc(df)}</b></p>` : ''}`; })()}
     ${p ? `<div class="ending"><small>En ${esc(fmtY(e.anio))} estuviste con</small><h3>${esc(p.nombre)}</h3><p>${esc(hs.opcion)}</p></div>` : ''}
     <div class="grid4">
       <div class="box"><b data-n="${R.lessons.length}">${R.lessons.length}</b><small>ideas nuevas</small></div>

@@ -578,6 +578,54 @@ footer{padding-bottom:20px}
 .srow h3{font-family:var(--serif);font-size:17px;line-height:1.25;margin-top:3px}
 .srow .faces{display:flex;gap:4px;margin-top:6px}.srow .faces .pt{width:24px;height:24px}
 .srow .go{font-size:26px;color:var(--muted);padding:0 6px}
+.zz{position:relative;padding:6px 0 30px}
+.zz::before{content:"";position:absolute;left:50%;top:0;bottom:0;width:3px;margin-left:-1.5px;background:linear-gradient(var(--gold),rgba(251,191,36,.25));border-radius:2px}
+.zera{position:relative;text-align:center;margin:26px 0 14px;z-index:1}
+.zera span{display:inline-block;font-family:var(--serif);font-size:13px;letter-spacing:.16em;text-transform:uppercase;color:#0B0F17;background:var(--gold);padding:7px 16px;border-radius:999px;box-shadow:0 0 0 5px #0B0F17}
+.zrow{display:grid;grid-template-columns:1fr 26px 1fr;gap:0 10px;align-items:center;padding:12px 6px;margin:0 0 6px;background:transparent;border:0;border-radius:18px;position:relative}
+.zrow.on{background:rgba(251,191,36,.07)}
+.zrow .ztxt{grid-column:1;grid-row:1;text-align:right}
+.zrow .zdot{grid-column:2;grid-row:1;justify-self:center;width:16px;height:16px;border-radius:50%;background:#0B0F17;border:3px solid var(--gold);z-index:1;transition:transform .25s}
+.zrow.on .zdot{background:var(--gold);transform:scale(1.25);box-shadow:0 0 16px rgba(251,191,36,.6)}
+.zrow .zpic{grid-column:3;grid-row:1;display:flex;align-items:center;gap:10px}
+.zrow.r .ztxt{grid-column:3;text-align:left}
+.zrow.r .zpic{grid-column:1;flex-direction:row-reverse;justify-content:flex-start}
+.zrow .im{width:96px;height:96px;border-radius:18px;border:2px solid rgba(251,191,36,.55);box-shadow:0 8px 22px rgba(0,0,0,.45)}
+.zrow:hover .im{border-color:var(--gold)}
+.zrow .zarr{color:var(--gold);font-size:20px;font-weight:800;opacity:.8}
+.zrow .zyr{display:flex;flex-direction:column;line-height:1}
+.zrow.r .zyr{align-items:flex-end}
+.zrow .zyr b{font-family:var(--serif);font-size:26px;color:#F5F0E6}
+.zrow .zyr small{font-size:10.5px;color:var(--muted);margin-top:4px;font-weight:700;letter-spacing:.02em}
+.zrow h3{font-family:var(--serif);font-size:16px;line-height:1.2;color:var(--gold);margin:0}
+.zrow p{font-size:12.5px;line-height:1.45;color:#D6D3D1;margin-top:5px}
+.zrow .faces{margin-top:7px}.zrow:not(.r) .faces{justify-content:flex-end}
+.zrow .tagp{margin-top:6px}
+.zrow .im{position:relative}
+.zrow.soon{opacity:.55;cursor:default}
+.zrow.soon .im{filter:grayscale(1) brightness(.7);border-style:dashed;border-color:rgba(255,255,255,.3)}
+.zrow.soon .zdot{border-color:rgba(255,255,255,.35)}
+.zrow.soon h3{color:#D6D3D1}
+.zrow .zlock{position:absolute;inset:0;display:grid;place-items:center;font-size:26px;filter:none}
+.zsoon{display:inline-block;font-size:10px;font-weight:800;letter-spacing:.12em;text-transform:uppercase;color:#0B0F17;background:rgba(255,255,255,.6);border-radius:999px;padding:3px 9px;margin-bottom:5px}
+.zrow .zpic,.zrow .ztxt{transition:transform .7s cubic-bezier(.2,.8,.2,1),opacity .7s}
+.zz .zrow:not(.in) .zpic{opacity:0;transform:translateX(40px) scale(.92)}
+.zz .zrow.r:not(.in) .zpic{transform:translateX(-40px) scale(.92)}
+.zz .zrow:not(.in) .ztxt{opacity:0;transform:translateY(14px)}
+.zz .zrow.in .ztxt{transition-delay:.12s}
+@media (prefers-reduced-motion: reduce){.zz .zrow .zpic,.zz .zrow .ztxt{opacity:1!important;transform:none!important}}
+@media(max-width:640px){
+ .zrow{grid-template-columns:1fr 18px 1fr;gap:0 8px;padding:10px 2px}
+ .zrow .zpic{flex-direction:column;align-items:flex-start;gap:6px}
+ .zrow.r .zpic{flex-direction:column;align-items:flex-end}
+ .zrow .zarr{display:none}
+ .zrow .im{width:100%;max-width:130px;height:auto;aspect-ratio:1}
+ .zrow .zyr b{font-size:22px}
+ .zrow h3{font-size:14.5px}
+ .zrow p{font-size:11.5px}
+ .zrow .zdot{width:14px;height:14px}
+ .zrow .faces .pt{width:20px;height:20px}
+}
 @media(min-width:900px){.srow .im{width:120px;height:90px}.srow h3{font-size:19px}.selstick{top:56px}}
 /* fondo con la imagen del escenario (elegir personaje) */
 .pagebg{position:fixed;inset:0;z-index:-1;overflow:hidden}
@@ -965,6 +1013,7 @@ function render() {
   if (S.screen === 'home') startSlides();
   if (S.screen === 'timeline') initTimeline();
   if (S.screen === 'select' && !S.scene) initSelectRuler();
+  if (S.screen === 'select' && !S.scene) zReveal();
   startFX(); syncSound(); stagger(); typewriter(); vnType(); celebrate(); showTrophies();
 }
 
@@ -1014,19 +1063,19 @@ function sceneChars(e) {
 function vSelect() {
   const e = S.scene && DB.esc.get(S.scene);
   if (!e) {
-    const sc = selScenes(); let era = null;
+    const sc = selScenes(); let era = null, zSide = 0;
     return `<div class="wrap selw">
       <div class="selstick">
         <h2 class="t">¿Qué momento querés vivir?</h2>
         <p class="muted" style="margin-top:4px;font-size:13.5px">Ordenados en el tiempo. Tocá la línea para saltar.</p>
         ${rulerHTML(sc, 0)}
       </div>
-      <div class="slist">${sc.map(({ s, era: er }, i) => { const head = er !== era ? `<div class="sera">${esc(er)}</div>` : ''; era = er; const cs = sceneChars(s); return `${head}
-        <button class="srow ${i ? '' : 'on'}" data-i="${i}" onclick="go('select',{scene:'${s.id}'})">
-          <div class="im"><img src="${esc(s.img)}" alt="" loading="lazy" ${tryAttr(s.img)} onerror="imgFail(this)"></div>
-          <div class="b"><small>${fmtY(s.anio)} · ${hace(s.anio)}</small><h3>${esc(s.titulo)}</h3>${playedTag(s.id)}
+      <div class="zz">${zItems(sc).map(({ s, era: er, i, soon }) => { if (soon) { const h = er !== era ? `<div class="zera"><span>${esc(er)}</span></div>` : ''; era = er; return h + zSoon(s, zSide++); } const head = er !== era ? `<div class="zera"><span>${esc(er)}</span></div>` : ''; era = er; const cs = sceneChars(s); const ln = DB.linea.find(l => l.esc === s.id); const side = zSide++ % 2 ? 'r' : 'l'; return `${head}
+        <button class="srow zrow ${side} ${i ? '' : 'on'}" data-i="${i}" onclick="go('select',{scene:'${s.id}'})">
+          <div class="ztxt"><h3>${esc(zTitle(s.titulo))}</h3>${ln ? `<p>${esc(ln.desc)}</p>` : ''}${playedTag(s.id)}
             <div class="faces">${cs.slice(0, 3).map(c => perPt(c, 'round', 9)).join('')}</div></div>
-          <span class="go">›</span>
+          <div class="zdot"></div>
+          <div class="zpic"><span class="zarr">${side === 'l' ? '→' : '←'}</span><div class="im"><img src="${esc(s.img)}" alt="" loading="lazy" ${tryAttr(s.img)} onerror="imgFail(this)"></div><div class="zyr"><b>${fmtY(s.anio)}</b><small>${hace(s.anio)}</small></div></div>
         </button>`; }).join('')}</div>
     </div>`;
   }
@@ -2048,6 +2097,26 @@ function initSelectRuler() {
   const onScroll = () => { if (!document.body.contains(root)) return window.removeEventListener('scroll', onScroll); if (Date.now() - lock < 800) return; const lim = root.querySelector('.selstick').getBoundingClientRect().bottom + 20; let best = 0; rows.forEach((r, i) => { if (r.getBoundingClientRect().top <= lim + 40) best = i; }); if (best !== cur) apply(best); };
   window.addEventListener('scroll', onScroll, { passive: true });
 }
+function zItems(sc) {
+  const on = sc.map((x, i) => ({ ...x, i }));
+  const soon = [...DB.esc.values()].filter(e => !e.on && DB.linea.some(l => l.esc === e.id)).map(e => ({ s: e, era: ERAS[eraIdxYear(e.anio ?? 0)], soon: true }));
+  return [...on, ...soon].sort((a, b) => (a.s.anio ?? 0) - (b.s.anio ?? 0) || (a.soon ? 1 : -1));
+}
+function zSoon(s, k) {
+  const ln = DB.linea.find(l => l.esc === s.id), side = (k ?? 0) % 2 ? 'r' : 'l';
+  return `<div class="zrow soon ${side}">
+    <div class="ztxt"><span class="zsoon">Próximamente</span><h3>${esc(zTitle(s.titulo))}</h3>${ln ? `<p>${esc(ln.desc)}</p>` : ''}</div>
+    <div class="zdot"></div>
+    <div class="zpic"><div class="im">${s.img ? `<img src="${esc(s.img)}" alt="" loading="lazy" ${tryAttr(s.img)} onerror="imgFail(this)">` : ''}<span class="zlock">🔒</span></div><div class="zyr"><b>${fmtY(s.anio)}</b><small>${hace(s.anio)}</small></div></div>
+  </div>`;
+}
+function zReveal() {
+  const rows = document.querySelectorAll('.zz .zrow'); if (!rows.length) return;
+  if (REDUCED || !('IntersectionObserver' in window)) { rows.forEach(r => r.classList.add('in')); return; }
+  const io = new IntersectionObserver(es => es.forEach(en => { if (en.isIntersecting) { en.target.classList.add('in'); io.unobserve(en.target); } }), { rootMargin: '0px 0px -8% 0px', threshold: .12 });
+  rows.forEach(r => io.observe(r));
+}
+function zTitle(t) { const m = t.match(/^([^:]*):\s*(.+)$/); if (!m || !/\d/.test(m[1])) return t; const x = m[2]; return x.charAt(0).toUpperCase() + x.slice(1); }
 function selScenes() { return [...activeScenes()].sort((a, b) => (a.anio ?? 0) - (b.anio ?? 0)).map(s => ({ s, seg: segOf(eraIdxYear(s.anio ?? 0)), era: ERAS[eraIdxYear(s.anio ?? 0)], playable: true, label: s.titulo })); }
 function chips(ids) { return ids.map(id => { const o = DB.pen.get(id); return `<button class="pchip" onclick="openFicha('${id}')">${penPt(o, 'round')}${esc(o.nombre)}</button>`; }).join(''); }
 function genBlock(p) {

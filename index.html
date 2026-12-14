@@ -386,6 +386,11 @@ footer{padding:26px 0 30px;text-align:center;font-size:11px;color:#78716C}
 .stars.big i:nth-child(2){animation-delay:.25s}.stars.big i:nth-child(3){animation-delay:.5s}
 @keyframes starIn{from{transform:scale(0) rotate(-60deg);opacity:0}to{transform:none;opacity:1}}
 .tl-ev .stars,.scard .stars{font-size:14px;margin-top:6px}
+.vn.narr .vnarr{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:84px;height:84px;border-radius:50%;display:grid;place-items:center;font-size:42px;background:rgba(15,23,42,.72);border:1px solid rgba(251,191,36,.45);box-shadow:0 0 40px rgba(251,191,36,.18);animation:narrIn .6s ease both}
+.vn.narr .vbox{background:linear-gradient(180deg,rgba(41,32,18,.94),rgba(28,22,14,.96));border-color:rgba(251,191,36,.45)}
+.vn.narr .vbox .nm{font-family:var(--sans);font-size:11px;font-weight:800;letter-spacing:.16em;text-transform:uppercase}
+.vn.narr .vbox p{font-family:var(--serif);font-style:italic}
+@keyframes narrIn{from{opacity:0;transform:translate(-50%,-40%)}to{opacity:1;transform:translate(-50%,-50%)}}
 .defn{margin:8px 0 0;font-size:17px;color:#D6D3D1}.defn b{color:var(--gold);font-family:var(--serif);font-size:24px;display:inline-block;margin-left:4px}
 .ending{margin:16px auto;max-width:560px;padding:18px;border-radius:18px;background:var(--card);border:1px solid rgba(251,191,36,.35)}
 .ending small{font-size:10px;letter-spacing:.14em;text-transform:uppercase;font-weight:800;color:var(--gold)}
@@ -1143,20 +1148,20 @@ function dlgTap(ev) {
   if ((R.dk ?? 0) + 1 < n) dlgGo((R.dk ?? 0) + 1); else setStep(1);
 }
 function vDlg(e, lines, k, per) {
-  const l = lines[k], n = lines.length, me = !!l.para, nx = lines[k + 1];
+  const l = lines[k], n = lines.length, me = !!l.para, nx = lines[k + 1], nar = !me && /^narraci[oó]n$/i.test(l.nombre);
   const who = me ? (per.gen ? 'Vos' : per.nombre) : l.nombre;
   const rol = me ? (per.gen ? '' : per.rol) : l.rol;
   const pic = me ? perPt(per, '', 30) : l.pen && DB.pen.has(l.pen) ? penPt(DB.pen.get(l.pen), '', 30)
     : l.foto ? portrait(l.foto, l.nombre, 'dlg_' + k, '', 30) : `<div class="vemo">${esc(l.emoji || '💬')}</div>`;
-  return `<div class="vn dlg ${me ? 'mine' : ''}" onclick="dlgTap(event)">
+  return `<div class="vn dlg ${me ? 'mine' : ''} ${nar ? 'narr' : ''}" onclick="dlgTap(event)">
       <div class="vbg"><img src="${esc(e.img)}" alt="" ${tryAttr(e.img)} onerror="this.style.visibility='hidden'"></div>
       <div class="vstage">
         <div class="vtop"><div class="vq"><small>${esc(fmtY(e.anio))} · La escena</small>${esc(e.concepto || e.titulo)}</div><span class="vcount">${k + 1} / ${n}</span></div>
-        <div class="vspot"></div><div class="vspk talking" key="d${k}">${pic}</div>
-        ${!me && per ? `<div class="vme">${perPt(per, '', 22)}<b>Vos</b>${per.gen ? '' : `<small>${esc(per.nombre)}</small>`}</div>` : ''}
+        ${nar ? `<div class="vnarr" key="d${k}">${esc(l.emoji || '📜')}</div>` : `<div class="vspot"></div><div class="vspk talking" key="d${k}">${pic}</div>`}
+        ${!me && !nar && per ? `<div class="vme">${perPt(per, '', 22)}<b>Vos</b>${per.gen ? '' : `<small>${esc(per.nombre)}</small>`}</div>` : ''}
       </div>
       <div class="vbox">
-        <div class="vhead"><span class="nm">${l.emoji && !me ? esc(l.emoji) + ' ' : ''}${esc(who)}</span>${rol ? `<small class="vrol">${esc(rol)}</small>` : ''}</div>
+        <div class="vhead">${nar ? `<span class="nm">${esc(rol || (k ? 'Mientras tanto…' : 'La historia'))}</span>` : `<span class="nm">${l.emoji && !me ? esc(l.emoji) + ' ' : ''}${esc(who)}</span>${rol ? `<small class="vrol">${esc(rol)}</small>` : ''}`}</div>
         <p data-vn="${esc(l.texto)}">${esc(l.texto)}</p>
         <span class="nx">Tocá para ${nx ? 'seguir' : 'ir a la mesa del debate'} ▸</span>
       </div>

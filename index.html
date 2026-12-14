@@ -401,6 +401,7 @@ footer{padding:26px 0 30px;text-align:center;font-size:11px;color:#78716C}
 .vprev .vpbar{position:absolute;left:0;right:0;bottom:0;height:4px;background:rgba(255,255,255,.15)}
 .vprev .vpbar i{display:block;height:100%;width:0;background:var(--gold);transition:width .25s linear}
 .vprev .vperrmsg{display:none;position:absolute;left:50%;bottom:22px;transform:translateX(-50%);padding:6px 12px;border-radius:999px;background:rgba(6,8,13,.8);font-size:12.5px;color:var(--muted)}.vprev.vperr .vperrmsg{display:block}.vprev.vperr video{object-fit:cover}
+.vprev video{transition:opacity .5s}.vprev.vpload video{opacity:0}.vprev.vpload::after{content:"";position:absolute;left:50%;top:50%;width:38px;height:38px;margin:-19px 0 0 -19px;border-radius:50%;border:3px solid rgba(255,255,255,.18);border-top-color:var(--gold);animation:vpspin .8s linear infinite}@keyframes vpspin{to{transform:rotate(360deg)}}
 .vpcta{display:flex;gap:10px}.vpcta .btn{flex:1}
 .defn{margin:8px 0 0;font-size:17px;color:#D6D3D1}.defn b{color:var(--gold);font-family:var(--serif);font-size:24px;display:inline-block;margin-left:4px}
 .ending{margin:16px auto;max-width:560px;padding:18px;border-radius:18px;background:var(--card);border:1px solid rgba(var(--goldRgb),.35)}
@@ -1258,6 +1259,7 @@ function sceneMini(e, per) {
 function sceneQ(t) { const m = String(t || '').match(/¿[^¿?]+\?\s*$/); return m ? m[0].trim() : ''; }
 const STEP_NAMES = ['La situación', 'La mesa del debate', 'El debate', 'Lo que pasó'];
 function sceneStep(R) { return R.ans != null ? 3 : (R.sst != null ? R.sst : (R.introDone ? 2 : 0)); }
+const vidPre = Object.assign(document.createElement('video'), { preload: 'auto', muted: true });
 function toDebate() {
   const R = S.run, e = DB.esc.get(R.scene);
   if (e && e.video && !R.vidk) { R.vidk = true; sfx('page'); render(); window.scrollTo({ top: 0, behavior: 'smooth' }); return; }
@@ -1266,9 +1268,9 @@ function toDebate() {
 function vidDone() { const R = S.run; if (!R) return; R.vidk = false; setStep(1); }
 function vidBack() { S.run.vidk = false; render(); }
 function vVid(e) {
-  return `<div class="vprev enter">
-    <video src="${esc(e.video)}" poster="${esc(e.img)}" autoplay muted playsinline preload="auto"
-      onended="vidDone()" onerror="this.parentNode.classList.add('vperr')" ontimeupdate="const b=this.parentNode.querySelector('.vpbar i'); if (b && this.duration) b.style.width=(this.currentTime/this.duration*100)+'%'"></video>
+  return `<div class="vprev enter vpload">
+    <video src="${esc(e.video)}" autoplay muted playsinline preload="auto" onplaying="this.parentNode.classList.remove('vpload')"
+      onended="vidDone()" onerror="this.parentNode.classList.remove('vpload');this.parentNode.classList.add('vperr')" ontimeupdate="const b=this.parentNode.querySelector('.vpbar i'); if (b && this.duration) b.style.width=(this.currentTime/this.duration*100)+'%'"></video>
     <div class="vptop"><small>Antes del debate</small><b>${esc(zTitle(e.titulo))}</b></div>
     <div class="vpbar"><i></i></div><div class="vperrmsg">No se pudo cargar el video</div>
   </div>
@@ -1562,6 +1564,7 @@ function vScene(rd) {
   const back = n => `<button class="backlink" onclick="setStep(${n})">← Volver</button>`;
   const dl = dlgLines(e, per);
   if (st === 0 && R.vidk && e.video) return vVid(e);
+  if (st === 0 && e.video && vidPre.src !== new URL(e.video, location.href).href) { vidPre.src = e.video; vidPre.load(); }
   if (st === 0 && dl.length && R.dk != null) return vDlg(e, dl, Math.min(R.dk, dl.length - 1), per);
   if (st === 0) return `${heroHTML(e, per, ctx)}
     <div class="stickycta"><button class="btn btn-gold" onclick="${dl.length ? 'dlgGo(0)' : 'toDebate()'}">${dl.length ? 'Ver qué pasa →' : '¿Quiénes debaten? →'}</button></div>`;

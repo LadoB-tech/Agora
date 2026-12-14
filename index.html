@@ -601,8 +601,13 @@ footer{padding-bottom:20px}
 .zrow p{font-size:12.5px;line-height:1.45;color:#D6D3D1;margin-top:5px}
 .zrow .faces{margin-top:7px}.zrow:not(.r) .faces{justify-content:flex-end}
 .zrow .tagp{margin-top:6px}
+.vn .vemo{width:min(46vw,220px);aspect-ratio:1;border-radius:50%;display:grid;place-items:center;font-size:clamp(64px,16vw,110px);background:radial-gradient(circle at 50% 40%,rgba(251,191,36,.25),rgba(10,13,20,.85) 70%);border:3px solid rgba(251,191,36,.55);box-shadow:0 12px 30px rgba(0,0,0,.5);margin:0 auto}
+.vn.dlg .vspk{display:flex;align-items:flex-end;justify-content:center}
+.vn .vrol{display:block;font-size:11.5px;color:var(--muted);margin-top:2px;font-weight:600}
+.vn.dlg.mine .vbox{border-color:rgba(251,191,36,.7);box-shadow:0 0 0 1px rgba(251,191,36,.25)}
+.scap .concepto{font-family:var(--serif);font-style:italic;color:var(--gold);font-size:16px;margin:4px 0 8px}
 .zbg{position:fixed;inset:0;z-index:-1;overflow:hidden;background:var(--bg)}
-.zbg img{position:absolute;inset:-4%;width:108%;height:108%;object-fit:cover;opacity:0;transition:opacity 1.1s ease;filter:blur(1.5px) saturate(.95);animation:kb 40s ease-in-out infinite alternate}
+.zbg img{position:absolute;inset:-3%;width:106%;height:106%;object-fit:cover;opacity:0;transition:opacity 1.1s ease;filter:blur(8px) saturate(.9) brightness(.8)}
 .zbg img.a{opacity:1}.zbg.flip img.a{opacity:0}.zbg.flip img.b{opacity:1}
 .zbg img:not([src]){display:none}
 .zbg::after{content:"";position:absolute;inset:0;background:radial-gradient(ellipse at 50% 40%,rgba(10,13,20,.3),rgba(10,13,20,.72) 75%),linear-gradient(180deg,rgba(10,13,20,.2),rgba(10,13,20,.75))}
@@ -615,7 +620,7 @@ footer{padding-bottom:20px}
 .zp .pt{width:40px;height:40px;border:2px solid rgba(251,191,36,.6);box-shadow:0 4px 10px rgba(0,0,0,.4)}
 .zp em{font-style:normal;font-size:10px;line-height:1.1;color:#E7E5E4;text-align:center;max-width:52px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 @media(min-width:900px){
- .zbg img{inset:0;width:100%;height:100%;filter:saturate(1.05) brightness(.95);animation:kb 50s ease-in-out infinite alternate}
+ .zbg img{inset:0;width:100%;height:100%;filter:saturate(1.05) brightness(.95)}
  .zbg::after{background:linear-gradient(90deg,rgba(10,13,20,.25) 0%,rgba(10,13,20,.82) 24%,rgba(10,13,20,.9) 50%,rgba(10,13,20,.82) 76%,rgba(10,13,20,.25) 100%),linear-gradient(180deg,rgba(10,13,20,.5),transparent 30%,transparent 70%,rgba(10,13,20,.7))}
 }
 @media(max-width:640px){.zp{width:40px}.zp .pt{width:34px;height:34px}.zppl{gap:5px}.zrow:not(.r) .zppl{justify-content:flex-end}}
@@ -895,7 +900,7 @@ function imgUrl(raw, folder, id) {
   const u = norm(raw);
   if (!u) return `img/${folder}/${id}.webp`;
   const m = u.match(/drive\.google\.com\/(?:file\/d\/|open\?id=|uc\?(?:export=\w+&)?id=)([\w-]+)/);
-  if (m) return `https://lh3.googleusercontent.com/d/${m[1]}`;
+  if (m) return `https://lh3.googleusercontent.com/d/${m[1]}` + (folder === 'personajes' ? '' : '=w1920');
   return u;
 }
 /* Retrato: monograma de fondo + foto encima (si la foto falla, queda el monograma) */
@@ -957,7 +962,7 @@ function buildDB(raw) {
     const id = idn(r.id);
     return { id, on: isOn(r.activo), orden: num(r.orden) ?? 99, titulo: norm(r.titulo), epoca: norm(r.epoca), anio: num(r.anio),
       img: imgUrl(r.imagen_url, 'escenarios', id), ctx: { f: norm(r.contexto_femenino), m: norm(r.contexto_masculino), nb: norm(r.contexto_no_binarie) },
-      pens: list(r.pensadores).filter(p => DB.pen.has(p)), quePaso: norm(r.que_paso), mision: norm(r.mision), regla: parseRule(r.mision_regla), fx: list(r.efecto), amb: idn(r.ambiente), snd: norm(r.sonido_url) ? driveFile(norm(r.sonido_url)) : `sonidos/${id}.mp3`, video: norm(r.video_url) ? driveFile(norm(r.video_url)) : '', debateImg: norm(r.debate_url) ? imgUrl(r.debate_url, 'debates', id) : '' };
+      pens: list(r.pensadores).filter(p => DB.pen.has(p)), concepto: norm(r.concepto), quePaso: norm(r.que_paso), mision: norm(r.mision), regla: parseRule(r.mision_regla), fx: list(r.efecto), amb: idn(r.ambiente), snd: norm(r.sonido_url) ? driveFile(norm(r.sonido_url)) : `sonidos/${id}.mp3`, video: norm(r.video_url) ? driveFile(norm(r.video_url)) : '', debateImg: norm(r.debate_url) ? imgUrl(r.debate_url, 'debates', id) : '' };
   });
   DB.esc = new Map(escAll.map(e => [e.id, e]));
   DB.dec = new Map();
@@ -985,13 +990,20 @@ function buildDB(raw) {
   });
   DB.ctx = new Map(T('Contexto').filter(r => idn(r.escenario_id) && idn(r.pensador_id) && norm(r.en_ese_momento)).map(r => [idn(r.escenario_id) + '|' + idn(r.pensador_id), norm(r.en_ese_momento)]));
   DB.config = Object.fromEntries(T('Config').filter(r => idn(r.clave)).map(r => [idn(r.clave), norm(r.valor)]));
+  DB.dlg = new Map();
+  T('Dialogos').filter(r => idn(r.escenario_id) && norm(r.texto)).forEach((r, k) => {
+    const e = idn(r.escenario_id); if (!DB.dlg.has(e)) DB.dlg.set(e, []);
+    DB.dlg.get(e).push({ o: num(r.orden) ?? 999, k, emoji: norm(r.emoji), nombre: norm(r.nombre), rol: norm(r.rol), texto: norm(r.texto),
+      pen: idn(r.pensador_id), foto: norm(r.foto_url) ? imgUrl(r.foto_url, 'personajes', idn(r.nombre)) : '', para: norm(r.para) ? genderKey(r.para) : '' });
+  });
+  DB.dlg.forEach(a => a.sort((x, y) => x.o - y.o || x.k - y.k));
   DB.linea = T('LineaDeTiempo').filter(r => norm(r.hecho)).map(r => ({ a: num(r.anio_inicio), b: num(r.anio_fin), hecho: norm(r.hecho), desc: norm(r.descripcion), esc: idn(r.escenario_id) }))
     .filter(x => x.a != null);
 }
 async function loadData() {
   try {
-    const res = await Promise.all(TABS.map(fetchTabRetry));
-    const raw = {}; TABS.forEach((t, i) => raw[t] = res[i]);
+    const res = await Promise.all([...TABS.map(fetchTabRetry), fetchTabRetry('Dialogos').catch(() => [])]);
+    const raw = {}; TABS.forEach((t, i) => raw[t] = res[i]); raw.Dialogos = res[TABS.length] || [];
     buildDB(raw);
     if (!DB.pen.size || !DB.esc.size) throw new Error('planilla vacía');
     DB.source = 'planilla';
@@ -1118,11 +1130,48 @@ function vSelect() {
   </div>`;
 }
 
+/* ---------- DIÁLOGOS (se activan desde Config: dialogos_activos = sí) ---------- */
+const DLG_ON = () => /^s/i.test(norm(DB.config && DB.config.dialogos_activos));
+function dlgLines(e, per) { if (!DLG_ON()) return []; return (DB.dlg.get(e.id) || []).filter(l => !l.para || (per && l.para === per.g)); }
+function dlgGo(k) { const R = S.run; R.dk = k; sfx('page'); render(); window.scrollTo({ top: 0, behavior: 'smooth' }); }
+function dlgTap(ev) {
+  if (ev.target.closest('button')) return;
+  const el = document.querySelector('.vn .vbox p[data-vn]');
+  if (el && el.dataset.typing) { clearInterval(vnTimer); el.textContent = el.dataset.vn; el.dataset.typing = ''; vnQuiet(); return; }
+  const R = S.run, e = DB.esc.get(R.scene), n = dlgLines(e, curPer()).length;
+  if ((R.dk ?? 0) + 1 < n) dlgGo((R.dk ?? 0) + 1); else setStep(1);
+}
+function vDlg(e, lines, k, per) {
+  const l = lines[k], n = lines.length, me = !!l.para, nx = lines[k + 1];
+  const who = me ? (per.gen ? 'Vos' : per.nombre) : l.nombre;
+  const rol = me ? (per.gen ? '' : per.rol) : l.rol;
+  const pic = me ? perPt(per, '', 30) : l.pen && DB.pen.has(l.pen) ? penPt(DB.pen.get(l.pen), '', 30)
+    : l.foto ? portrait(l.foto, l.nombre, 'dlg_' + k, '', 30) : `<div class="vemo">${esc(l.emoji || '💬')}</div>`;
+  return `<div class="vn dlg ${me ? 'mine' : ''}" onclick="dlgTap(event)">
+      <div class="vbg"><img src="${esc(e.img)}" alt="" ${tryAttr(e.img)} onerror="this.style.visibility='hidden'"></div>
+      <div class="vstage">
+        <div class="vtop"><div class="vq"><small>${esc(fmtY(e.anio))} · La escena</small>${esc(e.concepto || e.titulo)}</div><span class="vcount">${k + 1} / ${n}</span></div>
+        <div class="vspot"></div><div class="vspk talking" key="d${k}">${pic}</div>
+        ${!me && per ? `<div class="vme">${perPt(per, '', 22)}<b>Vos</b>${per.gen ? '' : `<small>${esc(per.nombre)}</small>`}</div>` : ''}
+      </div>
+      <div class="vbox">
+        <div class="vhead"><span class="nm">${l.emoji && !me ? esc(l.emoji) + ' ' : ''}${esc(who)}</span>${rol ? `<small class="vrol">${esc(rol)}</small>` : ''}</div>
+        <p data-vn="${esc(l.texto)}">${esc(l.texto)}</p>
+        <span class="nx">Tocá para ${nx ? 'seguir' : 'ir a la mesa del debate'} ▸</span>
+      </div>
+    </div>
+    <div class="turnnav">
+      ${k > 0 ? `<button class="btn btn-ghost" onclick="dlgGo(${k - 1})">← Anterior</button>` : `<button class="btn btn-ghost" onclick="dlgGo(null)">← Volver</button>`}
+      <button class="btn btn-gold" onclick="${nx ? `dlgGo(${k + 1})` : 'setStep(1)'}">${nx ? 'Seguir →' : '¿Quiénes debaten? →'}</button>
+    </div>
+    ${nx ? `<button class="skiplink" onclick="setStep(1)">Saltar la escena</button>` : ''}`;
+}
+
 /* ---------- PARTIDA ---------- */
 function startRun(perId, sceneId) {
   const e = DB.esc.get(sceneId); if (!e) return go('select');
   const per = sceneChars(e).find(p => p.id === perId); if (!per) return go('select', { scene: sceneId });
-  const rounds = [{ t: 'scene', id: e.id }, { t: 'vf', ctx: e.id }, { t: 'vf', ctx: e.id }];
+  const rounds = DLG_ON() ? [{ t: 'scene', id: e.id }] : [{ t: 'scene', id: e.id }, { t: 'vf', ctx: e.id }, { t: 'vf', ctx: e.id }];
   S.run = { mode: 'one', per, scene: e.id, rounds, i: 0, ok: 0, total: 0, used: [], lessons: [], ans: null, vf: {}, fin: {}, newCards: [] };
   go('run');
 }
@@ -1144,7 +1193,7 @@ function vRun() {
       <div class="progress">${R.order.map((_, k) => `<i class="${k < cur ? 'done' : k === cur ? 'now' : ''}"></i>`).join('')}</div>`;
   } else {
     const nq = R.rounds.length - 1, tot = 4 + nq, cur = rd.t === 'scene' ? sceneStep(R) : 4 + (R.i - 1);
-    const name = rd.t === 'scene' ? STEP_NAMES[cur] : 'Pregunta ' + (R.i) + ' de ' + nq;
+    const name = rd.t === 'scene' ? (cur === 0 && R.dk != null ? 'La escena' : STEP_NAMES[cur]) : 'Pregunta ' + (R.i) + ' de ' + nq;
     prog = `<div class="progress">${Array.from({ length: tot }, (_, k) => `<i class="${k < cur ? 'done' : k === cur ? 'now' : ''}"></i>`).join('')}</div>
       <div class="stepname">Paso ${cur + 1} de ${tot} · ${name}</div>`;
   }
@@ -1171,7 +1220,7 @@ function heroHTML(e, per, ctx) {
     <span class="yr">${esc(fmtY(e.anio)).toUpperCase()} · ${hace(e.anio).toUpperCase()}</span>
   </div>
   <div class="scap">
-    <h2 class="t">${esc(e.titulo)}</h2>
+    <h2 class="t">${esc(e.titulo)}</h2>${DLG_ON() && e.concepto ? `<div class="concepto">${esc(e.concepto)}</div>` : ''}
     <div class="whochip">${perPt(per, 'round', 14)}<div><small>Jugás como</small><b>${esc(per.nombre)}${per.gen ? '' : ', ' + esc(per.rol.toLowerCase())}</b></div></div>
     <p class="tw" title="Tocá para ver todo el texto">${esc(ctx)}</p>
   </div>`;
@@ -1468,8 +1517,10 @@ function vScene(rd) {
   const ans = R.ans != null ? decs[R.ans] : null;
   const st = sceneStep(R);
   const back = n => `<button class="backlink" onclick="setStep(${n})">← Volver</button>`;
+  const dl = dlgLines(e, per);
+  if (st === 0 && dl.length && R.dk != null) return vDlg(e, dl, Math.min(R.dk, dl.length - 1), per);
   if (st === 0) return `${heroHTML(e, per, ctx)}
-    <div class="stickycta"><button class="btn btn-gold" onclick="setStep(1)">¿Quiénes debaten? →</button></div>`;
+    <div class="stickycta"><button class="btn btn-gold" onclick="${dl.length ? 'dlgGo(0)' : 'setStep(1)'}">${dl.length ? 'Ver qué pasa →' : '¿Quiénes debaten? →'}</button></div>`;
   if (st === 1) return `${back(0)}${vMesa(e, ctx)}
     <div class="stickycta"><button class="btn btn-gold" onclick="R_turn(0, true)">Escuchar el debate →</button></div>`;
   if (st === 2 && (R.turn ?? 0) < decs.length) return `${back(1)}${vTurn(e, decs, R.turn ?? 0, ctx)}`;
@@ -1682,7 +1733,7 @@ function investigar(id) {
   document.body.appendChild(t); setTimeout(() => t.remove(), 4500);
 }
 function nextRound() {
-  const R = S.run; R.i++; R.ans = null; R.newCard = false; R.sst = null; R.rtab = null; R.turn = null;
+  const R = S.run; R.i++; R.ans = null; R.newCard = false; R.sst = null; R.rtab = null; R.turn = null; R.dk = null;
   const nx = R.rounds[R.i]; R.introDone = !(nx && nx.t === 'scene');
   sfx('page'); render(); window.scrollTo({ top: 0, behavior: 'smooth' });
 }
@@ -1960,7 +2011,7 @@ function vTravStart() {
 function startTrav(g) {
   const order = activeScenes(); if (!order.length) return go('select');
   const perBy = {}; order.forEach(e => { const cs = sceneChars(e); perBy[e.id] = cs.find(c => c.g === g) || cs[0]; });
-  const rounds = order.flatMap(e => [{ t: 'scene', id: e.id }, { t: 'vf', ctx: e.id }, { t: 'tramo', id: e.id }]);
+  const rounds = order.flatMap(e => DLG_ON() ? [{ t: 'scene', id: e.id }, { t: 'tramo', id: e.id }] : [{ t: 'scene', id: e.id }, { t: 'vf', ctx: e.id }, { t: 'tramo', id: e.id }]);
   S.run = { mode: 'trav', g, order: order.map(e => e.id), perBy, scene: order[0].id, rounds, i: 0, lives: 3, stats: { libertad: 50, vida: 50, orden: 50, etica: 50 }, ok: 0, total: 0, used: [], lessons: [], ans: null, fxScene: {}, vf: {}, fin: {}, newCards: [], done: 0 };
   go('run');
 }

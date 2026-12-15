@@ -501,6 +501,9 @@ footer{padding:26px 0 30px;text-align:center;font-size:11px;color:#78716C}
 @keyframes objFloat{50%{transform:translateY(-4px) rotate(-3deg)}}
 .mpz.new .vit span{animation:objReveal 1.6s ease both,objFloat 3.2s ease-in-out 1.6s infinite}
 @keyframes objReveal{0%{filter:brightness(0);opacity:.5;transform:scale(.6)}50%{filter:brightness(2.4) drop-shadow(0 0 22px #FDE68A);opacity:1;transform:scale(1.25) rotate(8deg)}100%{filter:drop-shadow(0 4px 6px rgba(0,0,0,.6));transform:none}}
+.vit .oimg{width:86%;height:86%;object-fit:contain;filter:drop-shadow(0 5px 7px rgba(0,0,0,.6));transition:filter .8s}.vit:has(.oimg) span{display:none}
+.vit.lock .oimg,.mpz.lock .vit .oimg{filter:grayscale(1) brightness(.16) blur(1.5px);opacity:.75}
+.mpz.won .vit .oimg{animation:objFloat 3.2s ease-in-out infinite}.mpz.new .vit .oimg,.pobj.won .vit .oimg{animation:objReveal 1.8s ease both}
 .mbase{width:86px;height:14px;margin-top:-1px;border-radius:2px 2px 6px 6px;background:linear-gradient(180deg,#D8CBB0,#8D7D60);box-shadow:0 6px 10px rgba(0,0,0,.55)}
 .mpz small{margin-top:6px;font-size:11.5px;line-height:1.25;font-weight:700;color:#E7DCC4;text-align:center;max-width:100px}
 .mpz.lock small{color:#7A6E5C}
@@ -1098,7 +1101,7 @@ function buildDB(raw) {
     const id = idn(r.id);
     return { id, on: isOn(r.activo), orden: num(r.orden) ?? 99, titulo: norm(r.titulo), epoca: norm(r.epoca), anio: num(r.anio),
       img: imgUrl(r.imagen_url, 'escenarios', id), ctx: { f: norm(r.contexto_femenino), m: norm(r.contexto_masculino), nb: norm(r.contexto_no_binarie) },
-      pens: list(r.pensadores).filter(p => DB.pen.has(p)), concepto: norm(r.concepto), obj: parseObj(r.objeto), quePaso: norm(r.que_paso), mision: norm(r.mision), regla: parseRule(r.mision_regla), fx: list(r.efecto), amb: idn(r.ambiente), snd: norm(r.sonido_url) ? driveFile(norm(r.sonido_url)) : `sonidos/${id}.mp3`, video: norm(r.video_url) ? driveFile(norm(r.video_url)) : '', debateImg: norm(r.debate_url) ? imgUrl(r.debate_url, 'debates', id) : '' };
+      pens: list(r.pensadores).filter(p => DB.pen.has(p)), concepto: norm(r.concepto), obj: parseObj(r.objeto, r.objeto_foto, id), quePaso: norm(r.que_paso), mision: norm(r.mision), regla: parseRule(r.mision_regla), fx: list(r.efecto), amb: idn(r.ambiente), snd: norm(r.sonido_url) ? driveFile(norm(r.sonido_url)) : `sonidos/${id}.mp3`, video: norm(r.video_url) ? driveFile(norm(r.video_url)) : '', debateImg: norm(r.debate_url) ? imgUrl(r.debate_url, 'debates', id) : '' };
   });
   DB.esc = new Map(escAll.map(e => [e.id, e]));
   DB.dec = new Map();
@@ -2256,8 +2259,8 @@ function vPrize(R, e, per, hs, p) {
       ${prizeCard(R.scene, P.premios[R.scene], true)}
     </div>
     ${e.obj ? (() => { const ok = missionDone(R.scene); if (ok) { P.museo = P.museo || {}; if (!P.museo[R.scene]) { P.museo[R.scene] = Date.now(); saveP(); } }
-      return ok ? `<div class="pobj won"><div class="vit"><span>${esc(e.obj.ic)}</span></div><div><small>🎯 ¡Cumpliste la misión! Nuevo objeto para tu museo</small><b>${esc(e.obj.nombre)}</b><p>${esc(e.obj.txt)}</p></div></div>`
-        : `<div class="pobj"><div class="vit lock"><span>${esc(e.obj.ic)}</span><i>🔒</i></div><div><small>Objeto del museo · todavía bloqueado</small><b>Para ganarlo: ${esc(missionOf(e).txt)}</b><p>Volvé a jugar este momento y probá otra postura.</p></div></div>`; })() : ''}
+      return ok ? `<div class="pobj won"><div class="vit">${objVis(e.obj)}</div><div><small>🎯 ¡Cumpliste la misión! Nuevo objeto para tu museo</small><b>${esc(e.obj.nombre)}</b><p>${esc(e.obj.txt)}</p></div></div>`
+        : `<div class="pobj"><div class="vit lock">${objVis(e.obj)}<i>🔒</i></div><div><small>Objeto del museo · todavía bloqueado</small><b>Para ganarlo: ${esc(missionOf(e).txt)}</b><p>Volvé a jugar este momento y probá otra postura.</p></div></div>`; })() : ''}
     <div style="display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin-top:22px">
       ${(() => { const sc = activeScenes(), i = sc.findIndex(x => x.id === R.scene), nx = sc[i + 1]; return nx ? `<button class="btn btn-gold" onclick="go('select',{scene:'${nx.id}'})">Siguiente momento: ${esc(nx.titulo)} →</button>` : ''; })()}
       <button class="btn btn-ghost" onclick="openDiary()">📰 Ver mi diario</button>
@@ -2352,7 +2355,8 @@ function parseRule(v) {
   return out.length ? out : null;
 }
 const DEF_RULE = STATS.map(k => ({ k, op: '>=', v: -10 }));
-function parseObj(v) { v = norm(v); if (!v) return null; const [ic, nombre, txt] = v.split('|').map(x => x.trim()); return nombre ? { ic: ic || '🏺', nombre, txt: txt || '' } : null; }
+function parseObj(v, f, id) { v = norm(v); if (!v) return null; const [ic, nombre, txt] = v.split('|').map(x => x.trim()); return nombre ? { ic: ic || '🏺', nombre, txt: txt || '', foto: norm(f) ? imgUrl(f, 'objetos', id) : '' } : null; }
+const objVis = o => `${o.foto ? `<img class="oimg" src="${esc(o.foto)}" alt="" loading="lazy" onerror="this.remove()">` : ''}<span>${esc(o.ic)}</span>`;
 function missionDone(id) { const e = DB.esc.get(id), hs = (P.hist || {})[id], d = hs && (DB.dec.get(id) || []).find(x => x.pen === hs.pen); return !!(e && d && ruleOk(missionOf(e).rule, d.fx)); }
 function missionOf(e) { return { txt: e.mision || 'Tomá una decisión que no haga caer ninguna barra más de 10 puntos.', rule: e.regla || DEF_RULE }; }
 function ruleOk(rule, fx) { return rule.every(c => { const x = fx[c.k] || 0; return c.op === '>=' ? x >= c.v : c.op === '<=' ? x <= c.v : c.op === '>' ? x > c.v : c.op === '<' ? x < c.v : x === c.v; }); }
@@ -2516,14 +2520,14 @@ function museoHTML() {
     <div class="mhall">${Object.keys(eras).sort((a, b) => a - b).map(i => `<div class="msala" style="${eraStyle(+i)}"><div class="mplaca">${esc(ERAS[i] || '')}</div>
       <div class="mrow">${eras[i].map(e => { const w = !!P.museo[e.id], nw = w && !P.museoSeen[e.id]; if (nw) fresh.push(e.id);
         return `<button class="mpz ${w ? 'won' : 'lock'} ${nw ? 'new' : ''}" onclick="museoInfo('${e.id}')" title="${esc(w ? e.obj.nombre : '?')}">
-          <div class="mluz"></div><div class="vit"><span>${esc(e.obj.ic)}</span>${w ? '' : '<i>🔒</i>'}</div><div class="mbase"></div><small>${w ? esc(e.obj.nombre) : '?'}</small></button>`; }).join('')}</div></div>`).join('')}</div>
+          <div class="mluz"></div><div class="vit">${objVis(e.obj)}${w ? '' : '<i>🔒</i>'}</div><div class="mbase"></div><small>${w ? esc(e.obj.nombre) : '?'}</small></button>`; }).join('')}</div></div>`).join('')}</div>
     <div class="mpiso"></div></div>`;
   if (fresh.length) setTimeout(() => { fresh.forEach(id => P.museoSeen[id] = 1); saveP(); sfx('card'); }, 1600);
   return html;
 }
 function museoInfo(id) {
   const e = DB.esc.get(id); if (!e || !e.obj) return; const w = (P.museo || {})[id];
-  openModal(`<div class="minfo ${w ? 'won' : ''}"><div class="vit ${w ? '' : 'lock'}"><span>${esc(e.obj.ic)}</span>${w ? '' : '<i>🔒</i>'}</div>
+  openModal(`<div class="minfo ${w ? 'won' : ''}"><div class="vit ${w ? '' : 'lock'}">${objVis(e.obj)}${w ? '' : '<i>🔒</i>'}</div>
     <small>${esc(fmtY(e.anio))} · ${esc(zTitle(e.titulo))}</small><h3>${w ? esc(e.obj.nombre) : 'Objeto bloqueado'}</h3>
     <p>${w ? esc(e.obj.txt) : 'Para ganarlo: ' + esc(missionOf(e).txt)}</p>
     <div style="display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin-top:14px">

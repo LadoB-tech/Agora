@@ -442,6 +442,15 @@ footer{padding:26px 0 30px;text-align:center;font-size:11px;color:#78716C}
 .swords span small{display:block;font-size:9.5px;letter-spacing:.12em;text-transform:uppercase;color:var(--muted);font-weight:800}
 .swords span.f{border-style:solid;border-color:#34D399;background:rgba(52,211,153,.16)}
 .mgres{margin-top:14px}
+.rthead{display:flex;justify-content:space-between;align-items:center;font-size:12px;font-weight:800;letter-spacing:.12em;text-transform:uppercase;color:var(--muted)}
+.rthead b{font-size:18px;color:var(--gold);letter-spacing:0}
+.rtbar{height:8px;border-radius:99px;background:rgba(255,255,255,.1);margin:8px 0 14px;overflow:hidden}.rtbar i{display:block;height:100%;background:linear-gradient(90deg,var(--gold2),var(--gold));transition:width .1s linear}.rtbar i.low{background:#F87171}
+.rtq{padding:16px;border-radius:16px;background:rgba(15,23,42,.8);border:1px solid rgba(var(--goldRgb),.35);font-family:var(--serif);font-size:clamp(17px,3vw,21px);line-height:1.4}
+.rtopts{display:flex;flex-direction:column;gap:10px;margin-top:12px}
+.rtopt{text-align:left;padding:13px 14px;border-radius:14px;background:rgba(15,23,42,.8);border:1.5px solid rgba(255,255,255,.16);color:var(--text);font:600 15px/1.35 var(--sans);cursor:pointer}
+.rtopt:hover{border-color:rgba(var(--goldRgb),.6)}.rtopt.ok{border-color:#34D399;background:rgba(52,211,153,.18)}.rtopt.bad{border-color:#F87171;background:rgba(248,113,113,.14);animation:ushake .4s}
+.rtsum{display:flex;flex-direction:column;gap:8px}.rtsum>div{display:flex;gap:10px;padding:10px 12px;border-radius:12px;background:rgba(15,23,42,.8);border:1px solid rgba(255,255,255,.12)}
+.rtsum>div>span{font-weight:900;font-size:18px}.rtsum .ok>span{color:#34D399}.rtsum .bad>span{color:#F87171}.rtsum small{display:block;color:var(--muted);line-height:1.4}.rtsum b{font-weight:700}
 .defn{margin:8px 0 0;font-size:17px;color:#D6D3D1}.defn b{color:var(--gold);font-family:var(--serif);font-size:24px;display:inline-block;margin-left:4px}
 .ending{margin:16px auto;max-width:560px;padding:18px;border-radius:18px;background:var(--card);border:1px solid rgba(var(--goldRgb),.35)}
 .ending small{font-size:10px;letter-spacing:.14em;text-transform:uppercase;font-weight:800;color:var(--gold)}
@@ -1240,7 +1249,7 @@ function vDlg(e, lines, k, per) {
 function startRun(perId, sceneId) {
   const e = DB.esc.get(sceneId); if (!e) return go('select');
   const per = sceneChars(e).find(p => p.id === perId); if (!per) return go('select', { scene: sceneId });
-  const rounds = DLG_ON() ? [{ t: 'scene', id: e.id }, { t: 'unir', ctx: e.id }] : [{ t: 'scene', id: e.id }, { t: 'vf', ctx: e.id }, { t: 'vf', ctx: e.id }];
+  const rounds = DLG_ON() ? [{ t: 'scene', id: e.id }, { t: 'unir', ctx: e.id }, { t: 'sopa', ctx: e.id }] : [{ t: 'scene', id: e.id }, { t: 'vf', ctx: e.id }, { t: 'vf', ctx: e.id }];
   S.run = { mode: 'one', per, scene: e.id, rounds, i: 0, ok: 0, total: 0, used: [], lessons: [], ans: null, vf: {}, fin: {}, newCards: [] };
   go('run');
 }
@@ -1256,6 +1265,8 @@ function vRun() {
   const rd = R.rounds[R.i];
   if ((rd.t === 'vf' || rd.t === 'frase') && !rd.item) { if (!prepareQuiz(rd)) { R.i++; return vRun(); } }
   if (rd.t === 'unir' && !rd.pairs) { if (!prepareUnir(rd)) { R.i++; return vRun(); } }
+  if (rd.t === 'sopa' && !rd.g) { rd.g = prepSopa(DB.esc.get(rd.ctx)); if (!rd.g) { R.i++; return vRun(); } }
+  if (rd.t === 'sopa') R.mg = rd.g;
   let prog;
   if (R.mode === 'trav') {
     const cur = R.order.indexOf(rd.id || rd.ctx);
@@ -1263,11 +1274,11 @@ function vRun() {
       <div class="progress">${R.order.map((_, k) => `<i class="${k < cur ? 'done' : k === cur ? 'now' : ''}"></i>`).join('')}</div>`;
   } else {
     const nq = R.rounds.length - 1, tot = 4 + nq, cur = rd.t === 'scene' ? sceneStep(R) : 4 + (R.i - 1);
-    const name = rd.t === 'unir' ? 'Fijá lo aprendido' : rd.t === 'scene' ? (cur === 0 && R.vidk ? 'Antes del debate' : cur === 0 && R.dk != null ? 'La escena' : STEP_NAMES[cur]) : 'Pregunta ' + (R.i) + ' de ' + nq;
+    const name = rd.t === 'unir' ? 'Fijá lo aprendido' : rd.t === 'sopa' ? 'Sopa de letras' : rd.t === 'scene' ? (cur === 0 && R.mg ? 'Un juego antes del debate' : cur === 0 && R.vidk ? 'Antes del debate' : cur === 0 && R.dk != null ? 'La escena' : STEP_NAMES[cur]) : 'Pregunta ' + (R.i) + ' de ' + nq;
     prog = `<div class="progress">${Array.from({ length: tot }, (_, k) => `<i class="${k < cur ? 'done' : k === cur ? 'now' : ''}"></i>`).join('')}</div>
       <div class="stepname">Paso ${cur + 1} de ${tot} · ${name}</div>`;
   }
-  const body = rd.t === 'scene' ? vScene(rd) : rd.t === 'unir' ? vUnir(rd) : rd.t === 'tramo' ? vTramo(rd) : rd.t === 'frase' ? vFrase(rd) : vVF(rd);
+  const body = rd.t === 'scene' ? vScene(rd) : rd.t === 'unir' ? vUnir(rd) : rd.t === 'sopa' ? vMini(DB.esc.get(rd.ctx), rd.g, 'end') : rd.t === 'tramo' ? vTramo(rd) : rd.t === 'frase' ? vFrase(rd) : vVF(rd);
   return `<div class="wrap run">${prog}${body}</div>`;
 }
 function statsBar(st) {
@@ -1302,10 +1313,12 @@ function sceneStep(R) { return R.ans != null ? 3 : (R.sst != null ? R.sst : (R.i
 const vidPre = Object.assign(document.createElement('video'), { preload: 'auto', muted: true });
 function toDebate() {
   const R = S.run, e = DB.esc.get(R.scene);
+  if (!R.mgDone && !R.mg) { const g = prepPre(e); if (g) { R.mg = g; sfx('card'); render(); window.scrollTo({ top: 0, behavior: 'smooth' }); if (g.t === 'reloj') rtStart(); return; } R.mgDone = true; }
   if (e && e.video && !R.vidk) { R.vidk = true; sfx('page'); render(); window.scrollTo({ top: 0, behavior: 'smooth' }); return; }
   vidDone();
 }
-function vidDone() { const R = S.run; if (!R) return; R.vidk = false; setStep(1); }
+function vidDone() { const R = S.run; if (!R) return; R.vidk = false; toMesa(); }
+function toMesa() { setStep(1); }
 function vidBack() { S.run.vidk = false; render(); }
 function vVid(e) {
   return `<div class="vprev enter vpload">
@@ -1603,6 +1616,7 @@ function vScene(rd) {
   const st = sceneStep(R);
   const back = n => `<button class="backlink" onclick="setStep(${n})">← Volver</button>`;
   const dl = dlgLines(e, per);
+  if (st === 0 && R.mg) return vMini(e, R.mg);
   if (st === 0 && R.vidk && e.video) return vVid(e);
   if (st === 0 && e.video && vidPre.src !== new URL(e.video, location.href).href) { vidPre.src = e.video; vidPre.load(); }
   if (st === 0 && dl.length && R.dk != null) return vDlg(e, dl, Math.min(R.dk, dl.length - 1), per);
@@ -1610,7 +1624,6 @@ function vScene(rd) {
     <div class="stickycta"><button class="btn btn-gold" onclick="${dl.length ? 'dlgGo(0)' : 'toDebate()'}">${dl.length ? 'Ver qué pasa →' : '¿Quiénes debaten? →'}</button></div>`;
   if (st === 1) return `${back(0)}${vMesa(e, ctx)}
     <div class="stickycta"><button class="btn btn-gold" onclick="R_turn(0, true)">Escuchar el debate →</button></div>`;
-  if (st === 2 && R.mg) return vMini(e, R.mg);
   if (st === 2 && (R.turn ?? 0) < decs.length) return `${back(1)}${vTurn(e, decs, R.turn ?? 0, ctx)}`;
   if (st === 2) return `<button class="backlink" onclick="R_turn(${decs.length - 1})">← Volver a escuchar</button>${sceneMini(e, per)}
       ${sceneQ(ctx) ? `<div class="qtop"><small>La pregunta del debate</small><h3>${esc(sceneQ(ctx))}</h3></div>` : ''}
@@ -1697,10 +1710,39 @@ function sceneKws(e) {
 }
 let _allKw = null;
 function allKws() { if (_allKw) return _allKw; const set = new Set(); DB.esc.forEach(e => sceneKws(e).forEach(k => set.add(k.w))); return (_allKw = [...set]); }
-function prepMini(e) {
-  if (!e) return null; const order = (P.mgN = (P.mgN || 0) + 1) % 2 ? ['tabu', 'sopa'] : ['sopa', 'tabu']; saveP();
-  for (const k of order) { const g = k === 'tabu' ? prepTabu(e) : prepSopa(e); if (g) return g; }
+function prepPre(e) {
+  if (!e) return null; const order = (P.mgN = (P.mgN || 0) + 1) % 2 ? ['tabu', 'reloj'] : ['reloj', 'tabu']; saveP();
+  for (const k of order) { const g = k === 'tabu' ? prepTabu(e) : prepReloj(e); if (g) return g; }
   return null;
+}
+function kwDef(k) { const esc_ = s => s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'); const m = k.line.match(new RegExp('\\*\\*' + esc_(k.w) + '\\*\\*\\s*(?:\\(([^)]+)\\)|:\\s*([^.]+))')); return m ? (m[1] || m[2] || '').trim() : ''; }
+function prepReloj(e) {
+  const lines = (DB.dlg.get(e.id) || []).filter(l => l.nombre && !l.para && !/^narraci[oó]n$/i.test(l.nombre) && plainTxt(l.texto).length >= 20);
+  const whoOf = l => l.pen && DB.pen.get(l.pen) ? DB.pen.get(l.pen).nombre : l.nombre;
+  const names = [...new Set(lines.map(whoOf))]; if (names.length < 3) return null;
+  const qs = [], used = new Set();
+  const kws = sceneKws(e).map(k => ({ ...k, def: kwDef(k) })).filter(k => k.def);
+  if (kws.length) { const k = kws[Math.floor(Math.random() * kws.length)];
+    const others = shuffle([...new Set([].concat(...[...DB.esc.values()].filter(x => x.id !== e.id).map(x => sceneKws(x).map(kwDef))))].filter(Boolean)).slice(0, 2);
+    if (others.length === 2) qs.push({ q: `¿Qué significa «${k.w}»?`, a: k.def, opts: shuffle([k.def, ...others]) }); }
+  for (const l of shuffle(lines)) { if (qs.length >= 3) break; const w = whoOf(l); if (used.has(w)) continue; used.add(w);
+    qs.push({ q: `¿Quién dijo: «${shortTxt(l.texto, 90)}»?`, a: w, opts: shuffle([w, ...shuffle(names.filter(n => n !== w)).slice(0, 2)]) }); }
+  if (qs.length < 3) return null;
+  return { t: 'reloj', qs: shuffle(qs), i: 0, ans: [], T: 30, left: 30, done: false };
+}
+let rtTimer = null;
+function rtStart() {
+  clearInterval(rtTimer); const g = S.run && S.run.mg; if (!g || g.t !== 'reloj') return; const t0 = Date.now(), base = g.left;
+  rtTimer = setInterval(() => { const G = S.run && S.run.mg; if (G !== g || g.done) return clearInterval(rtTimer);
+    g.left = Math.max(0, base - (Date.now() - t0) / 1000); const b = document.querySelector('.rtbar i'), n = document.querySelector('.rtsec');
+    if (b) { b.style.width = (g.left / g.T * 100) + '%'; b.classList.toggle('low', g.left < 8); } if (n) n.textContent = Math.ceil(g.left) + ' s';
+    if (g.left <= 0) { clearInterval(rtTimer); g.done = true; S.run.total += g.qs.length - g.ans.length; sfx('bad'); render(); } }, 100);
+}
+function rtPick(k) {
+  const R = S.run, g = R.mg; if (!g || g.done || g.lock) return; const q = g.qs[g.i], o = q.opts[k], ok = o === q.a;
+  g.ans.push(o); g.lock = true; R.total++; if (ok) R.ok++; sfx(ok ? 'ok' : 'bad');
+  document.querySelectorAll('.rtopt').forEach((b, j) => { if (q.opts[j] === q.a) b.classList.add('ok'); else if (j === k) b.classList.add('bad'); b.disabled = true; });
+  setTimeout(() => { g.lock = false; g.i++; if (g.i >= g.qs.length) { g.done = true; clearInterval(rtTimer); if (g.ans.every((a, j) => a === g.qs[j].a)) setTimeout(() => sfx('card'), 200); } render(); }, 750);
 }
 function prepTabu(e) {
   const ks = sceneKws(e); if (!ks.length) return null;
@@ -1743,11 +1785,20 @@ function prepSopa(e) {
   }
   return null;
 }
-function vMini(e, g) {
-  const head = (ic, t, h) => `<div class="mghead"><span class="mgbadge">🎮 Pausa en el debate</span><h3>${ic} ${t}</h3><p>${h}</p></div>`;
-  const foot = g.done ? `<div class="panel result enter mgres"><div class="verdict ${g.won !== false ? 'ok' : ''}">${g.t === 'tabu' ? (g.won ? `¡Bien! Era «${esc(g.w)}»${g.pts ? ` · +${g.pts} punto${g.pts > 1 ? 's' : ''}` : ''}` : `Era «${esc(g.w)}». ¡La próxima sale!`) : '¡Encontraste todas las palabras!'}</div>
-      <button class="btn btn-gold" style="width:100%;margin-top:12px" onclick="mgEnd()">Seguir el debate →</button></div>`
+function vMini(e, g, ctx) {
+  const end = ctx === 'end', last = end && S.run.i >= S.run.rounds.length - 1;
+  const head = (ic, t, h) => `<div class="mghead"><span class="mgbadge">🎮 ${end ? 'Para cerrar' : 'Antes de debatir'}</span><h3>${ic} ${t}</h3><p>${h}</p></div>`;
+  const nxt = end ? (last ? 'Ver mi recorrido →' : 'Seguir →') : (e && e.video ? 'Seguir →' : 'Ir a la mesa del debate →');
+  const foot = g.done ? `<div class="panel result enter mgres"><div class="verdict ${g.won !== false ? 'ok' : ''}">${g.t === 'reloj' ? (() => { const n = g.ans.filter((a, j) => a === g.qs[j].a).length; return g.left <= 0 && g.ans.length < g.qs.length ? `¡Se terminó el tiempo! ${n} de ${g.qs.length}` : `${n} de ${g.qs.length} correctas${n === g.qs.length ? ' · ¡Perfecto!' : ''}`; })() : g.t === 'tabu' ? (g.won ? `¡Bien! Era «${esc(g.w)}»${g.pts ? ` · +${g.pts} punto${g.pts > 1 ? 's' : ''}` : ''}` : `Era «${esc(g.w)}». ¡La próxima sale!`) : '¡Encontraste todas las palabras!'}</div>
+      <button class="btn btn-gold" style="width:100%;margin-top:12px" onclick="mgEnd()">${nxt}</button></div>`
     : `<button class="skiplink" onclick="mgEnd()">Saltar el juego</button>`;
+  if (g.t === 'reloj') { const q = g.qs[Math.min(g.i, g.qs.length - 1)];
+    return `<div class="mgame">${head('⏱️', 'Contrarreloj', `Tres preguntas sobre lo que acabás de ver. Tenés ${g.T} segundos.`)}
+    <div class="rthead"><span>Pregunta ${Math.min(g.i + 1, g.qs.length)} de ${g.qs.length}</span><b class="rtsec">${Math.ceil(g.left)} s</b></div>
+    <div class="rtbar"><i style="width:${g.left / g.T * 100}%"></i></div>
+    ${g.done ? `<div class="rtsum">${g.qs.map((x, j) => `<div class="${g.ans[j] === x.a ? 'ok' : 'bad'}"><span>${g.ans[j] === x.a ? '✓' : '✗'}</span><div><small>${esc(x.q)}</small><b>${esc(x.a)}</b></div></div>`).join('')}</div>`
+      : `<div class="rtq enter" key="${g.i}">${esc(q.q)}</div><div class="rtopts">${q.opts.map((o, k) => `<button class="rtopt" onclick="rtPick(${k})">${esc(o)}</button>`).join('')}</div>`}
+    ${foot}</div>`; }
   if (g.t === 'tabu') return `<div class="mgame">${head('🗣️', 'Adiviná el concepto', 'Leé las pistas y elegí la palabra. Cuantas menos pistas uses, más puntos sumás.')}
     <div class="tclues">${g.clues.slice(0, g.shown).map((c, i) => `<div class="tclue enter"><b>Pista ${i + 1}</b><span>${esc(c)}</span></div>`).join('')}</div>
     <div class="topts">${g.opts.map(o => { const cls = g.done ? (o === g.w ? 'ok' : g.bad.includes(o) ? 'bad' : 'dim') : g.bad.includes(o) ? 'bad' : '';
@@ -1793,13 +1844,11 @@ function sopaCheck(cells) {
   if (g.found.length === g.words.length) { g.done = true; S.run.ok++; S.run.total++; setTimeout(() => sfx('card'), 300); }
   render();
 }
-function mgEnd() { const R = S.run; R.mg = null; R.mgDone = true; _sp = null; R_turn(R.mgNext ?? (R.turn ?? 0) + 1); }
+function mgEnd() { const R = S.run; clearInterval(rtTimer); _sp = null; const rd = R.rounds[R.i];
+  if (rd && rd.t === 'sopa') { R.mg = null; return nextRound(); }
+  R.mg = null; R.mgDone = true; toDebate(); }
 function R_turn(k, fromStep) {
-  const R = S.run, n = (DB.dec.get(R.scene) || []).length, mid = Math.min(2, n - 1);
-  if (!fromStep && n >= 2 && k === mid && (R.turn ?? 0) === mid - 1 && !R.mgDone && !R.mg) {
-    const g = prepMini(DB.esc.get(R.scene)); if (g) { R.mg = g; R.mgNext = k; sfx('card'); render(); window.scrollTo({ top: 0, behavior: 'smooth' }); return; }
-  }
-  R.turn = k;
+  const R = S.run; R.turn = k;
   if (fromStep) { R.sst = 2; R.introDone = true; }
   sfx('page'); render(); window.scrollTo({ top: 0, behavior: 'smooth' });
 }
@@ -2021,7 +2070,7 @@ function vUnir(rd) {
     <div class="unir ${rd.v.k}"><svg class="ulines"></svg><div class="ucol">${col(rd.L, 'l')}</div><div class="ucol">${col(rd.R, 'r')}</div></div>
     ${fin ? `<div class="panel result enter" style="margin-top:14px">
       <div class="verdict ${rd.err ? '' : 'ok'}">${rd.err ? `¡Completado! ${ok} de ${rd.pairs.length} al primer intento` : '¡Perfecto! Todas al primer intento'}</div>
-      <button class="btn btn-gold" style="width:100%;margin-top:14px" onclick="nextRound()">Ver mi recorrido →</button></div>` : ''}`;
+      <button class="btn btn-gold" style="width:100%;margin-top:14px" onclick="nextRound()">${S.run.i < S.run.rounds.length - 1 ? 'Seguir →' : 'Ver mi recorrido →'}</button></div>` : ''}`;
 }
 function unirTap(b) {
   const R = S.run, rd = R.rounds[R.i]; if (!rd || rd.t !== 'unir') return;

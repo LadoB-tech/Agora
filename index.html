@@ -522,6 +522,27 @@ footer{padding:26px 0 30px;text-align:center;font-size:11px;color:#78716C}
 .pbig.won .vit span,.pbig.won .vit .oimg{animation:objReveal 1.8s ease both 1.4s}
 .pbig small{display:block;font-size:10.5px;letter-spacing:.12em;text-transform:uppercase;font-weight:800;color:var(--gold)}.pbig b{display:block;font-family:var(--serif);font-size:22px;font-weight:400;margin-top:4px;line-height:1.2}.pbig p{margin:6px 0 0;color:var(--muted);line-height:1.5;font-size:14.5px}
 .pmedal.low{display:flex;align-items:center;gap:14px;justify-content:center;margin:24px auto 0;text-align:left}.pmedal.low .disc{width:84px;height:84px;font-size:40px;margin:0}
+@media(min-width:900px){
+.minfo .vit{width:420px;height:420px}.minfo .vit span{font-size:230px}.minfo .vit .oimg{width:92%;height:92%}
+.pbig{width:360px}.pbig .vit{width:320px;height:320px}.pbig .vit span{font-size:170px}.pbig .vit .oimg{width:92%;height:92%}
+.mrow{grid-template-columns:repeat(auto-fill,minmax(120px,1fr))}.museo .vit{width:100px;height:100px}.museo .vit span{font-size:54px}.museo .mbase{width:114px}.museo .mpz small{max-width:130px;font-size:12.5px}}
+.mfull{position:fixed;inset:0;z-index:80;display:grid;place-items:center;padding:3vh 3vw;background:radial-gradient(ellipse at 50% 40%,rgba(40,30,15,.55),rgba(0,0,0,.88));backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);animation:dimIn .3s both}
+.mglass{position:relative;overflow:hidden;width:min(1100px,94vw);height:min(92vh,980px);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2vh;padding:4vh 4vw;border-radius:28px;
+  background:linear-gradient(145deg,rgba(255,255,255,.16),rgba(255,255,255,.04) 45%,rgba(255,255,255,.09));border:1px solid rgba(255,255,255,.32);box-shadow:0 30px 80px rgba(0,0,0,.6),inset 0 1px 0 rgba(255,255,255,.4),inset 0 0 60px rgba(255,255,255,.05);
+  backdrop-filter:blur(24px) saturate(1.3);-webkit-backdrop-filter:blur(24px) saturate(1.3);animation:glassIn .55s cubic-bezier(.2,1,.3,1) both}
+@keyframes glassIn{from{opacity:0;transform:scale(.88) translateY(20px)}to{opacity:1;transform:none}}
+.mglass .mshine{position:absolute;inset:0;background:linear-gradient(115deg,transparent 30%,rgba(255,255,255,.18) 48%,transparent 62%);transform:translateX(-120%);animation:shine 4s ease-in-out infinite .8s;pointer-events:none}
+.mglass .mx{position:absolute;top:16px;right:16px;z-index:3;width:44px;height:44px;border-radius:50%;background:rgba(0,0,0,.45);border:1px solid rgba(255,255,255,.3);color:#fff;font-size:18px;cursor:pointer}
+.mglass .vit{flex:1 1 auto;width:auto;height:auto;max-height:64vh;max-width:100%;aspect-ratio:1;min-height:0;border:0;background:none;box-shadow:none;display:grid;place-items:center}
+.mglass .vit span{font-size:min(46vh,62vw)}.mglass .vit .oimg{width:100%;height:100%;object-fit:contain;filter:drop-shadow(0 20px 30px rgba(0,0,0,.6))}
+.mglass.won .vit{background:radial-gradient(circle at 50% 45%,rgba(var(--goldRgb),.28),transparent 65%)}
+.mglass.won .vit span,.mglass.won .vit .oimg{animation:objReveal 1.2s ease both,objFloat 4s ease-in-out 1.2s infinite}
+.mglass .vit i{font-size:40px;right:6%;bottom:6%}
+.mglass .mtxt{text-align:center;max-width:720px;position:relative;z-index:1}
+.mglass small{color:var(--gold);font-weight:800;letter-spacing:.1em;font-size:13px}.mglass h3{font-family:var(--serif);font-weight:400;font-size:clamp(26px,4vw,44px);margin:6px 0}
+.mglass p{color:#E7E1D6;line-height:1.55;font-size:clamp(15px,1.8vw,18px);margin:0}
+.mfull .btn-gold{background:linear-gradient(135deg,#FBBF24,#D97706)}
+.mglass .mbtns{display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin-top:16px}
 .defn{margin:8px 0 0;font-size:17px;color:#D6D3D1}.defn b{color:var(--gold);font-family:var(--serif);font-size:24px;display:inline-block;margin-left:4px}
 .ending{margin:16px auto;max-width:560px;padding:18px;border-radius:18px;background:var(--card);border:1px solid rgba(var(--goldRgb),.35)}
 .ending small{font-size:10px;letter-spacing:.14em;text-transform:uppercase;font-weight:800;color:var(--gold)}
@@ -2535,13 +2556,17 @@ function museoHTML() {
 }
 function museoInfo(id) {
   const e = DB.esc.get(id); if (!e || !e.obj) return; const w = (P.museo || {})[id];
-  openModal(`<div class="minfo ${w ? 'won' : ''}"><div class="vit ${w ? '' : 'lock'}">${objVis(e.obj)}${w ? '' : '<i>🔒</i>'}</div>
-    <small>${esc(fmtY(e.anio))} · ${esc(zTitle(e.titulo))}</small><h3>${w ? esc(e.obj.nombre) : 'Objeto bloqueado'}</h3>
+  museoClose(); const ov = document.createElement('div'); ov.className = 'mfull'; ov.onclick = ev => { if (ev.target === ov) museoClose(); };
+  ov.innerHTML = `<div class="mglass ${w ? 'won' : ''}" style="${eraStyle(eraIdxYear(e.anio ?? 0))}"><button class="mx" onclick="museoClose()" aria-label="Cerrar">✕</button><div class="mshine"></div>
+    <div class="vit ${w ? '' : 'lock'}">${objVis(e.obj)}${w ? '' : '<i>🔒</i>'}</div>
+    <div class="mtxt"><small>${esc(fmtY(e.anio))} · ${esc(zTitle(e.titulo))}</small><h3>${w ? esc(e.obj.nombre) : 'Objeto bloqueado'}</h3>
     <p>${w ? esc(e.obj.txt) : 'Para ganarlo: jugá este momento y superá los tres desafíos.'}</p>
-    <div style="display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin-top:14px">
-      ${w ? `<button class="btn btn-ghost" onclick="closeModal();openDiary()">📰 Ver mi diario</button>` : ''}
-      <button class="btn btn-gold" onclick="closeModal();go('select',{scene:'${id}'})">${w ? 'Volver a jugar' : 'Jugar para ganarlo'} →</button></div></div>`);
+    <div class="mbtns">${w ? `<button class="btn btn-ghost" onclick="museoClose();openDiary()">📰 Ver mi diario</button>` : ''}
+      <button class="btn btn-gold" onclick="museoClose();go('select',{scene:'${id}'})">${w ? 'Volver a jugar' : 'Jugar para ganarlo'} →</button></div></div></div>`;
+  document.body.appendChild(ov); document.body.style.overflow = 'hidden'; sfx(w ? 'card' : 'page');
 }
+function museoClose() { document.querySelectorAll('.mfull').forEach(x => x.remove()); document.body.style.overflow = ''; }
+document.addEventListener('keydown', ev => { if (ev.key === 'Escape') museoClose(); });
 /* ---------- MI LEGADO ---------- */
 function vLegacy() {
   const md = medalEras(), look = diaryLook();

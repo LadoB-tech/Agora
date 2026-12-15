@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>ÁGORA: Crónicas de la Crisis</title>
-<meta name="description" content="Juego de filosofía, economía y política situada: atravesá crisis históricas y aprendé a pensar con 45 pensadores.">
+<meta name="description" content="Juego de filosofía, economía y política: viajá por las crisis de la historia, debatí con los grandes pensadores, armá tu propia historia y descubrí los objetos de cada época.">
 <meta name="theme-color" content="#0A0D14">
 <link rel="icon" href="favicon.png">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
@@ -512,8 +512,16 @@ footer{padding:26px 0 30px;text-align:center;font-size:11px;color:#78716C}
 .pobj.won{border:1.5px solid var(--gold);box-shadow:0 0 30px rgba(var(--goldRgb),.25);animation:cardIn 1s cubic-bezier(.2,1,.3,1) both 1.2s}
 .pobj.won .vit span{animation:objReveal 1.8s ease both 1.6s}
 .pobj small{display:block;font-size:10.5px;letter-spacing:.12em;text-transform:uppercase;font-weight:800;color:var(--gold)}.pobj b{display:block;font-family:var(--serif);font-size:19px;font-weight:400;margin-top:3px}.pobj p{margin:4px 0 0;color:var(--muted);line-height:1.45;font-size:14px}
-.minfo{text-align:center}.minfo .vit{margin:4px auto 12px;width:110px;height:110px}.minfo .vit span{font-size:62px}.minfo small{color:var(--gold);font-weight:800;letter-spacing:.08em}.minfo h3{font-family:var(--serif);font-size:24px;font-weight:400;margin:6px 0}.minfo p{line-height:1.55;color:var(--muted)}
+.minfo{text-align:center}.minfo .vit{margin:4px auto 16px;width:min(260px,70vw);height:min(260px,70vw);border-radius:22px 22px 10px 10px}.minfo .vit span{font-size:min(150px,40vw)}.minfo .vit i{font-size:28px;right:-8px;bottom:-8px}
+.minfo.won .vit{border-color:var(--gold);box-shadow:0 0 50px rgba(var(--goldRgb),.4),inset 0 0 18px rgba(255,255,255,.1);background:radial-gradient(circle at 50% 30%,rgba(255,236,190,.22),rgba(255,255,255,.04) 70%)}
+.minfo.won .vit span,.minfo.won .vit .oimg{animation:objReveal 1.2s ease both}.minfo h3{font-size:28px}.minfo p{font-size:15.5px}.minfo small{color:var(--gold);font-weight:800;letter-spacing:.08em}.minfo h3{font-family:var(--serif);font-size:24px;font-weight:400;margin:6px 0}.minfo p{line-height:1.55;color:var(--muted)}
 @media(max-width:560px){.mhall{padding:6px 40px 10px}.mrow{grid-template-columns:repeat(3,1fr)}.vit{width:62px;height:62px}.vit span{font-size:32px}.mbase{width:72px}}
+.pbig{width:260px;text-align:center;animation:cardIn 1s cubic-bezier(.2,1,.3,1) both 1s}
+.pbig .vit{width:200px;height:200px;margin:0 auto 14px;border-radius:18px 18px 8px 8px}.pbig .vit span{font-size:110px}.pbig .vit i{font-size:26px;right:-8px;bottom:-8px}
+.pbig.won .vit{border-color:var(--gold);box-shadow:0 0 50px rgba(var(--goldRgb),.45),inset 0 0 18px rgba(255,255,255,.1);background:radial-gradient(circle at 50% 30%,rgba(255,236,190,.22),rgba(255,255,255,.04) 70%)}
+.pbig.won .vit span,.pbig.won .vit .oimg{animation:objReveal 1.8s ease both 1.4s}
+.pbig small{display:block;font-size:10.5px;letter-spacing:.12em;text-transform:uppercase;font-weight:800;color:var(--gold)}.pbig b{display:block;font-family:var(--serif);font-size:22px;font-weight:400;margin-top:4px;line-height:1.2}.pbig p{margin:6px 0 0;color:var(--muted);line-height:1.5;font-size:14.5px}
+.pmedal.low{display:flex;align-items:center;gap:14px;justify-content:center;margin:24px auto 0;text-align:left}.pmedal.low .disc{width:84px;height:84px;font-size:40px;margin:0}
 .defn{margin:8px 0 0;font-size:17px;color:#D6D3D1}.defn b{color:var(--gold);font-family:var(--serif);font-size:24px;display:inline-block;margin-left:4px}
 .ending{margin:16px auto;max-width:560px;padding:18px;border-radius:18px;background:var(--card);border:1px solid rgba(var(--goldRgb),.35)}
 .ending small{font-size:10px;letter-spacing:.14em;text-transform:uppercase;font-weight:800;color:var(--gold)}
@@ -1199,7 +1207,7 @@ function vHome() {
       ${P.nombre ? `<div class="hello">Hola, <b>${esc(P.nombre)}</b> <button onclick="askName()">cambiar nombre</button></div>` : ''}
       <div class="kicker">Filosofía · Economía · Política situada</div>
       <h1 class="big" style="margin-top:10px">${[...'ÁGORA'].map((c, i) => `<span class="lt" style="animation-delay:${i * 120}ms">${c}</span>`).join('')}<br><span style="font-size:.5em;color:var(--gold)">Crónicas de la Crisis</span></h1>
-      <p class="lead">Elegí un momento de la historia, encarná a alguien que lo vivió y escuchá el debate entre los pensadores de su época. Decidí con quién estás de acuerdo, juntá sus cartas y armá tu propio diario.</p>
+      <p class="lead">Elegí un momento de la historia, encarná a alguien que lo vivió y escuchá el debate entre los pensadores de su época. Decidí de qué lado estás, superá los desafíos, armá tu propia historia y descubrí los objetos de cada época para llenar tu museo.</p>
       <div class="cta">
         <button class="btn btn-gold" onclick="go('select')">▶ Elegir un momento histórico</button>
         <button class="btn btn-ghost" onclick="go('timeline')">🕰️ Línea del tiempo</button>
@@ -1683,7 +1691,7 @@ function vScene(rd) {
   if (st === 0 && R.vidk && e.video) return vVid(e);
   if (st === 0 && e.video && vidPre.src !== new URL(e.video, location.href).href) { vidPre.src = e.video; vidPre.load(); }
   if (st === 0 && dl.length && R.dk != null) return vDlg(e, dl, Math.min(R.dk, dl.length - 1), per);
-  if (st === 0) return `${heroHTML(e, per, ctx)}${DLG_ON() && e.obj ? misionHTML(e) : ''}
+  if (st === 0) return `${heroHTML(e, per, ctx)}
     <div class="stickycta"><button class="btn btn-gold" onclick="${dl.length ? 'dlgGo(0)' : 'toDebate()'}">${dl.length ? 'Ver qué pasa →' : '¿Quiénes debaten? →'}</button></div>`;
   if (st === 1) return `${back(0)}${vMesa(e, ctx)}
     <div class="stickycta"><button class="btn btn-gold" onclick="R_turn(0, true)">Escuchar el debate →</button></div>`;
@@ -2254,13 +2262,13 @@ function vPrize(R, e, per, hs, p) {
   return `<div class="wrap sum prize">
     <span class="chip">🏆 ¡Superaste los tres desafíos!</span>
     <h2 class="t" style="margin-top:12px">${nm ? esc(nm) + ', ganaste' : 'Ganaste'} tu premio</h2>
-    <div class="prow">
-      <div class="pmedal"><div class="disc">${MEDAL_ICON[era] || '🏅'}</div><small>Medalla del momento</small><b>${esc(zTitle(e.titulo))}</b></div>
-      ${prizeCard(R.scene, P.premios[R.scene], true)}
-    </div>
-    ${e.obj ? (() => { const ok = missionDone(R.scene); if (ok) { P.museo = P.museo || {}; if (!P.museo[R.scene]) { P.museo[R.scene] = Date.now(); saveP(); } }
-      return ok ? `<div class="pobj won"><div class="vit">${objVis(e.obj)}</div><div><small>🎯 ¡Cumpliste la misión! Nuevo objeto para tu museo</small><b>${esc(e.obj.nombre)}</b><p>${esc(e.obj.txt)}</p></div></div>`
-        : `<div class="pobj"><div class="vit lock">${objVis(e.obj)}<i>🔒</i></div><div><small>Objeto del museo · todavía bloqueado</small><b>Para ganarlo: ${esc(missionOf(e).txt)}</b><p>Volvé a jugar este momento y probá otra postura.</p></div></div>`; })() : ''}
+    ${(() => {
+      const medal = `<div class="pmedal ${e.obj ? 'low' : ''}"><div class="disc">${MEDAL_ICON[era] || '🏅'}</div><div><small>Medalla del momento</small><b>${esc(zTitle(e.titulo))}</b></div></div>`;
+      if (!e.obj) return `<div class="prow">${medal}${prizeCard(R.scene, P.premios[R.scene], true)}</div>`;
+      const ok = true; if (ok) { P.museo = P.museo || {}; if (!P.museo[R.scene]) { P.museo[R.scene] = Date.now(); saveP(); } }
+      const obj = ok ? `<div class="pbig won"><div class="vit">${objVis(e.obj)}</div><small>🏛️ ¡Nuevo objeto para tu museo!</small><b>${esc(e.obj.nombre)}</b><p>${esc(e.obj.txt)}</p></div>`
+        : `<div class="pbig"><div class="vit lock">${objVis(e.obj)}<i>🔒</i></div><small>Objeto del museo · todavía bloqueado</small><b>Para ganarlo: ${esc(missionOf(e).txt)}</b><p>Volvé a jugar este momento y probá otra postura.</p></div>`;
+      return `<div class="prow">${prizeCard(R.scene, P.premios[R.scene], true)}${obj}</div>${medal}`; })()}
     <div style="display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin-top:22px">
       ${(() => { const sc = activeScenes(), i = sc.findIndex(x => x.id === R.scene), nx = sc[i + 1]; return nx ? `<button class="btn btn-gold" onclick="go('select',{scene:'${nx.id}'})">Siguiente momento: ${esc(nx.titulo)} →</button>` : ''; })()}
       <button class="btn btn-ghost" onclick="openDiary()">📰 Ver mi diario</button>
@@ -2529,7 +2537,7 @@ function museoInfo(id) {
   const e = DB.esc.get(id); if (!e || !e.obj) return; const w = (P.museo || {})[id];
   openModal(`<div class="minfo ${w ? 'won' : ''}"><div class="vit ${w ? '' : 'lock'}">${objVis(e.obj)}${w ? '' : '<i>🔒</i>'}</div>
     <small>${esc(fmtY(e.anio))} · ${esc(zTitle(e.titulo))}</small><h3>${w ? esc(e.obj.nombre) : 'Objeto bloqueado'}</h3>
-    <p>${w ? esc(e.obj.txt) : 'Para ganarlo: ' + esc(missionOf(e).txt)}</p>
+    <p>${w ? esc(e.obj.txt) : 'Para ganarlo: jugá este momento y superá los tres desafíos.'}</p>
     <div style="display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin-top:14px">
       ${w ? `<button class="btn btn-ghost" onclick="closeModal();openDiary()">📰 Ver mi diario</button>` : ''}
       <button class="btn btn-gold" onclick="closeModal();go('select',{scene:'${id}'})">${w ? 'Volver a jugar' : 'Jugar para ganarlo'} →</button></div></div>`);

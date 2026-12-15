@@ -403,6 +403,26 @@ footer{padding:26px 0 30px;text-align:center;font-size:11px;color:#78716C}
 .vprev .vperrmsg{display:none;position:absolute;left:50%;bottom:22px;transform:translateX(-50%);padding:6px 12px;border-radius:999px;background:rgba(6,8,13,.8);font-size:12.5px;color:var(--muted)}.vprev.vperr .vperrmsg{display:block}.vprev.vperr video{object-fit:cover}
 .vprev video{transition:opacity .5s}.vprev.vpload video{opacity:0}.vprev.vpload::after{content:"";position:absolute;left:50%;top:50%;width:38px;height:38px;margin:-19px 0 0 -19px;border-radius:50%;border:3px solid rgba(255,255,255,.18);border-top-color:var(--gold);animation:vpspin .8s linear infinite}@keyframes vpspin{to{transform:rotate(360deg)}}
 .vpcta{display:flex;gap:10px}.vpcta .btn{flex:1}
+.vbox p b.kw{color:var(--gold);font-weight:800;animation:kwIn .6s ease both}@keyframes kwIn{0%{text-shadow:0 0 0 transparent}40%{text-shadow:0 0 14px rgba(var(--goldRgb),.9)}100%{text-shadow:0 0 0 transparent}}
+.unirhead p{margin:6px 0 0;color:var(--muted);line-height:1.5}
+.unir{position:relative;display:grid;grid-template-columns:1fr 1fr;gap:10px 44px;margin-top:14px}
+.unir.frase{grid-template-columns:1.35fr 1fr}.unir.idea{grid-template-columns:.8fr 1.4fr}
+.unir .ucol{display:flex;flex-direction:column;gap:10px;justify-content:space-around}
+.unir .ulines{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;overflow:visible}
+.unir .ulines path{fill:none;stroke-width:3;stroke-linecap:round;stroke-dasharray:600;stroke-dashoffset:600;animation:uline .6s ease forwards}
+.unir .ulines circle{animation:dimIn .4s .4s both}
+@keyframes uline{to{stroke-dashoffset:0}}
+.uitem{position:relative;text-align:left;padding:12px 14px;border-radius:14px;background:rgba(15,23,42,.75);border:1.5px solid rgba(255,255,255,.16);color:var(--text);font:600 14px/1.4 var(--sans);cursor:pointer;transition:transform .15s,border-color .2s,background .2s}
+.unir.frase .ucol:first-child .uitem{font-family:var(--serif);font-weight:400;font-style:italic;font-size:15px}
+.uitem:hover{border-color:rgba(var(--goldRgb),.55)}
+.uitem.sel{border-color:var(--gold);background:rgba(var(--goldRgb),.16);transform:scale(1.03);box-shadow:0 0 0 3px rgba(var(--goldRgb),.25)}
+.uitem.bad{border-color:#F87171;background:rgba(248,113,113,.16);animation:ushake .4s}
+.uitem.ok{cursor:default;opacity:1}
+@keyframes ushake{20%,60%{transform:translateX(-6px)}40%,80%{transform:translateX(6px)}}
+.uitem.c0,.ulines .c0{--uc:var(--gold)}.uitem.c1,.ulines .c1{--uc:#5EEAD4}.uitem.c2,.ulines .c2{--uc:#F0ABFC}.uitem.c3,.ulines .c3{--uc:#93C5FD}
+.uitem.ok{border-color:var(--uc);background:color-mix(in srgb,var(--uc) 14%,rgba(15,23,42,.8))}
+.ulines path{stroke:var(--uc)}.ulines circle{fill:var(--uc)}
+@media(max-width:560px){.unir{gap:8px 26px}.uitem{padding:10px 11px;font-size:13px}.unir.frase .ucol:first-child .uitem{font-size:13.5px}}
 .defn{margin:8px 0 0;font-size:17px;color:#D6D3D1}.defn b{color:var(--gold);font-family:var(--serif);font-size:24px;display:inline-block;margin-left:4px}
 .ending{margin:16px auto;max-width:560px;padding:18px;border-radius:18px;background:var(--card);border:1px solid rgba(var(--goldRgb),.35)}
 .ending small{font-size:10px;letter-spacing:.14em;text-transform:uppercase;font-weight:800;color:var(--gold)}
@@ -1167,7 +1187,7 @@ function dlgGo(k) { const R = S.run; R.dk = k; sfx('page'); render(); window.scr
 function dlgTap(ev) {
   if (ev.target.closest('button')) return;
   const el = document.querySelector('.vn .vbox p[data-vn]');
-  if (el && el.dataset.typing) { clearInterval(vnTimer); el.textContent = el.dataset.vn; el.dataset.typing = ''; vnQuiet(); return; }
+  if (el && el.dataset.typing) { clearInterval(vnTimer); el.innerHTML = fmtB(el.dataset.vn); el.dataset.typing = ''; vnQuiet(); return; }
   const R = S.run, e = DB.esc.get(R.scene), n = dlgLines(e, curPer()).length;
   if ((R.dk ?? 0) + 1 < n) dlgGo((R.dk ?? 0) + 1); else toDebate();
 }
@@ -1186,7 +1206,7 @@ function vDlg(e, lines, k, per) {
       </div>
       <div class="vbox">
         <div class="vhead">${nar ? `<span class="nm">${esc(rol || (k ? 'Mientras tanto…' : 'La historia'))}</span>` : `<span class="nm">${l.emoji && !me ? esc(l.emoji) + ' ' : ''}${esc(who)}</span>${rol ? `<small class="vrol">${esc(rol)}</small>` : ''}`}</div>
-        <p data-vn="${esc(l.texto)}">${esc(l.texto)}</p>
+        <p data-vn="${esc(l.texto)}">${fmtB(l.texto)}</p>
         <span class="nx">Tocá para ${nx ? 'seguir' : 'ir a la mesa del debate'} ▸</span>
       </div>
     </div>
@@ -1201,7 +1221,7 @@ function vDlg(e, lines, k, per) {
 function startRun(perId, sceneId) {
   const e = DB.esc.get(sceneId); if (!e) return go('select');
   const per = sceneChars(e).find(p => p.id === perId); if (!per) return go('select', { scene: sceneId });
-  const rounds = DLG_ON() ? [{ t: 'scene', id: e.id }] : [{ t: 'scene', id: e.id }, { t: 'vf', ctx: e.id }, { t: 'vf', ctx: e.id }];
+  const rounds = DLG_ON() ? [{ t: 'scene', id: e.id }, { t: 'unir', ctx: e.id }] : [{ t: 'scene', id: e.id }, { t: 'vf', ctx: e.id }, { t: 'vf', ctx: e.id }];
   S.run = { mode: 'one', per, scene: e.id, rounds, i: 0, ok: 0, total: 0, used: [], lessons: [], ans: null, vf: {}, fin: {}, newCards: [] };
   go('run');
 }
@@ -1216,6 +1236,7 @@ function vRun() {
   if (R.i >= R.rounds.length) return R.mode === 'trav' ? vTravEnd() : vSummary();
   const rd = R.rounds[R.i];
   if ((rd.t === 'vf' || rd.t === 'frase') && !rd.item) { if (!prepareQuiz(rd)) { R.i++; return vRun(); } }
+  if (rd.t === 'unir' && !rd.pairs) { if (!prepareUnir(rd)) { R.i++; return vRun(); } }
   let prog;
   if (R.mode === 'trav') {
     const cur = R.order.indexOf(rd.id || rd.ctx);
@@ -1223,11 +1244,11 @@ function vRun() {
       <div class="progress">${R.order.map((_, k) => `<i class="${k < cur ? 'done' : k === cur ? 'now' : ''}"></i>`).join('')}</div>`;
   } else {
     const nq = R.rounds.length - 1, tot = 4 + nq, cur = rd.t === 'scene' ? sceneStep(R) : 4 + (R.i - 1);
-    const name = rd.t === 'scene' ? (cur === 0 && R.vidk ? 'Antes del debate' : cur === 0 && R.dk != null ? 'La escena' : STEP_NAMES[cur]) : 'Pregunta ' + (R.i) + ' de ' + nq;
+    const name = rd.t === 'unir' ? 'Fijá lo aprendido' : rd.t === 'scene' ? (cur === 0 && R.vidk ? 'Antes del debate' : cur === 0 && R.dk != null ? 'La escena' : STEP_NAMES[cur]) : 'Pregunta ' + (R.i) + ' de ' + nq;
     prog = `<div class="progress">${Array.from({ length: tot }, (_, k) => `<i class="${k < cur ? 'done' : k === cur ? 'now' : ''}"></i>`).join('')}</div>
       <div class="stepname">Paso ${cur + 1} de ${tot} · ${name}</div>`;
   }
-  const body = rd.t === 'scene' ? vScene(rd) : rd.t === 'tramo' ? vTramo(rd) : rd.t === 'frase' ? vFrase(rd) : vVF(rd);
+  const body = rd.t === 'scene' ? vScene(rd) : rd.t === 'unir' ? vUnir(rd) : rd.t === 'tramo' ? vTramo(rd) : rd.t === 'frase' ? vFrase(rd) : vVF(rd);
   return `<div class="wrap run">${prog}${body}</div>`;
 }
 function statsBar(st) {
@@ -1723,20 +1744,21 @@ function flashGold() {
 function vnType() {
   clearInterval(vnTimer);
   const el = document.querySelector('.vn .vbox p[data-vn]'); if (!el || REDUCED) return;
-  const full = el.dataset.vn; let i = 0; el.textContent = ''; el.dataset.typing = '1';
+  const raw = el.dataset.vn, full = raw.replace(/\*\*/g, ''); let i = 0; el.textContent = ''; el.dataset.typing = '1';
   if (el.closest('.narr')) { sfxNarr(); let t0 = Date.now();
     vnTimer = setInterval(() => { if (!document.body.contains(el)) return clearInterval(vnTimer); if (Date.now() - t0 < 450) return; i += 2; el.textContent = full.slice(0, i);
-      if (i >= full.length) { clearInterval(vnTimer); el.dataset.typing = ''; } }, 22);
+      if (i >= full.length) { clearInterval(vnTimer); el.innerHTML = fmtB(raw); el.dataset.typing = ''; } }, 22);
     return; }
   const R = S.run, d = R && (DB.dec.get(R.scene) || [])[R.turn ?? 0], voice = vnVoice(d && d.pen); let tick = 0;
   vnTimer = setInterval(() => { if (!document.body.contains(el)) return clearInterval(vnTimer); i += 2; el.textContent = full.slice(0, i);
     if (++tick % 4 === 0 && /[a-záéíóúñ]/i.test(full[i] || '')) vnBlip(voice);
-    if (i >= full.length) { clearInterval(vnTimer); el.dataset.typing = ''; vnQuiet(); } }, 18);
+    if (i >= full.length) { clearInterval(vnTimer); el.innerHTML = fmtB(raw); el.dataset.typing = ''; vnQuiet(); } }, 18);
 }
+function fmtB(t) { return esc(t || '').replace(/\*\*(.+?)\*\*/g, '<b class="kw">$1</b>'); }
 function vnTap(ev) {
   if (ev.target.closest('button')) return;
   const el = document.querySelector('.vn .vbox p[data-vn]');
-  if (el && el.dataset.typing) { clearInterval(vnTimer); el.textContent = el.dataset.vn; el.dataset.typing = ''; vnQuiet(); return; }
+  if (el && el.dataset.typing) { clearInterval(vnTimer); el.innerHTML = fmtB(el.dataset.vn); el.dataset.typing = ''; vnQuiet(); return; }
   const R = S.run; R_turn((R.turn ?? 0) + 1);
 }
 
@@ -1831,6 +1853,68 @@ function prepareQuiz(rd) {
   }
   return true;
 }
+/* ---------- JUEGO: UNÍ CON FLECHAS ---------- */
+const UNIR_V = [
+  { k: 'frase', t: '¿Quién lo dijo?', h: 'Uní cada frase con quien la dijo.' },
+  { k: 'concepto', t: 'Cada pensador, su concepto', h: 'Uní cada pensador con su gran idea.' },
+  { k: 'idea', t: '¿Qué significa?', h: 'Uní cada concepto con lo que quiere decir.' }
+];
+const plainTxt = t => String(t || '').replace(/\*\*/g, '').replace(/\s*\([^)]*\)\s*$/, '').trim();
+const shortTxt = (t, n = 110) => { t = plainTxt(t); if (t.length <= n) return t; const f = t.split(/(?<=[.!?])\s/)[0]; return f.length <= n ? f : t.slice(0, n - 1).replace(/\s+\S*$/, '') + '…'; };
+function unirPool(e, k) {
+  const pens = [...new Set([...(e.pens || []), ...((DB.dlg.get(e.id) || []).map(l => l.pen).filter(Boolean))])].filter(id => DB.pen.has(id));
+  if (k === 'frase') {
+    const seen = new Set(), out = [];
+    (DB.dlg.get(e.id) || []).forEach(l => { const who = l.pen && DB.pen.get(l.pen) ? DB.pen.get(l.pen).nombre : l.nombre;
+      if (!who || l.para || /^narraci[oó]n$/i.test(l.nombre) || /^(un|una|la|las|los|el) /i.test(who) || seen.has(who) || plainTxt(l.texto).length < 15) return;
+      seen.add(who); out.push({ l: '“' + shortTxt(l.texto) + '”', r: who }); });
+    return out;
+  }
+  if (k === 'concepto') return pens.map(id => DB.pen.get(id)).filter(p => p.concepto).map(p => ({ l: p.nombre, r: p.concepto }));
+  return pens.map(id => DB.pen.get(id)).filter(p => p.concepto && p.idea).map(p => ({ l: p.concepto, r: shortTxt(p.idea, 120) }));
+}
+function prepareUnir(rd) {
+  const e = DB.esc.get(rd.ctx); if (!e) return false;
+  const st = (P.unirN = (P.unirN || 0) + 1);
+  for (let j = 0; j < 3; j++) {
+    const v = UNIR_V[(st + j) % 3], pool = shuffle(unirPool(e, v.k)).filter((x, i, a) => a.findIndex(y => y.r === x.r || y.l === x.l) === i).slice(0, 4);
+    if (pool.length >= 3) { rd.v = v; rd.pairs = pool.map((x, i) => ({ ...x, id: i })); rd.L = shuffle(rd.pairs.map(x => x.id)); rd.R = shuffle(rd.pairs.map(x => x.id)); rd.done = []; rd.err = 0; rd.sel = null; saveP(); return true; }
+  }
+  return false;
+}
+function vUnir(rd) {
+  const fin = rd.done.length === rd.pairs.length, ok = rd.pairs.length - Math.min(rd.err, rd.pairs.length);
+  const col = (ids, side) => ids.map(id => { const x = rd.pairs[id], d = rd.done.includes(id);
+    return `<button class="uitem ${side} ${d ? 'ok c' + (rd.done.indexOf(id) % 4) : ''}" data-id="${id}" data-side="${side}" ${d ? 'disabled' : ''} onclick="unirTap(this)">${esc(side === 'l' ? x.l : x.r)}</button>`; }).join('');
+  return `<div class="quote unirhead"><div class="kicker">Fijá lo aprendido · ${esc(rd.v.t)}</div><p>${esc(rd.v.h)} Tocá uno de la izquierda y después su pareja.</p></div>
+    <div class="unir ${rd.v.k}"><svg class="ulines"></svg><div class="ucol">${col(rd.L, 'l')}</div><div class="ucol">${col(rd.R, 'r')}</div></div>
+    ${fin ? `<div class="panel result enter" style="margin-top:14px">
+      <div class="verdict ${rd.err ? '' : 'ok'}">${rd.err ? `¡Completado! ${ok} de ${rd.pairs.length} al primer intento` : '¡Perfecto! Todas al primer intento'}</div>
+      <button class="btn btn-gold" style="width:100%;margin-top:14px" onclick="nextRound()">Ver mi recorrido →</button></div>` : ''}`;
+}
+function unirTap(b) {
+  const R = S.run, rd = R.rounds[R.i]; if (!rd || rd.t !== 'unir') return;
+  const id = +b.dataset.id, side = b.dataset.side;
+  if (!rd.sel || rd.sel.side === side) { document.querySelectorAll('.uitem.sel').forEach(x => x.classList.remove('sel')); rd.sel = { id, side }; b.classList.add('sel'); sfx('click'); return; }
+  const other = document.querySelector(`.uitem[data-side="${rd.sel.side}"][data-id="${rd.sel.id}"]`);
+  if (rd.sel.id === id) {
+    const c = 'c' + (rd.done.length % 4); rd.done.push(id); rd.sel = null;
+    [b, other].forEach(x => { x.classList.remove('sel'); x.classList.add('ok', c); x.disabled = true; });
+    R.total++; sfx('ok'); drawUnir();
+    if (rd.done.length === rd.pairs.length) { R.ok += rd.pairs.length - Math.min(rd.err, rd.pairs.length); setTimeout(() => { sfx('card'); render(); setTimeout(drawUnir, 60); focusResult(); }, 650); }
+  } else {
+    rd.err++; rd.sel = null; sfx('bad');
+    [b, other].forEach(x => { x.classList.remove('sel'); x.classList.add('bad'); setTimeout(() => x.classList.remove('bad'), 450); });
+  }
+}
+function drawUnir() {
+  const R = S.run, rd = R && R.rounds[R.i], box = document.querySelector('.unir'), svg = box && box.querySelector('.ulines'); if (!svg || !rd) return;
+  const B = box.getBoundingClientRect(); svg.setAttribute('viewBox', `0 0 ${B.width} ${B.height}`);
+  svg.innerHTML = rd.done.map((id, n) => { const a = box.querySelector(`.uitem[data-side="l"][data-id="${id}"]`), z = box.querySelector(`.uitem[data-side="r"][data-id="${id}"]`); if (!a || !z) return '';
+    const A = a.getBoundingClientRect(), Z = z.getBoundingClientRect(), x1 = A.right - B.left, y1 = A.top + A.height / 2 - B.top, x2 = Z.left - B.left, y2 = Z.top + Z.height / 2 - B.top, m = (x1 + x2) / 2;
+    return `<path class="c${n % 4}" d="M${x1} ${y1} C${m} ${y1} ${m} ${y2} ${x2} ${y2}"/><circle class="c${n % 4}" cx="${x2}" cy="${y2}" r="4"/>`; }).join('');
+}
+addEventListener('resize', () => { if (document.querySelector('.unir')) drawUnir(); });
 function vFrase(rd) {
   const it = rd.item, R = S.run, done = rd.ans != null, a = DB.pen.get(it.autor);
   return `<div class="quote">

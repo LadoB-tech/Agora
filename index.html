@@ -423,6 +423,25 @@ footer{padding:26px 0 30px;text-align:center;font-size:11px;color:#78716C}
 .uitem.ok{border-color:var(--uc);background:color-mix(in srgb,var(--uc) 14%,rgba(15,23,42,.8))}
 .ulines path{stroke:var(--uc)}.ulines circle{fill:var(--uc)}
 @media(max-width:560px){.unir{gap:8px 26px}.uitem{padding:10px 11px;font-size:13px}.unir.frase .ucol:first-child .uitem{font-size:13.5px}}
+.mgame{max-width:720px;margin:0 auto;display:block;width:100%}
+.mghead{text-align:center;margin:6px 0 14px}.mghead h3{font-family:var(--serif);font-size:clamp(22px,4vw,30px);font-weight:400;margin:8px 0 4px}.mghead p{color:var(--muted);margin:0;line-height:1.5}
+.mgbadge{display:inline-block;padding:4px 12px;border-radius:999px;background:rgba(var(--goldRgb),.16);border:1px solid rgba(var(--goldRgb),.45);color:var(--gold);font-size:11px;font-weight:800;letter-spacing:.14em;text-transform:uppercase}
+.tclues{display:flex;flex-direction:column;gap:8px}.tclue{padding:12px 14px;border-radius:14px;background:rgba(15,23,42,.75);border:1px solid rgba(255,255,255,.12);line-height:1.5}
+.tclue b{display:block;font-size:11px;letter-spacing:.12em;text-transform:uppercase;color:var(--gold);margin-bottom:2px}
+.topts{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:14px}
+.topt{padding:14px 12px;border-radius:14px;background:rgba(15,23,42,.8);border:1.5px solid rgba(255,255,255,.16);color:var(--text);font:700 15px var(--sans);cursor:pointer}.topt::first-letter{text-transform:uppercase}
+.topt:hover{border-color:rgba(var(--goldRgb),.6)}.topt.ok{border-color:#34D399;background:rgba(52,211,153,.18)}.topt.bad{border-color:#F87171;background:rgba(248,113,113,.14);animation:ushake .4s;opacity:.7}.topt.dim{opacity:.45}
+.tmore{width:100%;margin-top:10px}
+.sopa{display:grid;grid-template-columns:repeat(var(--n),1fr);gap:3px;max-width:440px;margin:0 auto;touch-action:none;user-select:none;-webkit-user-select:none}
+.sopa span{aspect-ratio:1;display:grid;place-items:center;border-radius:8px;background:rgba(15,23,42,.8);border:1px solid rgba(255,255,255,.1);font:800 clamp(13px,3.6vw,18px) var(--sans);color:var(--text);cursor:pointer;transition:background .15s,transform .15s}
+.sopa span.s{background:rgba(var(--goldRgb),.45);transform:scale(1.06);color:#0A0D14}
+.sopa span.f{background:rgba(52,211,153,.28);border-color:rgba(52,211,153,.6)}
+.sopa.shk{animation:ushake .35s}
+.swords{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin-top:14px}
+.swords span{padding:6px 12px;border-radius:999px;background:rgba(15,23,42,.8);border:1px dashed rgba(255,255,255,.22);font-weight:700;font-size:13.5px}
+.swords span small{display:block;font-size:9.5px;letter-spacing:.12em;text-transform:uppercase;color:var(--muted);font-weight:800}
+.swords span.f{border-style:solid;border-color:#34D399;background:rgba(52,211,153,.16)}
+.mgres{margin-top:14px}
 .defn{margin:8px 0 0;font-size:17px;color:#D6D3D1}.defn b{color:var(--gold);font-family:var(--serif);font-size:24px;display:inline-block;margin-left:4px}
 .ending{margin:16px auto;max-width:560px;padding:18px;border-radius:18px;background:var(--card);border:1px solid rgba(var(--goldRgb),.35)}
 .ending small{font-size:10px;letter-spacing:.14em;text-transform:uppercase;font-weight:800;color:var(--gold)}
@@ -1591,6 +1610,7 @@ function vScene(rd) {
     <div class="stickycta"><button class="btn btn-gold" onclick="${dl.length ? 'dlgGo(0)' : 'toDebate()'}">${dl.length ? 'Ver qué pasa →' : '¿Quiénes debaten? →'}</button></div>`;
   if (st === 1) return `${back(0)}${vMesa(e, ctx)}
     <div class="stickycta"><button class="btn btn-gold" onclick="R_turn(0, true)">Escuchar el debate →</button></div>`;
+  if (st === 2 && R.mg) return vMini(e, R.mg);
   if (st === 2 && (R.turn ?? 0) < decs.length) return `${back(1)}${vTurn(e, decs, R.turn ?? 0, ctx)}`;
   if (st === 2) return `<button class="backlink" onclick="R_turn(${decs.length - 1})">← Volver a escuchar</button>${sceneMini(e, per)}
       ${sceneQ(ctx) ? `<div class="qtop"><small>La pregunta del debate</small><h3>${esc(sceneQ(ctx))}</h3></div>` : ''}
@@ -1667,8 +1687,119 @@ function openSeat(id) {
   if (e && debIds(e).includes(id)) { R.seen = R.seen || {}; R.seen[id] = 1; P.met[id] = 1; saveP(); const b = document.querySelector(`.seat[data-id="${id}"]`); if (b) b.classList.add('on'); }
   showFicha(id, 1);
 }
+/* ---------- MINIJUEGOS EN MEDIO DEL DEBATE ---------- */
+const deAcc = w => String(w || '').replace(/ñ/g, '\u0001').replace(/Ñ/g, '\u0002').normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/\u0001/g, 'ñ').replace(/\u0002/g, 'Ñ');
+function sceneKws(e) {
+  const out = [];
+  (DB.dlg.get(e.id) || []).forEach(l => { const t = l.texto || ''; let m; const re = /\*\*(.+?)\*\*/g;
+    while ((m = re.exec(t))) out.push({ w: m[1], line: t, who: l.pen && DB.pen.get(l.pen) ? DB.pen.get(l.pen).nombre : l.nombre }); });
+  return out;
+}
+let _allKw = null;
+function allKws() { if (_allKw) return _allKw; const set = new Set(); DB.esc.forEach(e => sceneKws(e).forEach(k => set.add(k.w))); return (_allKw = [...set]); }
+function prepMini(e) {
+  if (!e) return null; const order = (P.mgN = (P.mgN || 0) + 1) % 2 ? ['tabu', 'sopa'] : ['sopa', 'tabu']; saveP();
+  for (const k of order) { const g = k === 'tabu' ? prepTabu(e) : prepSopa(e); if (g) return g; }
+  return null;
+}
+function prepTabu(e) {
+  const ks = sceneKws(e); if (!ks.length) return null;
+  const k = ks[Math.floor(Math.random() * ks.length)], esc_ = s => s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+  const masked = k.line.replace(new RegExp('\\*\\*' + esc_(k.w) + '\\*\\*', 'g'), '____').replace(/\*\*/g, '').replace(/\s*\([^)]*\)\s*$/, '');
+  const def = (k.line.match(new RegExp('\\*\\*' + esc_(k.w) + '\\*\\*\\s*(?:\\(([^)]+)\\)|:\\s*([^.]+))')) || []).slice(1).find(Boolean);
+  const clues = [`En esta escena, ${k.who} dijo: «${masked.replace(/\s*\([^)]*\)/g, '').replace(/\s+([.,:;])/g, '$1')}»`];
+  if (def) clues.push(`Significa: «${def.trim()}».`);
+  const L = deAcc(k.w).replace(/\s/g, '');
+  clues.push(`Empieza con «${k.w[0].toUpperCase()}» y tiene ${L.length} letras${/\s/.test(k.w) ? ' (son ' + k.w.split(/\s+/).length + ' palabras)' : ''}.`);
+  const others = shuffle(allKws().filter(w => w.toLowerCase() !== k.w.toLowerCase() && !ks.some(x => x.w === w))).slice(0, 3);
+  if (others.length < 3) return null;
+  return { t: 'tabu', w: k.w, clues, shown: 1, opts: shuffle([k.w, ...others]), bad: [], won: false, done: false };
+}
+function prepSopa(e) {
+  const N = 10, clean = w => deAcc(w).toUpperCase().replace(/[^A-ZÑ]/g, '');
+  const cands = [];
+  sceneKws(e).forEach(k => { const c = clean(k.w); if (c.length >= 3 && c.length <= N) cands.push({ w: c, show: k.w, tipo: 'Concepto' }); });
+  const pens = [...new Set([...(DB.dec.get(e.id) || []).map(d => d.pen), ...(e.pens || [])])].map(id => DB.pen.get(id)).filter(Boolean);
+  shuffle(pens).forEach(p => { const c = clean(p.nombre); if (c.length >= 3 && c.length <= N && !cands.some(x => x.w === c)) cands.push({ w: c, show: p.nombre, tipo: 'Pensador' }); });
+  const words = cands.slice(0, 5); if (words.length < 3) return null;
+  for (let tries = 0; tries < 60; tries++) {
+    const g = Array.from({ length: N }, () => Array(N).fill('')), placed = []; let ok = true;
+    for (const wd of words.slice().sort((a, b) => b.w.length - a.w.length)) {
+      let put = false;
+      for (let a = 0; a < 150 && !put; a++) {
+        const [dr, dc] = [[0, 1], [1, 0], [1, 1]][Math.floor(Math.random() * 3)], L = wd.w.length;
+        const r0 = Math.floor(Math.random() * (N - dr * (L - 1))), c0 = Math.floor(Math.random() * (N - dc * (L - 1)));
+        let fit = true; for (let i = 0; i < L; i++) { const ch = g[r0 + dr * i][c0 + dc * i]; if (ch && ch !== wd.w[i]) { fit = false; break; } }
+        if (!fit) continue;
+        const cells = []; for (let i = 0; i < L; i++) { g[r0 + dr * i][c0 + dc * i] = wd.w[i]; cells.push((r0 + dr * i) * N + c0 + dc * i); }
+        placed.push({ ...wd, cells }); put = true;
+      }
+      if (!put) { ok = false; break; }
+    }
+    if (!ok) continue;
+    const AB = 'ABCDEFGHIJLMNOPRSTUV';
+    const flat = g.flat().map(ch => ch || AB[Math.floor(Math.random() * AB.length)]);
+    return { t: 'sopa', N, grid: flat, words: placed, found: [], done: false };
+  }
+  return null;
+}
+function vMini(e, g) {
+  const head = (ic, t, h) => `<div class="mghead"><span class="mgbadge">🎮 Pausa en el debate</span><h3>${ic} ${t}</h3><p>${h}</p></div>`;
+  const foot = g.done ? `<div class="panel result enter mgres"><div class="verdict ${g.won !== false ? 'ok' : ''}">${g.t === 'tabu' ? (g.won ? `¡Bien! Era «${esc(g.w)}»${g.pts ? ` · +${g.pts} punto${g.pts > 1 ? 's' : ''}` : ''}` : `Era «${esc(g.w)}». ¡La próxima sale!`) : '¡Encontraste todas las palabras!'}</div>
+      <button class="btn btn-gold" style="width:100%;margin-top:12px" onclick="mgEnd()">Seguir el debate →</button></div>`
+    : `<button class="skiplink" onclick="mgEnd()">Saltar el juego</button>`;
+  if (g.t === 'tabu') return `<div class="mgame">${head('🗣️', 'Adiviná el concepto', 'Leé las pistas y elegí la palabra. Cuantas menos pistas uses, más puntos sumás.')}
+    <div class="tclues">${g.clues.slice(0, g.shown).map((c, i) => `<div class="tclue enter"><b>Pista ${i + 1}</b><span>${esc(c)}</span></div>`).join('')}</div>
+    <div class="topts">${g.opts.map(o => { const cls = g.done ? (o === g.w ? 'ok' : g.bad.includes(o) ? 'bad' : 'dim') : g.bad.includes(o) ? 'bad' : '';
+      return `<button class="topt ${cls}" ${g.done || g.bad.includes(o) ? 'disabled' : ''} onclick="tabuPick(this.dataset.o)" data-o="${esc(o)}">${esc(o)}</button>`; }).join('')}</div>
+    ${!g.done && g.shown < g.clues.length ? `<button class="btn btn-ghost tmore" onclick="tabuMore()">Ver otra pista (${g.clues.length - g.shown} más)</button>` : ''}
+    ${foot}</div>`;
+  return `<div class="mgame">${head('🔤', 'Sopa de letras', 'Encontrá las palabras: arrastrá el dedo de la primera letra a la última, o tocá las dos puntas.')}
+    <div class="sopa" style="--n:${g.N}" onpointerdown="sopaDown(event)" onpointermove="sopaMove(event)" onpointerup="sopaUp(event)" onpointercancel="sopaUp(event)">${g.grid.map((ch, i) => `<span data-i="${i}" class="${g.words.some((w, k) => g.found.includes(k) && w.cells.includes(i)) ? 'f' : ''}">${ch}</span>`).join('')}</div>
+    <div class="swords">${g.words.map((w, k) => `<span class="${g.found.includes(k) ? 'f' : ''}"><small>${w.tipo}</small>${g.found.includes(k) ? esc(w.show) : w.w.length + ' letras'}</span>`).join('')}</div>
+    ${foot}</div>`;
+}
+function tabuPick(o) {
+  const g = S.run.mg; if (!g || g.done) return;
+  if (o === g.w) { g.done = true; g.won = true; g.pts = Math.max(1, 4 - g.shown); S.run.ok++; S.run.total++; sfx('ok'); flashGold && flashGold(); }
+  else { g.bad.push(o); sfx('bad'); if (g.shown < g.clues.length) g.shown++; else if (g.bad.length >= 3) { g.done = true; g.won = false; S.run.total++; } }
+  render();
+}
+function tabuMore() { const g = S.run.mg; if (g && g.shown < g.clues.length) { g.shown++; sfx('page'); render(); } }
+let _sp = null;
+function sopaCell(ev) { const el = document.elementFromPoint(ev.clientX, ev.clientY); return el && el.closest('.sopa span') ? +el.dataset.i : null; }
+function sopaLine(a, b, N) {
+  const r1 = Math.floor(a / N), c1 = a % N, r2 = Math.floor(b / N), c2 = b % N, dr = Math.sign(r2 - r1), dc = Math.sign(c2 - c1), L = Math.max(Math.abs(r2 - r1), Math.abs(c2 - c1));
+  if (!(r1 === r2 || c1 === c2 || Math.abs(r2 - r1) === Math.abs(c2 - c1))) return null;
+  return Array.from({ length: L + 1 }, (_, i) => (r1 + dr * i) * N + c1 + dc * i);
+}
+function sopaPaint(cells) { document.querySelectorAll('.sopa span.s').forEach(x => x.classList.remove('s')); (cells || []).forEach(i => { const x = document.querySelector(`.sopa span[data-i="${i}"]`); if (x) x.classList.add('s'); }); }
+function sopaDown(ev) {
+  const g = S.run.mg, i = sopaCell(ev); if (!g || g.done || i == null) return; ev.preventDefault();
+  if (_sp && _sp.tap && _sp.a !== i) { const cells = sopaLine(_sp.a, i, g.N); _sp = null; return sopaCheck(cells); }
+  _sp = { a: i, b: i, moved: false }; sopaPaint([i]);
+}
+function sopaMove(ev) { const g = S.run.mg; if (!_sp || _sp.tap || !g) return; const i = sopaCell(ev); if (i == null || i === _sp.b) return; _sp.b = i; _sp.moved = true; sopaPaint(sopaLine(_sp.a, i, g.N) || [_sp.a]); }
+function sopaUp() {
+  const g = S.run.mg; if (!_sp || !g) return;
+  if (!_sp.moved) { _sp.tap = true; return; }
+  const cells = sopaLine(_sp.a, _sp.b, g.N); _sp = null; sopaCheck(cells);
+}
+function sopaCheck(cells) {
+  const g = S.run.mg; sopaPaint([]); if (!cells) return;
+  const k = g.words.findIndex((w, k) => !g.found.includes(k) && (w.cells.join() === cells.join() || w.cells.slice().reverse().join() === cells.join()));
+  if (k < 0) { sfx('bad'); const el = document.querySelector('.sopa'); if (el) { el.classList.remove('shk'); void el.offsetWidth; el.classList.add('shk'); } return; }
+  g.found.push(k); sfx('ok');
+  if (g.found.length === g.words.length) { g.done = true; S.run.ok++; S.run.total++; setTimeout(() => sfx('card'), 300); }
+  render();
+}
+function mgEnd() { const R = S.run; R.mg = null; R.mgDone = true; _sp = null; R_turn(R.mgNext ?? (R.turn ?? 0) + 1); }
 function R_turn(k, fromStep) {
-  const R = S.run; R.turn = k;
+  const R = S.run, n = (DB.dec.get(R.scene) || []).length, mid = Math.min(2, n - 1);
+  if (!fromStep && n >= 2 && k === mid && (R.turn ?? 0) === mid - 1 && !R.mgDone && !R.mg) {
+    const g = prepMini(DB.esc.get(R.scene)); if (g) { R.mg = g; R.mgNext = k; sfx('card'); render(); window.scrollTo({ top: 0, behavior: 'smooth' }); return; }
+  }
+  R.turn = k;
   if (fromStep) { R.sst = 2; R.introDone = true; }
   sfx('page'); render(); window.scrollTo({ top: 0, behavior: 'smooth' });
 }
@@ -1817,7 +1948,7 @@ function investigar(id) {
   document.body.appendChild(t); setTimeout(() => t.remove(), 4500);
 }
 function nextRound() {
-  const R = S.run; R.i++; R.ans = null; R.newCard = false; R.sst = null; R.rtab = null; R.turn = null; R.dk = null; R.vidk = false;
+  const R = S.run; R.i++; R.ans = null; R.newCard = false; R.sst = null; R.rtab = null; R.turn = null; R.dk = null; R.vidk = false; R.mg = null; R.mgDone = false;
   const nx = R.rounds[R.i]; R.introDone = !(nx && nx.t === 'scene');
   sfx('page'); render(); window.scrollTo({ top: 0, behavior: 'smooth' });
 }

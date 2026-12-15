@@ -406,14 +406,14 @@ footer{padding:26px 0 30px;text-align:center;font-size:11px;color:#78716C}
 .vbox p b.kw{color:var(--gold);font-weight:800;animation:kwIn .6s ease both}@keyframes kwIn{0%{text-shadow:0 0 0 transparent}40%{text-shadow:0 0 14px rgba(var(--goldRgb),.9)}100%{text-shadow:0 0 0 transparent}}
 .unirhead p{margin:6px 0 0;color:var(--muted);line-height:1.5}
 .unir{position:relative;display:grid;grid-template-columns:1fr 1fr;gap:10px 44px;margin-top:14px}
-.unir.frase{grid-template-columns:1.35fr 1fr}.unir.idea{grid-template-columns:.8fr 1.4fr}
+.unir.frase,.unir.idea{grid-template-columns:1.6fr 1fr}
 .unir .ucol{display:flex;flex-direction:column;gap:10px;justify-content:space-around}
 .unir .ulines{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;overflow:visible}
 .unir .ulines path{fill:none;stroke-width:3;stroke-linecap:round;stroke-dasharray:600;stroke-dashoffset:600;animation:uline .6s ease forwards}
 .unir .ulines circle{animation:dimIn .4s .4s both}
 @keyframes uline{to{stroke-dashoffset:0}}
 .uitem{position:relative;text-align:left;padding:12px 14px;border-radius:14px;background:rgba(15,23,42,.75);border:1.5px solid rgba(255,255,255,.16);color:var(--text);font:600 14px/1.4 var(--sans);cursor:pointer;transition:transform .15s,border-color .2s,background .2s}
-.unir.frase .ucol:first-child .uitem{font-family:var(--serif);font-weight:400;font-style:italic;font-size:15px}
+.unir.idea .ucol:first-child .uitem{font-weight:500;font-size:13.5px}.unir.frase .ucol:first-child .uitem{font-family:var(--serif);font-weight:400;font-style:italic;font-size:15px}
 .uitem:hover{border-color:rgba(var(--goldRgb),.55)}
 .uitem.sel{border-color:var(--gold);background:rgba(var(--goldRgb),.16);transform:scale(1.03);box-shadow:0 0 0 3px rgba(var(--goldRgb),.25)}
 .uitem.bad{border-color:#F87171;background:rgba(248,113,113,.16);animation:ushake .4s}
@@ -542,6 +542,8 @@ footer{padding:26px 0 30px;text-align:center;font-size:11px;color:#78716C}
 .mglass small{color:var(--gold);font-weight:800;letter-spacing:.1em;font-size:13px}.mglass h3{font-family:var(--serif);font-weight:400;font-size:clamp(26px,4vw,44px);margin:6px 0}
 .mglass p{color:#E7E1D6;line-height:1.55;font-size:clamp(15px,1.8vw,18px);margin:0}
 .mfull .btn-gold{background:linear-gradient(135deg,#FBBF24,#D97706)}
+.vit span.qm{font-family:var(--serif);font-weight:400;color:rgba(255,255,255,.28);filter:none!important;opacity:1!important;text-shadow:0 0 18px rgba(0,0,0,.6)}
+.mglass .vit.lock{background:radial-gradient(circle at 50% 45%,rgba(255,255,255,.06),transparent 65%)}.mglass .vit.lock span.qm{animation:qmP 2.4s ease-in-out infinite}@keyframes qmP{50%{color:rgba(255,255,255,.45)}}
 .mglass .mbtns{display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin-top:16px}
 .defn{margin:8px 0 0;font-size:17px;color:#D6D3D1}.defn b{color:var(--gold);font-family:var(--serif);font-size:24px;display:inline-block;margin-left:4px}
 .ending{margin:16px auto;max-width:560px;padding:18px;border-radius:18px;background:var(--card);border:1px solid rgba(var(--goldRgb),.35)}
@@ -1820,7 +1822,7 @@ function prepReloj(e) {
   for (const l of shuffle(lines)) { if (qs.length >= 3) break; const w = whoOf(l); if (used.has(w)) continue; used.add(w);
     qs.push({ q: `¿Quién dijo: «${shortTxt(l.texto, 90)}»?`, a: w, opts: shuffle([w, ...shuffle(names.filter(n => n !== w)).slice(0, 2)]) }); }
   if (qs.length < 3) return null;
-  return { t: 'reloj', qs: shuffle(qs), queue: [0, 1, 2].slice(0, qs.length), i: 0, seen: {}, miss: {}, T: 30, left: 30, done: false };
+  return { t: 'reloj', qs: shuffle(qs), queue: [0, 1, 2].slice(0, qs.length), i: 0, seen: {}, miss: {}, T: 50, left: 50, done: false };
 }
 let rtTimer = null;
 function rtStart() {
@@ -2143,8 +2145,7 @@ function prepareQuiz(rd) {
 /* ---------- JUEGO: UNÍ CON FLECHAS ---------- */
 const UNIR_V = [
   { k: 'frase', t: '¿Quién lo dijo?', h: 'Uní cada frase con quien la dijo.' },
-  { k: 'concepto', t: 'Cada pensador, su concepto', h: 'Uní cada pensador con su gran idea.' },
-  { k: 'idea', t: '¿Qué significa?', h: 'Uní cada concepto con lo que quiere decir.' }
+  { k: 'idea', t: '¿Quién lo pensó?', h: 'Uní cada idea con el pensador que la defendió.' }
 ];
 const plainTxt = t => String(t || '').replace(/\*\*/g, '').replace(/\s*\([^)]*\)\s*$/, '').trim();
 const shortTxt = (t, n = 110) => { t = plainTxt(t); if (t.length <= n) return t; const f = t.split(/(?<=[.!?])\s/)[0]; return f.length <= n ? f : t.slice(0, n - 1).replace(/\s+\S*$/, '') + '…'; };
@@ -2157,14 +2158,13 @@ function unirPool(e, k) {
       seen.add(who); out.push({ l: '“' + shortTxt(l.texto) + '”', r: who }); });
     return out;
   }
-  if (k === 'concepto') return pens.map(id => DB.pen.get(id)).filter(p => p.concepto).map(p => ({ l: p.nombre, r: p.concepto }));
-  return pens.map(id => DB.pen.get(id)).filter(p => p.concepto && p.idea).map(p => ({ l: p.concepto, r: shortTxt(p.idea, 120) }));
+  return pens.map(id => DB.pen.get(id)).filter(p => p.idea).map(p => ({ l: shortTxt(p.idea, 120), r: p.nombre }));
 }
 function prepareUnir(rd) {
   const e = DB.esc.get(rd.ctx); if (!e) return false;
   const st = (P.unirN = (P.unirN || 0) + 1);
-  for (let j = 0; j < 3; j++) {
-    const v = UNIR_V[(st + j) % 3], pool = shuffle(unirPool(e, v.k)).filter((x, i, a) => a.findIndex(y => y.r === x.r || y.l === x.l) === i).slice(0, 4);
+  for (let j = 0; j < UNIR_V.length; j++) {
+    const v = UNIR_V[(st + j) % UNIR_V.length], pool = shuffle(unirPool(e, v.k)).filter((x, i, a) => a.findIndex(y => y.r === x.r || y.l === x.l) === i).slice(0, 4);
     if (pool.length >= 3) { rd.v = v; rd.pairs = pool.map((x, i) => ({ ...x, id: i })); rd.L = shuffle(rd.pairs.map(x => x.id)); rd.R = shuffle(rd.pairs.map(x => x.id)); rd.done = []; rd.err = 0; rd.sel = null; saveP(); return true; }
   }
   return false;
@@ -2549,7 +2549,7 @@ function museoHTML() {
     <div class="mhall">${Object.keys(eras).sort((a, b) => a - b).map(i => `<div class="msala" style="${eraStyle(+i)}"><div class="mplaca">${esc(ERAS[i] || '')}</div>
       <div class="mrow">${eras[i].map(e => { const w = !!P.museo[e.id], nw = w && !P.museoSeen[e.id]; if (nw) fresh.push(e.id);
         return `<button class="mpz ${w ? 'won' : 'lock'} ${nw ? 'new' : ''}" onclick="museoInfo('${e.id}')" title="${esc(w ? e.obj.nombre : '?')}">
-          <div class="mluz"></div><div class="vit">${objVis(e.obj)}${w ? '' : '<i>🔒</i>'}</div><div class="mbase"></div><small>${w ? esc(e.obj.nombre) : '?'}</small></button>`; }).join('')}</div></div>`).join('')}</div>
+          <div class="mluz"></div><div class="vit">${w ? objVis(e.obj) : '<span class="qm">?</span><i>🔒</i>'}</div><div class="mbase"></div><small>${w ? esc(e.obj.nombre) : '?'}</small></button>`; }).join('')}</div></div>`).join('')}</div>
     <div class="mpiso"></div></div>`;
   if (fresh.length) setTimeout(() => { fresh.forEach(id => P.museoSeen[id] = 1); saveP(); sfx('card'); }, 1600);
   return html;
@@ -2558,7 +2558,7 @@ function museoInfo(id) {
   const e = DB.esc.get(id); if (!e || !e.obj) return; const w = (P.museo || {})[id];
   museoClose(); const ov = document.createElement('div'); ov.className = 'mfull'; ov.onclick = ev => { if (ev.target === ov) museoClose(); };
   ov.innerHTML = `<div class="mglass ${w ? 'won' : ''}" style="${eraStyle(eraIdxYear(e.anio ?? 0))}"><button class="mx" onclick="museoClose()" aria-label="Cerrar">✕</button><div class="mshine"></div>
-    <div class="vit ${w ? '' : 'lock'}">${objVis(e.obj)}${w ? '' : '<i>🔒</i>'}</div>
+    <div class="vit ${w ? '' : 'lock'}">${w ? objVis(e.obj) : '<span class="qm">?</span><i>🔒</i>'}</div>
     <div class="mtxt"><small>${esc(fmtY(e.anio))} · ${esc(zTitle(e.titulo))}</small><h3>${w ? esc(e.obj.nombre) : 'Objeto bloqueado'}</h3>
     <p>${w ? esc(e.obj.txt) : 'Para ganarlo: jugá este momento y superá los tres desafíos.'}</p>
     <div class="mbtns">${w ? `<button class="btn btn-ghost" onclick="museoClose();openDiary()">📰 Ver mi diario</button>` : ''}

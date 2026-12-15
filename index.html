@@ -451,6 +451,66 @@ footer{padding:26px 0 30px;text-align:center;font-size:11px;color:#78716C}
 .rtopt:hover{border-color:rgba(var(--goldRgb),.6)}.rtopt.ok{border-color:#34D399;background:rgba(52,211,153,.18)}.rtopt.bad{border-color:#F87171;background:rgba(248,113,113,.14);animation:ushake .4s}
 .rtsum{display:flex;flex-direction:column;gap:8px}.rtsum>div{display:flex;gap:10px;padding:10px 12px;border-radius:12px;background:rgba(15,23,42,.8);border:1px solid rgba(255,255,255,.12)}
 .rtsum>div>span{font-weight:900;font-size:18px}.rtsum .ok>span{color:#34D399}.rtsum .bad>span{color:#F87171}.rtsum small{display:block;color:var(--muted);line-height:1.4}.rtsum b{font-weight:700}
+.vida{display:block;width:100%;margin-top:12px;padding:11px 14px;border-radius:14px;background:rgba(var(--goldRgb),.1);border:1.5px dashed rgba(var(--goldRgb),.55);color:var(--gold);font:700 14px var(--sans);cursor:pointer}
+.vida.used{opacity:.45;cursor:default;border-style:solid}
+.sopa span.hint{background:rgba(var(--goldRgb),.35);border-color:var(--gold);animation:hintP 1.2s ease-in-out infinite}@keyframes hintP{50%{transform:scale(1.12)}}
+.confetti{position:fixed;inset:0;pointer-events:none;z-index:9999;overflow:hidden}
+.confetti i{position:absolute;top:-14px;width:9px;height:14px;border-radius:2px;animation:conf linear forwards}
+@keyframes conf{to{transform:translate(var(--x),105vh) rotate(var(--r));opacity:.9}}
+.prize .prow{display:flex;gap:26px;justify-content:center;align-items:center;flex-wrap:wrap;margin-top:22px}
+.pmedal{text-align:center;animation:medalIn 1s cubic-bezier(.2,1.4,.4,1) both .2s}
+.pmedal .disc{width:130px;height:130px;border-radius:50%;margin:0 auto 10px;display:grid;place-items:center;font-size:62px;background:radial-gradient(circle at 35% 30%,#FDE68A,#D97706 70%);border:4px solid #FBBF24;box-shadow:0 0 40px rgba(251,191,36,.55),inset 0 -6px 14px rgba(0,0,0,.25);animation:medalGlow 2.4s ease-in-out infinite 1.2s}
+.pmedal small{display:block;font-size:11px;letter-spacing:.14em;text-transform:uppercase;color:var(--muted);font-weight:800}.pmedal b{font-family:var(--serif);font-size:19px;font-weight:400}
+@keyframes medalIn{from{opacity:0;transform:scale(.3) rotate(-200deg)}to{opacity:1;transform:none}}
+@keyframes medalGlow{50%{box-shadow:0 0 70px rgba(251,191,36,.85),inset 0 -6px 14px rgba(0,0,0,.25)}}
+.pcard{position:relative;width:230px;border-radius:18px;overflow:hidden;background:linear-gradient(180deg,#141B2B,#0B0F17);border:2px solid var(--gold);box-shadow:0 18px 40px rgba(0,0,0,.55),0 0 24px rgba(var(--goldRgb),.25);text-align:left}
+.pcard.big{width:260px;animation:cardIn 1.1s cubic-bezier(.2,1,.3,1) both .6s}
+@keyframes cardIn{from{opacity:0;transform:perspective(900px) rotateY(100deg) scale(.7)}to{opacity:1;transform:none}}
+.pcard .pimg{position:relative;aspect-ratio:4/3;background:#1A2232}.pcard .pimg img{width:100%;height:100%;object-fit:cover;display:block}
+.pcard .pimg span{position:absolute;left:10px;bottom:10px;padding:3px 10px;border-radius:999px;background:var(--gold);color:#0A0D14;font-weight:800;font-size:12px}
+.pcard.pj .pimg{aspect-ratio:4/5}.pcard.pj .pimg img{object-position:center 20%}.pcard.pj .pimg span{top:10px;bottom:auto}
+.pcard .pjname{position:absolute;left:0;right:0;bottom:0;padding:26px 12px 10px;background:linear-gradient(transparent,rgba(6,8,13,.92))}.pcard .pjname b{display:block;font-family:var(--serif);font-size:21px;font-weight:400;line-height:1.1}.pcard .pjname small{color:var(--gold);font-size:12px;font-weight:700}
+.pcard .pbody{padding:12px 14px 14px}.pcard .pbody b{display:block;font-family:var(--serif);font-size:18px;font-weight:400;line-height:1.2}
+.pcard .pbody i{display:block;margin-top:4px;color:var(--gold);font-size:13.5px}
+.pcard .pbody small{display:block;margin-top:9px;font-size:10px;letter-spacing:.12em;text-transform:uppercase;color:var(--muted);font-weight:800}.pcard .pbody em{font-style:normal;font-weight:700}
+.pcard .pshine{position:absolute;inset:0;background:linear-gradient(115deg,transparent 35%,rgba(255,255,255,.28) 50%,transparent 65%);transform:translateX(-120%);animation:shine 2.8s ease-in-out infinite 1.8s;pointer-events:none}
+@keyframes shine{0%{transform:translateX(-120%)}45%,100%{transform:translateX(120%)}}
+.pgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:14px}.pgrid .pcard{width:auto}
+.museo{position:relative;margin:16px 0 26px;border-radius:22px;overflow:hidden;background:
+  radial-gradient(ellipse at 50% 0%,rgba(251,191,36,.10),transparent 60%),
+  repeating-linear-gradient(90deg,rgba(255,255,255,.025) 0 2px,transparent 2px 46px),
+  linear-gradient(180deg,#2A2018,#17120D 55%,#0E0B08);border:1px solid rgba(251,191,36,.3);box-shadow:inset 0 0 60px rgba(0,0,0,.6)}
+.museo::before,.museo::after{content:"";position:absolute;top:58px;bottom:40px;width:26px;background:linear-gradient(90deg,#3B3024,#6B5A43 40%,#3B3024);box-shadow:inset 0 0 0 1px rgba(0,0,0,.35);border-radius:4px}
+.museo::before{left:12px}.museo::after{right:12px}
+.mtop{text-align:center;padding:16px 10px 8px;position:relative}
+.mfront{display:inline-block;position:relative;padding:10px 28px 8px;background:linear-gradient(180deg,#E9DCC0,#BFAE88);color:#2B2015;font-family:var(--serif);font-size:clamp(15px,3.4vw,22px);letter-spacing:.22em;clip-path:polygon(8% 0,92% 0,100% 100%,0 100%);box-shadow:0 6px 18px rgba(0,0,0,.5)}
+.mtop small{display:block;margin-top:8px;color:#D6C7A6;font-size:12px;letter-spacing:.1em;text-transform:uppercase;font-weight:800}
+.mhall{padding:6px 46px 10px;display:flex;flex-direction:column;gap:14px;position:relative;z-index:1}
+.msala{border-top:1px solid rgba(var(--goldRgb),.25);padding-top:10px}
+.mplaca{display:inline-block;margin:0 auto 8px;padding:3px 12px;border-radius:6px;background:linear-gradient(180deg,rgba(var(--goldRgb),.95),rgba(var(--gold2Rgb),.95));color:#120D08;font-size:11px;font-weight:900;letter-spacing:.14em;text-transform:uppercase;box-shadow:0 3px 8px rgba(0,0,0,.5)}
+.mrow{display:grid;grid-template-columns:repeat(auto-fill,minmax(92px,1fr));gap:12px 10px}
+.mpz{position:relative;background:none;border:0;padding:0;cursor:pointer;color:inherit;display:flex;flex-direction:column;align-items:center}
+.mpz .mluz{position:absolute;top:-14px;left:50%;width:110%;height:120px;transform:translateX(-50%);background:radial-gradient(ellipse at 50% 0%,rgba(255,236,190,.35),transparent 70%);clip-path:polygon(38% 0,62% 0,100% 100%,0 100%);opacity:0;transition:opacity .6s}
+.mpz.won .mluz{opacity:1}
+.vit{position:relative;width:74px;height:74px;border-radius:10px 10px 4px 4px;display:grid;place-items:center;background:linear-gradient(160deg,rgba(255,255,255,.16),rgba(255,255,255,.03) 45%,rgba(255,255,255,.08));border:1px solid rgba(255,255,255,.28);box-shadow:inset 0 0 12px rgba(255,255,255,.06)}
+.vit span{font-size:40px;line-height:1;filter:drop-shadow(0 4px 6px rgba(0,0,0,.6));transition:filter .8s,transform .8s}
+.vit.lock span,.mpz.lock .vit span{filter:brightness(0) drop-shadow(0 0 1px rgba(255,255,255,.25));opacity:.5}
+.vit i{position:absolute;right:-6px;bottom:-6px;font-style:normal;font-size:16px;background:#0E0B08;border-radius:50%;padding:2px}
+.mpz.won .vit{border-color:rgba(var(--goldRgb),.7);box-shadow:0 0 18px rgba(var(--goldRgb),.35),inset 0 0 12px rgba(255,255,255,.08)}
+.mpz.won .vit span{animation:objFloat 3.2s ease-in-out infinite}
+@keyframes objFloat{50%{transform:translateY(-4px) rotate(-3deg)}}
+.mpz.new .vit span{animation:objReveal 1.6s ease both,objFloat 3.2s ease-in-out 1.6s infinite}
+@keyframes objReveal{0%{filter:brightness(0);opacity:.5;transform:scale(.6)}50%{filter:brightness(2.4) drop-shadow(0 0 22px #FDE68A);opacity:1;transform:scale(1.25) rotate(8deg)}100%{filter:drop-shadow(0 4px 6px rgba(0,0,0,.6));transform:none}}
+.mbase{width:86px;height:14px;margin-top:-1px;border-radius:2px 2px 6px 6px;background:linear-gradient(180deg,#D8CBB0,#8D7D60);box-shadow:0 6px 10px rgba(0,0,0,.55)}
+.mpz small{margin-top:6px;font-size:11.5px;line-height:1.25;font-weight:700;color:#E7DCC4;text-align:center;max-width:100px}
+.mpz.lock small{color:#7A6E5C}
+.mpiso{height:40px;background:repeating-linear-gradient(90deg,#1B1610 0 40px,#2A2219 40px 80px);transform:perspective(200px) rotateX(35deg);transform-origin:top;opacity:.8}
+.pobj{display:flex;gap:16px;align-items:center;max-width:560px;margin:22px auto 0;padding:16px;border-radius:18px;background:rgba(15,23,42,.75);border:1px dashed rgba(255,255,255,.22);text-align:left}
+.pobj.won{border:1.5px solid var(--gold);box-shadow:0 0 30px rgba(var(--goldRgb),.25);animation:cardIn 1s cubic-bezier(.2,1,.3,1) both 1.2s}
+.pobj.won .vit span{animation:objReveal 1.8s ease both 1.6s}
+.pobj small{display:block;font-size:10.5px;letter-spacing:.12em;text-transform:uppercase;font-weight:800;color:var(--gold)}.pobj b{display:block;font-family:var(--serif);font-size:19px;font-weight:400;margin-top:3px}.pobj p{margin:4px 0 0;color:var(--muted);line-height:1.45;font-size:14px}
+.minfo{text-align:center}.minfo .vit{margin:4px auto 12px;width:110px;height:110px}.minfo .vit span{font-size:62px}.minfo small{color:var(--gold);font-weight:800;letter-spacing:.08em}.minfo h3{font-family:var(--serif);font-size:24px;font-weight:400;margin:6px 0}.minfo p{line-height:1.55;color:var(--muted)}
+@media(max-width:560px){.mhall{padding:6px 40px 10px}.mrow{grid-template-columns:repeat(3,1fr)}.vit{width:62px;height:62px}.vit span{font-size:32px}.mbase{width:72px}}
 .defn{margin:8px 0 0;font-size:17px;color:#D6D3D1}.defn b{color:var(--gold);font-family:var(--serif);font-size:24px;display:inline-block;margin-left:4px}
 .ending{margin:16px auto;max-width:560px;padding:18px;border-radius:18px;background:var(--card);border:1px solid rgba(var(--goldRgb),.35)}
 .ending small{font-size:10px;letter-spacing:.14em;text-transform:uppercase;font-weight:800;color:var(--gold)}
@@ -902,7 +962,7 @@ footer{padding-bottom:20px}
   <button data-s="select" onclick="go('select')"><span>⚔️</span>Jugar</button>
   <button data-s="timeline" onclick="go('timeline')"><span>⏳</span>Historia</button>
   <button data-s="gallery" onclick="go('gallery')"><span>🏛️</span>Pensadores</button>
-  <button data-s="legacy" onclick="go('legacy')"><span>🃏</span>Cartas</button>
+  <button data-s="legacy" onclick="go('legacy')"><span>🏛️</span>Museo</button>
   <button onclick="openDiary()"><span>📰</span>Diario<i id="dcount">0</i></button>
 </nav>
 
@@ -1038,7 +1098,7 @@ function buildDB(raw) {
     const id = idn(r.id);
     return { id, on: isOn(r.activo), orden: num(r.orden) ?? 99, titulo: norm(r.titulo), epoca: norm(r.epoca), anio: num(r.anio),
       img: imgUrl(r.imagen_url, 'escenarios', id), ctx: { f: norm(r.contexto_femenino), m: norm(r.contexto_masculino), nb: norm(r.contexto_no_binarie) },
-      pens: list(r.pensadores).filter(p => DB.pen.has(p)), concepto: norm(r.concepto), quePaso: norm(r.que_paso), mision: norm(r.mision), regla: parseRule(r.mision_regla), fx: list(r.efecto), amb: idn(r.ambiente), snd: norm(r.sonido_url) ? driveFile(norm(r.sonido_url)) : `sonidos/${id}.mp3`, video: norm(r.video_url) ? driveFile(norm(r.video_url)) : '', debateImg: norm(r.debate_url) ? imgUrl(r.debate_url, 'debates', id) : '' };
+      pens: list(r.pensadores).filter(p => DB.pen.has(p)), concepto: norm(r.concepto), obj: parseObj(r.objeto), quePaso: norm(r.que_paso), mision: norm(r.mision), regla: parseRule(r.mision_regla), fx: list(r.efecto), amb: idn(r.ambiente), snd: norm(r.sonido_url) ? driveFile(norm(r.sonido_url)) : `sonidos/${id}.mp3`, video: norm(r.video_url) ? driveFile(norm(r.video_url)) : '', debateImg: norm(r.debate_url) ? imgUrl(r.debate_url, 'debates', id) : '' };
   });
   DB.esc = new Map(escAll.map(e => [e.id, e]));
   DB.dec = new Map();
@@ -1620,7 +1680,7 @@ function vScene(rd) {
   if (st === 0 && R.vidk && e.video) return vVid(e);
   if (st === 0 && e.video && vidPre.src !== new URL(e.video, location.href).href) { vidPre.src = e.video; vidPre.load(); }
   if (st === 0 && dl.length && R.dk != null) return vDlg(e, dl, Math.min(R.dk, dl.length - 1), per);
-  if (st === 0) return `${heroHTML(e, per, ctx)}
+  if (st === 0) return `${heroHTML(e, per, ctx)}${DLG_ON() && e.obj ? misionHTML(e) : ''}
     <div class="stickycta"><button class="btn btn-gold" onclick="${dl.length ? 'dlgGo(0)' : 'toDebate()'}">${dl.length ? 'Ver qué pasa →' : '¿Quiénes debaten? →'}</button></div>`;
   if (st === 1) return `${back(0)}${vMesa(e, ctx)}
     <div class="stickycta"><button class="btn btn-gold" onclick="R_turn(0, true)">Escuchar el debate →</button></div>`;
@@ -1728,7 +1788,7 @@ function prepReloj(e) {
   for (const l of shuffle(lines)) { if (qs.length >= 3) break; const w = whoOf(l); if (used.has(w)) continue; used.add(w);
     qs.push({ q: `¿Quién dijo: «${shortTxt(l.texto, 90)}»?`, a: w, opts: shuffle([w, ...shuffle(names.filter(n => n !== w)).slice(0, 2)]) }); }
   if (qs.length < 3) return null;
-  return { t: 'reloj', qs: shuffle(qs), i: 0, ans: [], T: 30, left: 30, done: false };
+  return { t: 'reloj', qs: shuffle(qs), queue: [0, 1, 2].slice(0, qs.length), i: 0, seen: {}, miss: {}, T: 30, left: 30, done: false };
 }
 let rtTimer = null;
 function rtStart() {
@@ -1736,14 +1796,18 @@ function rtStart() {
   rtTimer = setInterval(() => { const G = S.run && S.run.mg; if (G !== g || g.done) return clearInterval(rtTimer);
     g.left = Math.max(0, base - (Date.now() - t0) / 1000); const b = document.querySelector('.rtbar i'), n = document.querySelector('.rtsec');
     if (b) { b.style.width = (g.left / g.T * 100) + '%'; b.classList.toggle('low', g.left < 8); } if (n) n.textContent = Math.ceil(g.left) + ' s';
-    if (g.left <= 0) { clearInterval(rtTimer); g.done = true; S.run.total += g.qs.length - g.ans.length; sfx('bad'); render(); } }, 100);
+    if (g.left <= 0) { clearInterval(rtTimer); g.timeout = true; sfx('bad'); render(); } }, 100);
 }
 function rtPick(k) {
-  const R = S.run, g = R.mg; if (!g || g.done || g.lock) return; const q = g.qs[g.i], o = q.opts[k], ok = o === q.a;
-  g.ans.push(o); g.lock = true; R.total++; if (ok) R.ok++; sfx(ok ? 'ok' : 'bad');
-  document.querySelectorAll('.rtopt').forEach((b, j) => { if (q.opts[j] === q.a) b.classList.add('ok'); else if (j === k) b.classList.add('bad'); b.disabled = true; });
-  setTimeout(() => { g.lock = false; g.i++; if (g.i >= g.qs.length) { g.done = true; clearInterval(rtTimer); if (g.ans.every((a, j) => a === g.qs[j].a)) setTimeout(() => sfx('card'), 200); } render(); }, 750);
+  const R = S.run, g = R.mg; if (!g || g.done || g.lock || g.timeout) return; const qi = g.queue[g.i], q = g.qs[qi], o = q.opts[k], ok = o === q.a;
+  g.lock = true; if (!g.seen[qi]) { g.seen[qi] = 1; R.total++; if (ok) R.ok++; else g.miss[qi] = 1; }
+  if (!ok) { g.queue.push(qi); q.opts = shuffle(q.opts); }
+  sfx(ok ? 'ok' : 'bad');
+  document.querySelectorAll('.rtopt').forEach((b, j) => { if (q.opts[j] === q.a && ok) b.classList.add('ok'); else if (j === k) b.classList.add('bad'); b.disabled = true; });
+  setTimeout(() => { g.lock = false; g.i++; if (g.i >= g.queue.length) { g.done = true; clearInterval(rtTimer); gameWin(); } render(); }, ok ? 650 : 900);
 }
+function rtVida() { const g = S.run.mg; if (!g || g.vida || g.done) return; g.vida = true; g.left += 10; g.T = Math.max(g.T, g.left); sfx('page'); render(); rtStart(); }
+function rtRetry() { const R = S.run, g = prepReloj(DB.esc.get(R.scene)); if (!g) return mgEnd(); R.mg = g; render(); rtStart(); }
 function prepTabu(e) {
   const ks = sceneKws(e); if (!ks.length) return null;
   const k = ks[Math.floor(Math.random() * ks.length)], esc_ = s => s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
@@ -1788,15 +1852,16 @@ function prepSopa(e) {
 function vMini(e, g, ctx) {
   const end = ctx === 'end', last = end && S.run.i >= S.run.rounds.length - 1;
   const head = (ic, t, h) => `<div class="mghead"><span class="mgbadge">🎮 ${end ? 'Para cerrar' : 'Antes de debatir'}</span><h3>${ic} ${t}</h3><p>${h}</p></div>`;
-  const nxt = end ? (last ? 'Ver mi recorrido →' : 'Seguir →') : (e && e.video ? 'Seguir →' : 'Ir a la mesa del debate →');
-  const foot = g.done ? `<div class="panel result enter mgres"><div class="verdict ${g.won !== false ? 'ok' : ''}">${g.t === 'reloj' ? (() => { const n = g.ans.filter((a, j) => a === g.qs[j].a).length; return g.left <= 0 && g.ans.length < g.qs.length ? `¡Se terminó el tiempo! ${n} de ${g.qs.length}` : `${n} de ${g.qs.length} correctas${n === g.qs.length ? ' · ¡Perfecto!' : ''}`; })() : g.t === 'tabu' ? (g.won ? `¡Bien! Era «${esc(g.w)}»${g.pts ? ` · +${g.pts} punto${g.pts > 1 ? 's' : ''}` : ''}` : `Era «${esc(g.w)}». ¡La próxima sale!`) : '¡Encontraste todas las palabras!'}</div>
+  const nxt = end ? (last ? '🏆 Ver mi premio →' : 'Seguir →') : (e && e.video ? 'Seguir →' : 'Ir a la mesa del debate →');
+  const foot = g.done ? `<div class="panel result enter mgres"><div class="verdict ${g.won !== false ? 'ok' : ''}">${g.t === 'reloj' ? (() => { const n = g.qs.length - Object.keys(g.miss).length; return `🎉 ¡Lo lograste! ${n} de ${g.qs.length} al primer intento`; })() : g.t === 'tabu' ? `🎉 ¡Bien! Era «${esc(g.w)}»${g.pts ? ` · +${g.pts} punto${g.pts > 1 ? 's' : ''}` : ''}` : '🎉 ¡Encontraste todas las palabras!'}</div>
       <button class="btn btn-gold" style="width:100%;margin-top:12px" onclick="mgEnd()">${nxt}</button></div>`
-    : `<button class="skiplink" onclick="mgEnd()">Saltar el juego</button>`;
-  if (g.t === 'reloj') { const q = g.qs[Math.min(g.i, g.qs.length - 1)];
+    : g.t === 'tabu' ? vidaBtn(g, 'tabuVida()', 'sacar dos opciones incorrectas') : g.t === 'reloj' ? (g.timeout ? '' : vidaBtn(g, 'rtVida()', '+10 segundos')) : vidaBtn(g, 'sopaVida()', 'ver la primera letra de una palabra');
+  if (g.t === 'reloj') { const q = g.qs[g.queue[Math.min(g.i, g.queue.length - 1)]];
     return `<div class="mgame">${head('⏱️', 'Contrarreloj', `Tres preguntas sobre lo que acabás de ver. Tenés ${g.T} segundos.`)}
-    <div class="rthead"><span>Pregunta ${Math.min(g.i + 1, g.qs.length)} de ${g.qs.length}</span><b class="rtsec">${Math.ceil(g.left)} s</b></div>
+    <div class="rthead"><span>${g.done ? 'Completado' : `Te faltan ${g.queue.length - g.i}`}</span><b class="rtsec">${Math.ceil(g.left)} s</b></div>
     <div class="rtbar"><i style="width:${g.left / g.T * 100}%"></i></div>
-    ${g.done ? `<div class="rtsum">${g.qs.map((x, j) => `<div class="${g.ans[j] === x.a ? 'ok' : 'bad'}"><span>${g.ans[j] === x.a ? '✓' : '✗'}</span><div><small>${esc(x.q)}</small><b>${esc(x.a)}</b></div></div>`).join('')}</div>`
+    ${g.timeout && !g.done ? `<div class="panel result enter mgres"><div class="verdict">⏰ ¡Se terminó el tiempo!</div><p class="muted" style="margin:6px 0 0">Para seguir tenés que responder todo bien antes de que se acabe el reloj.</p><button class="btn btn-gold" style="width:100%;margin-top:12px" onclick="rtRetry()">Intentar de nuevo ↻</button></div>`
+      : g.done ? `<div class="rtsum">${g.qs.map((x, j) => `<div class="${g.miss[j] ? 'bad' : 'ok'}"><span>${g.miss[j] ? '↺' : '✓'}</span><div><small>${esc(x.q)}</small><b>${esc(x.a)}</b></div></div>`).join('')}</div>`
       : `<div class="rtq enter" key="${g.i}">${esc(q.q)}</div><div class="rtopts">${q.opts.map((o, k) => `<button class="rtopt" onclick="rtPick(${k})">${esc(o)}</button>`).join('')}</div>`}
     ${foot}</div>`; }
   if (g.t === 'tabu') return `<div class="mgame">${head('🗣️', 'Adiviná el concepto', 'Leé las pistas y elegí la palabra. Cuantas menos pistas uses, más puntos sumás.')}
@@ -1806,16 +1871,17 @@ function vMini(e, g, ctx) {
     ${!g.done && g.shown < g.clues.length ? `<button class="btn btn-ghost tmore" onclick="tabuMore()">Ver otra pista (${g.clues.length - g.shown} más)</button>` : ''}
     ${foot}</div>`;
   return `<div class="mgame">${head('🔤', 'Sopa de letras', 'Encontrá las palabras: arrastrá el dedo de la primera letra a la última, o tocá las dos puntas.')}
-    <div class="sopa" style="--n:${g.N}" onpointerdown="sopaDown(event)" onpointermove="sopaMove(event)" onpointerup="sopaUp(event)" onpointercancel="sopaUp(event)">${g.grid.map((ch, i) => `<span data-i="${i}" class="${g.words.some((w, k) => g.found.includes(k) && w.cells.includes(i)) ? 'f' : ''}">${ch}</span>`).join('')}</div>
+    <div class="sopa" style="--n:${g.N}" onpointerdown="sopaDown(event)" onpointermove="sopaMove(event)" onpointerup="sopaUp(event)" onpointercancel="sopaUp(event)">${g.grid.map((ch, i) => `<span data-i="${i}" class="${g.words.some((w, k) => g.found.includes(k) && w.cells.includes(i)) ? 'f' : g.hint === i ? 'hint' : ''}">${ch}</span>`).join('')}</div>
     <div class="swords">${g.words.map((w, k) => `<span class="${g.found.includes(k) ? 'f' : ''}"><small>${w.tipo}</small>${g.found.includes(k) ? esc(w.show) : w.w.length + ' letras'}</span>`).join('')}</div>
     ${foot}</div>`;
 }
 function tabuPick(o) {
   const g = S.run.mg; if (!g || g.done) return;
-  if (o === g.w) { g.done = true; g.won = true; g.pts = Math.max(1, 4 - g.shown); S.run.ok++; S.run.total++; sfx('ok'); flashGold && flashGold(); }
-  else { g.bad.push(o); sfx('bad'); if (g.shown < g.clues.length) g.shown++; else if (g.bad.length >= 3) { g.done = true; g.won = false; S.run.total++; } }
+  if (o === g.w) { g.done = true; g.won = true; g.pts = Math.max(1, 4 - g.shown); S.run.ok++; S.run.total++; gameWin(); }
+  else { g.bad.push(o); sfx('bad'); if (g.shown < g.clues.length) g.shown++; }
   render();
 }
+function tabuVida() { const g = S.run.mg; if (!g || g.vida || g.done) return; g.vida = true; shuffle(g.opts.filter(o => o !== g.w && !g.bad.includes(o))).slice(0, 2).forEach(o => g.bad.push(o)); sfx('page'); render(); }
 function tabuMore() { const g = S.run.mg; if (g && g.shown < g.clues.length) { g.shown++; sfx('page'); render(); } }
 let _sp = null;
 function sopaCell(ev) { const el = document.elementFromPoint(ev.clientX, ev.clientY); return el && el.closest('.sopa span') ? +el.dataset.i : null; }
@@ -1836,12 +1902,13 @@ function sopaUp() {
   if (!_sp.moved) { _sp.tap = true; return; }
   const cells = sopaLine(_sp.a, _sp.b, g.N); _sp = null; sopaCheck(cells);
 }
+function sopaVida() { const g = S.run.mg; if (!g || g.vida || g.done) return; const k = g.words.findIndex((w, k) => !g.found.includes(k)); if (k < 0) return; g.vida = true; g.hint = g.words[k].cells[0]; sfx('page'); render(); }
 function sopaCheck(cells) {
   const g = S.run.mg; sopaPaint([]); if (!cells) return;
   const k = g.words.findIndex((w, k) => !g.found.includes(k) && (w.cells.join() === cells.join() || w.cells.slice().reverse().join() === cells.join()));
   if (k < 0) { sfx('bad'); const el = document.querySelector('.sopa'); if (el) { el.classList.remove('shk'); void el.offsetWidth; el.classList.add('shk'); } return; }
   g.found.push(k); sfx('ok');
-  if (g.found.length === g.words.length) { g.done = true; S.run.ok++; S.run.total++; setTimeout(() => sfx('card'), 300); }
+  if (g.found.length === g.words.length) { g.done = true; S.run.ok++; S.run.total++; setTimeout(gameWin, 250); }
   render();
 }
 function mgEnd() { const R = S.run; clearInterval(rtTimer); _sp = null; const rd = R.rounds[R.i];
@@ -1918,6 +1985,14 @@ function sfxApplause() {
     n.connect(fl); fl.connect(g); g.connect(out); n.start(st); n.stop(st + .06);
   }
 }
+function confetti() {
+  if (REDUCED) return; const box = document.createElement('div'); box.className = 'confetti'; const cols = ['#FBBF24', '#34D399', '#F472B6', '#60A5FA', '#F97316', '#A78BFA'];
+  for (let i = 0; i < 70; i++) { const c = document.createElement('i'); c.style.left = Math.random() * 100 + 'vw'; c.style.background = cols[i % cols.length];
+    c.style.animationDelay = (Math.random() * .5) + 's'; c.style.animationDuration = (1.8 + Math.random() * 1.4) + 's'; c.style.setProperty('--r', (Math.random() * 720 - 360) + 'deg'); c.style.setProperty('--x', (Math.random() * 160 - 80) + 'px'); box.appendChild(c); }
+  document.body.appendChild(box); setTimeout(() => box.remove(), 3800);
+}
+function gameWin() { const R = S.run; if (R) R.gw = (R.gw || 0) + 1; sfx('fanfare'); flashGold(); confetti(); }
+function vidaBtn(g, fn, txt) { return g.done ? '' : `<button class="vida ${g.vida ? 'used' : ''}" ${g.vida ? 'disabled' : ''} onclick="${fn}">💡 ${g.vida ? 'Ya usaste tu vida en este juego' : 'Usar mi vida: ' + txt}</button>`; }
 function flashGold() {
   if (REDUCED) return; const fl = document.createElement('div'); fl.className = 'goldflash'; document.body.appendChild(fl); setTimeout(() => fl.remove(), 1100);
 }
@@ -2068,8 +2143,9 @@ function vUnir(rd) {
     return `<button class="uitem ${side} ${d ? 'ok c' + (rd.done.indexOf(id) % 4) : ''}" data-id="${id}" data-side="${side}" ${d ? 'disabled' : ''} onclick="unirTap(this)">${esc(side === 'l' ? x.l : x.r)}</button>`; }).join('');
   return `<div class="quote unirhead"><div class="kicker">Fijá lo aprendido · ${esc(rd.v.t)}</div><p>${esc(rd.v.h)} Tocá uno de la izquierda y después su pareja.</p></div>
     <div class="unir ${rd.v.k}"><svg class="ulines"></svg><div class="ucol">${col(rd.L, 'l')}</div><div class="ucol">${col(rd.R, 'r')}</div></div>
+    ${fin ? '' : `<button class="vida ${rd.vida ? 'used' : ''}" ${rd.vida ? 'disabled' : ''} onclick="unirVida()">💡 ${rd.vida ? 'Ya usaste tu vida en este juego' : 'Usar mi vida: mostrar una pareja'}</button>`}
     ${fin ? `<div class="panel result enter" style="margin-top:14px">
-      <div class="verdict ${rd.err ? '' : 'ok'}">${rd.err ? `¡Completado! ${ok} de ${rd.pairs.length} al primer intento` : '¡Perfecto! Todas al primer intento'}</div>
+      <div class="verdict ok">${rd.err ? `🎉 ¡Completado! ${ok} de ${rd.pairs.length} al primer intento` : '🎉 ¡Perfecto! Todas al primer intento'}</div>
       <button class="btn btn-gold" style="width:100%;margin-top:14px" onclick="nextRound()">${S.run.i < S.run.rounds.length - 1 ? 'Seguir →' : 'Ver mi recorrido →'}</button></div>` : ''}`;
 }
 function unirTap(b) {
@@ -2081,11 +2157,18 @@ function unirTap(b) {
     const c = 'c' + (rd.done.length % 4); rd.done.push(id); rd.sel = null;
     [b, other].forEach(x => { x.classList.remove('sel'); x.classList.add('ok', c); x.disabled = true; });
     R.total++; sfx('ok'); drawUnir();
-    if (rd.done.length === rd.pairs.length) { R.ok += rd.pairs.length - Math.min(rd.err, rd.pairs.length); setTimeout(() => { sfx('card'); render(); setTimeout(drawUnir, 60); focusResult(); }, 650); }
+    if (rd.done.length === rd.pairs.length) { R.ok += rd.pairs.length - Math.min(rd.err, rd.pairs.length); setTimeout(() => { gameWin(); render(); setTimeout(drawUnir, 60); focusResult(); }, 650); }
   } else {
     rd.err++; rd.sel = null; sfx('bad');
     [b, other].forEach(x => { x.classList.remove('sel'); x.classList.add('bad'); setTimeout(() => x.classList.remove('bad'), 450); });
   }
+}
+function unirVida() {
+  const R = S.run, rd = R.rounds[R.i]; if (!rd || rd.vida || rd.done.length === rd.pairs.length) return;
+  const id = rd.pairs.map(x => x.id).find(i => !rd.done.includes(i)); rd.vida = true;
+  const b = document.querySelector('.uitem[data-side="r"][data-id="' + id + '"]'); rd.sel = { id, side: 'l' };
+  const vb = document.querySelector('.vida'); if (vb) { vb.disabled = true; vb.classList.add('used'); vb.textContent = '💡 Ya usaste tu vida en este juego'; }
+  unirTap(b);
 }
 function drawUnir() {
   const R = S.run, rd = R && R.rounds[R.i], box = document.querySelector('.unir'), svg = box && box.querySelector('.ulines'); if (!svg || !rd) return;
@@ -2159,9 +2242,43 @@ function sparks(el) {
     document.body.appendChild(sp); setTimeout(() => sp.remove(), 950);
   }
 }
+function vPrize(R, e, per, hs, p) {
+  const d = hs && (DB.dec.get(R.scene) || []).find(x => x.pen === hs.pen), df = (d && d.def) || (p && p.corriente) || '';
+  P.premios = P.premios || {}; const nuevo = !P.premios[R.scene];
+  if (nuevo || !R.prizeSaved) { P.premios[R.scene] = { t: Date.now(), def: df, pen: hs && hs.pen, per: per && !per.gen ? per.id : null }; R.prizeSaved = true; saveP(); }
+  if (!R.prizeFx) { R.prizeFx = true; setTimeout(() => { sfx('fanfare'); confetti(); setTimeout(confetti, 900); }, 350); }
+  const nm = P.nombre || (per.gen ? '' : per.nombre), era = eraIdxYear(e.anio ?? 0);
+  return `<div class="wrap sum prize">
+    <span class="chip">🏆 ¡Superaste los tres desafíos!</span>
+    <h2 class="t" style="margin-top:12px">${nm ? esc(nm) + ', ganaste' : 'Ganaste'} tu premio</h2>
+    <div class="prow">
+      <div class="pmedal"><div class="disc">${MEDAL_ICON[era] || '🏅'}</div><small>Medalla del momento</small><b>${esc(zTitle(e.titulo))}</b></div>
+      ${prizeCard(R.scene, P.premios[R.scene], true)}
+    </div>
+    ${e.obj ? (() => { const ok = missionDone(R.scene); if (ok) { P.museo = P.museo || {}; if (!P.museo[R.scene]) { P.museo[R.scene] = Date.now(); saveP(); } }
+      return ok ? `<div class="pobj won"><div class="vit"><span>${esc(e.obj.ic)}</span></div><div><small>🎯 ¡Cumpliste la misión! Nuevo objeto para tu museo</small><b>${esc(e.obj.nombre)}</b><p>${esc(e.obj.txt)}</p></div></div>`
+        : `<div class="pobj"><div class="vit lock"><span>${esc(e.obj.ic)}</span><i>🔒</i></div><div><small>Objeto del museo · todavía bloqueado</small><b>Para ganarlo: ${esc(missionOf(e).txt)}</b><p>Volvé a jugar este momento y probá otra postura.</p></div></div>`; })() : ''}
+    <div style="display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin-top:22px">
+      ${(() => { const sc = activeScenes(), i = sc.findIndex(x => x.id === R.scene), nx = sc[i + 1]; return nx ? `<button class="btn btn-gold" onclick="go('select',{scene:'${nx.id}'})">Siguiente momento: ${esc(nx.titulo)} →</button>` : ''; })()}
+      <button class="btn btn-ghost" onclick="openDiary()">📰 Ver mi diario</button>
+      <button class="btn btn-ghost" onclick="go('legacy')">🏛️ Ir a mi museo</button>
+      <button class="btn btn-ghost" onclick="go('select')">Elegir otro momento</button>
+    </div>
+  </div>`;
+}
+function prizeCard(id, pr, big) {
+  const e = DB.esc.get(id); if (!e) return ''; const p = pr && pr.pen && DB.pen.get(pr.pen), pj = pr && pr.per && (DB.per || []).find(x => x.id === pr.per);
+  const img = pj && pj.foto ? pj.foto : e.img;
+  return `<div class="pcard ${big ? 'big' : ''} ${pj ? 'pj' : ''}" style="${eraStyle(eraIdxYear(e.anio ?? 0))}">
+    <div class="pimg"><img src="${esc(img)}" alt="" ${tryAttr(img)} onerror="this.style.visibility='hidden'"><span>${esc(fmtY(e.anio))}</span>${pj ? `<div class="pjname"><b>${esc(pj.nombre)}</b><small>${esc(pj.rol)}</small></div>` : ''}</div>
+    <div class="pbody"><b>${esc(zTitle(e.titulo))}</b>${e.concepto ? `<i>${esc(e.concepto)}</i>` : ''}
+      ${pr && pr.def ? `<small>Te definiste como</small><em>${esc(pr.def)}</em>` : ''}${p ? `<small>Estuviste con</small><em>${esc(p.nombre)}</em>` : ''}</div>
+    <div class="pshine"></div></div>`;
+}
 function vSummary() {
   const R = S.run, per = curPer();
   if (!R.closed) { R.closed = true; R.celebrate = true; P.runs++; saveP(); }
+  if (DLG_ON() && R.mode !== 'trav') { finishScene(R, R.scene); const e0 = DB.esc.get(R.scene), hs0 = (P.hist || {})[R.scene]; return vPrize(R, e0, per, hs0, hs0 && DB.pen.get(hs0.pen)); }
   finishScene(R, R.scene);
   const e = DB.esc.get(R.scene), hs = (P.hist || {})[R.scene], p = hs && DB.pen.get(hs.pen);
   const known = uniq([...Object.keys(P.met), ...Object.keys(P.quiz)]).filter(id => DB.pen.has(id)).length;
@@ -2235,6 +2352,8 @@ function parseRule(v) {
   return out.length ? out : null;
 }
 const DEF_RULE = STATS.map(k => ({ k, op: '>=', v: -10 }));
+function parseObj(v) { v = norm(v); if (!v) return null; const [ic, nombre, txt] = v.split('|').map(x => x.trim()); return nombre ? { ic: ic || '🏺', nombre, txt: txt || '' } : null; }
+function missionDone(id) { const e = DB.esc.get(id), hs = (P.hist || {})[id], d = hs && (DB.dec.get(id) || []).find(x => x.pen === hs.pen); return !!(e && d && ruleOk(missionOf(e).rule, d.fx)); }
 function missionOf(e) { return { txt: e.mision || 'Tomá una decisión que no haga caer ninguna barra más de 10 puntos.', rule: e.regla || DEF_RULE }; }
 function ruleOk(rule, fx) { return rule.every(c => { const x = fx[c.k] || 0; return c.op === '>=' ? x >= c.v : c.op === '<=' ? x <= c.v : c.op === '>' ? x > c.v : c.op === '<' ? x < c.v : x === c.v; }); }
 function chipTxt(c) {
@@ -2386,18 +2505,46 @@ function vTravEnd() {
   </div>`;
 }
 
+/* ---------- MI MUSEO ---------- */
+function museoHTML() {
+  const sc = activeScenes().filter(e => e.obj); if (!sc.length) return '';
+  P.museo = P.museo || {}; P.museoSeen = P.museoSeen || {}; const fresh = [];
+  const eras = {}; sc.forEach(e => { const i = eraIdxYear(e.anio ?? 0); (eras[i] = eras[i] || []).push(e); });
+  const won = sc.filter(e => P.museo[e.id]).length;
+  const html = `<div class="museo">
+    <div class="mtop"><div class="mfront"><span>MUSEO DEL ÁGORA</span></div><small>${won} de ${sc.length} objetos</small></div>
+    <div class="mhall">${Object.keys(eras).sort((a, b) => a - b).map(i => `<div class="msala" style="${eraStyle(+i)}"><div class="mplaca">${esc(ERAS[i] || '')}</div>
+      <div class="mrow">${eras[i].map(e => { const w = !!P.museo[e.id], nw = w && !P.museoSeen[e.id]; if (nw) fresh.push(e.id);
+        return `<button class="mpz ${w ? 'won' : 'lock'} ${nw ? 'new' : ''}" onclick="museoInfo('${e.id}')" title="${esc(w ? e.obj.nombre : '?')}">
+          <div class="mluz"></div><div class="vit"><span>${esc(e.obj.ic)}</span>${w ? '' : '<i>🔒</i>'}</div><div class="mbase"></div><small>${w ? esc(e.obj.nombre) : '?'}</small></button>`; }).join('')}</div></div>`).join('')}</div>
+    <div class="mpiso"></div></div>`;
+  if (fresh.length) setTimeout(() => { fresh.forEach(id => P.museoSeen[id] = 1); saveP(); sfx('card'); }, 1600);
+  return html;
+}
+function museoInfo(id) {
+  const e = DB.esc.get(id); if (!e || !e.obj) return; const w = (P.museo || {})[id];
+  openModal(`<div class="minfo ${w ? 'won' : ''}"><div class="vit ${w ? '' : 'lock'}"><span>${esc(e.obj.ic)}</span>${w ? '' : '<i>🔒</i>'}</div>
+    <small>${esc(fmtY(e.anio))} · ${esc(zTitle(e.titulo))}</small><h3>${w ? esc(e.obj.nombre) : 'Objeto bloqueado'}</h3>
+    <p>${w ? esc(e.obj.txt) : 'Para ganarlo: ' + esc(missionOf(e).txt)}</p>
+    <div style="display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin-top:14px">
+      ${w ? `<button class="btn btn-ghost" onclick="closeModal();openDiary()">📰 Ver mi diario</button>` : ''}
+      <button class="btn btn-gold" onclick="closeModal();go('select',{scene:'${id}'})">${w ? 'Volver a jugar' : 'Jugar para ganarlo'} →</button></div></div>`);
+}
 /* ---------- MI LEGADO ---------- */
 function vLegacy() {
   const md = medalEras(), look = diaryLook();
   const cards = [...DB.pen.values()].sort((a, b) => (a.nac ?? 0) - (b.nac ?? 0)), got = cards.filter(p => P.cards && P.cards[p.id]).length;
   return `<div class="wrap legacy">
     <div class="kicker">Tu progreso en este navegador</div>
-    <h2 class="t" style="margin-top:8px">Cartas y medallas</h2>
+    <h2 class="t" style="margin-top:8px">Mi museo</h2>
+    ${museoHTML()}
     <div class="lsec"><h3>📰 La mirada de tu diario</h3>
       <div class="panel" style="padding:18px">${look ? `<p style="font-size:15px;line-height:1.65">${esc(look.txt)}</p>
         <div class="gen"><div class="row2">${chips(look.pens.map(p => p.id))}</div></div>
         <button class="btn btn-gold" style="margin-top:14px" onclick="openDiary()">📰 Leer mi diario completo</button>`
       : '<p class="muted">Todavía no participaste de ningún debate. Jugá un momento y tu diario empieza a escribirse.</p>'}</div></div>
+    ${Object.keys(P.premios || {}).filter(id => DB.esc.has(id)).length ? `<div class="lsec"><h3>🎖️ Tarjetas de momentos <small class="muted" style="font-size:13px">${Object.keys(P.premios).filter(id => DB.esc.has(id)).length} ganadas</small></h3>
+      <div class="pgrid">${Object.keys(P.premios).filter(id => DB.esc.has(id)).sort((a, b) => (DB.esc.get(a).anio ?? 0) - (DB.esc.get(b).anio ?? 0)).map(id => prizeCard(id, P.premios[id])).join('')}</div></div>` : ''}
     <div class="lsec"><h3>🏅 Medallas por época <small class="muted" style="font-size:13px">${medalCount()} de ${medalTotal()}</small></h3>
       <div class="medals">${md.map(m => `<div class="medal ${m.played === m.scenes.length ? '' : 'off'}"><div class="disc">${MEDAL_ICON[m.era] || '🏅'}</div><b>${esc(m.name)}</b><small>${m.played} de ${m.scenes.length} momentos jugados</small></div>`).join('')}</div>
       <p class="muted" style="font-size:12.5px;margin-top:10px">Ganás la medalla de una época cuando jugás todos sus momentos.</p></div>

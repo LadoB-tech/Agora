@@ -980,6 +980,49 @@ footer{padding-bottom:20px}
 .zrow::before{content:"";position:absolute;left:50%;top:0;bottom:-6px;width:3px;margin-left:-1.5px;background:var(--gold);opacity:.75;border-radius:2px}
 .zrow.soon::before{opacity:.3}
 .zbg .ztint{position:absolute;inset:0;z-index:1;background:transparent;transition:background-color 1.2s ease;pointer-events:none}
+
+/* ===== Pulido visual (dic 2026) ===== */
+/* ---- INICIO ---- */
+.home .wrap{max-width:640px}
+.home .hello{font-size:14px;opacity:.85}.home .hello b{font-size:16px}
+.home .hello button{font-size:12px;opacity:.7}
+.home .kicker{font-size:10.5px;letter-spacing:.22em;opacity:.85}
+.home h1.big{font-size:clamp(56px,13vw,104px)!important;line-height:.95;letter-spacing:.04em;text-shadow:0 6px 40px rgba(0,0,0,.6)}
+.home .lead{font-size:clamp(16px,2vw,19px)!important;line-height:1.55;color:#E5E1D8;max-width:30ch;margin-top:14px}
+.home .cta{display:flex;flex-direction:column;gap:10px;max-width:420px}
+.home .cta .btn{width:100%;justify-content:center;padding:16px 20px;font-size:16.5px}
+.home .cta .btn-ghost{background:transparent;border-color:rgba(255,255,255,.18);font-weight:600}
+.home .facts{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;max-width:520px;margin-top:22px}
+.home .facts>div{padding:10px 8px;border-radius:14px;background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.09);backdrop-filter:blur(6px);text-align:center;font-size:11px;color:var(--muted);line-height:1.25}
+.home .facts b{display:block;font-size:20px;color:var(--gold);margin-bottom:2px}
+.home .resetlink{font-size:12px;opacity:.5}
+.home .slides .sl img{filter:brightness(.55) saturate(1.05)}
+/* ---- ESCENA / DIÁLOGOS ---- */
+@media(max-width:700px){.vn{margin-left:-18px!important;margin-right:-18px!important;border-radius:0!important;border-left:0!important;border-right:0!important}}
+.vn{border-color:rgba(255,255,255,.06)!important;box-shadow:0 30px 60px rgba(0,0,0,.5)}
+.vn .vtop .vq{background:none!important;border:0!important;padding:0!important;box-shadow:none!important;backdrop-filter:none!important;font-size:clamp(20px,3vw,26px)!important;text-shadow:0 2px 18px rgba(0,0,0,.9);max-width:75%}
+.vn .vtop .vq small{display:none!important}
+.vn .vcount{background:rgba(0,0,0,.35)!important;border:0!important;font-size:12px!important;opacity:.8}
+.vn .vstage{height:clamp(340px,56vh,480px)!important}
+.vn .vbox{background:linear-gradient(180deg,rgba(6,8,13,0),rgba(6,8,13,.88) 38%,rgba(6,8,13,.97))!important;border:0!important;border-radius:0!important;box-shadow:none!important;margin:-110px 0 0!important;padding:90px 22px 20px!important;backdrop-filter:none!important}
+.vn.dlg.mine .vbox{box-shadow:none!important}
+.vn .vhead{margin-bottom:8px!important}
+.vn .vhead .nm{background:none!important;color:var(--gold)!important;padding:0!important;border:0!important;box-shadow:none!important;font:800 12.5px var(--sans)!important;letter-spacing:.16em!important;text-transform:uppercase}
+.vn .vrol{font-size:12px!important;opacity:.8}
+.vn .vbox p{font-size:clamp(18px,2.2vw,21px)!important;line-height:1.5!important;color:#F4F1EA;text-shadow:0 1px 8px rgba(0,0,0,.6)}
+.vn .vbox .nx{opacity:.45}
+.vn .vemo{background:radial-gradient(circle,rgba(var(--goldRgb),.18),transparent 70%)!important;border:0!important;box-shadow:none!important}
+.vn .vspk .pt{border:0!important;box-shadow:0 20px 50px rgba(0,0,0,.6)!important}
+.vn .vme{opacity:.9}
+.vn.narr .vbox{background:linear-gradient(180deg,rgba(28,22,14,0),rgba(28,22,14,.9) 38%,rgba(20,16,10,.97))!important}
+.turnnav{gap:10px}.turnnav .btn{padding:13px 16px;font-size:15px}
+.turnnav .btn-ghost{background:transparent;border-color:rgba(255,255,255,.14)}
+.skiplink{opacity:.55;font-size:13px}
+@media(max-width:700px){.vn{width:calc(100% + 36px)!important;max-width:none!important}}
+.vn .vemo{background:radial-gradient(circle at 50% 40%,rgba(var(--goldRgb),.28),rgba(15,23,42,.85) 70%)!important;border:1px solid rgba(var(--goldRgb),.35)!important}
+.vn .vme{top:58px!important;bottom:auto!important;height:24%!important;right:14px!important;opacity:.95}
+.vn .vme .pt{border-radius:16px!important;border:1px solid rgba(255,255,255,.25)!important}
+.vn .vme b{font-size:10px!important;bottom:6px!important}
 </style>
 </head>
 <body>
@@ -1230,7 +1273,7 @@ function vHome() {
       ${P.nombre ? `<div class="hello">Hola, <b>${esc(P.nombre)}</b> <button onclick="askName()">cambiar nombre</button></div>` : ''}
       <div class="kicker">Filosofía · Economía · Política situada</div>
       <h1 class="big" style="margin-top:10px">${[...'ÁGORA'].map((c, i) => `<span class="lt" style="animation-delay:${i * 120}ms">${c}</span>`).join('')}<br><span style="font-size:.5em;color:var(--gold)">Crónicas de la Crisis</span></h1>
-      <p class="lead">Elegí un momento de la historia, encarná a alguien que lo vivió y escuchá el debate entre los pensadores de su época. Decidí de qué lado estás, superá los desafíos, armá tu propia historia y descubrí los objetos de cada época para llenar tu museo.</p>
+      <p class="lead">Viajá a las crisis que cambiaron la historia, debatí con sus grandes pensadores y llená tu museo con lo que descubras.</p>
       <div class="cta">
         <button class="btn btn-gold" onclick="go('select')">▶ Elegir un momento histórico</button>
         <button class="btn btn-ghost" onclick="go('timeline')">🕰️ Línea del tiempo</button>

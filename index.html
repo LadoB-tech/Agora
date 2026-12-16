@@ -920,6 +920,7 @@ footer{padding-bottom:20px}
 .vn{position:relative;margin-top:12px;border-radius:22px;overflow:hidden;border:1px solid rgba(var(--goldRgb),.3);background:#06080D;aspect-ratio:16/10;min-height:440px;max-height:640px;width:100%;user-select:none}
 @media(max-width:640px){.vn{aspect-ratio:auto;height:calc(100svh - 260px);min-height:520px}}
 .vn .vbg{position:absolute;inset:0;overflow:hidden}
+.vn.dlg .vbg img{position:absolute;inset:0;opacity:0;transition:opacity 1.4s ease}.vn.dlg .vbg img.on{opacity:1}
 .vn .vbg img{width:100%;height:100%;object-fit:cover;animation:kb 26s ease-in-out infinite alternate;filter:brightness(.6) saturate(.95)}
 .vn::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(6,8,13,.35) 0%,rgba(6,8,13,0) 30%,rgba(6,8,13,.25) 55%,rgba(6,8,13,.92) 100%);pointer-events:none;z-index:1}
 .vn .vtop{position:absolute;top:12px;left:14px;right:14px;z-index:4;display:flex;justify-content:space-between;align-items:flex-start;gap:10px}
@@ -1174,7 +1175,7 @@ function buildDB(raw) {
   const escAll = T('Escenarios').filter(r => idn(r.id)).map(r => {
     const id = idn(r.id);
     return { id, on: isOn(r.activo), orden: num(r.orden) ?? 99, titulo: norm(r.titulo), epoca: norm(r.epoca), anio: num(r.anio),
-      img: imgUrl(r.imagen_url, 'escenarios', id), ctx: { f: norm(r.contexto_femenino), m: norm(r.contexto_masculino), nb: norm(r.contexto_no_binarie) },
+      img: imgUrl(r.imagen_url, 'escenarios', id), imgs2: [r.imagen_2, r.imagen_3].map(x => norm(x) ? imgUrl(x, 'escenarios', id + '_' + x.length) : '').filter(Boolean), ctx: { f: norm(r.contexto_femenino), m: norm(r.contexto_masculino), nb: norm(r.contexto_no_binarie) },
       pens: list(r.pensadores).filter(p => DB.pen.has(p)), concepto: norm(r.concepto), obj: parseObj(r.objeto, r.objeto_foto, id), quePaso: norm(r.que_paso), mision: norm(r.mision), regla: parseRule(r.mision_regla), fx: list(r.efecto), amb: idn(r.ambiente), snd: norm(r.sonido_url) ? driveFile(norm(r.sonido_url)) : `sonidos/${id}.mp3`, video: norm(r.video_url) ? driveFile(norm(r.video_url)) : '', debateImg: norm(r.debate_url) ? imgUrl(r.debate_url, 'debates', id) : '' };
   });
   DB.esc = new Map(escAll.map(e => [e.id, e]));
@@ -1356,6 +1357,13 @@ function dlgTap(ev) {
   const R = S.run, e = DB.esc.get(R.scene), n = dlgLines(e, curPer()).length;
   if ((R.dk ?? 0) + 1 < n) dlgGo((R.dk ?? 0) + 1); else toDebate();
 }
+let _dlgBg = { s: null, i: 0 };
+function dlgBgs(e, k, n) {
+  const imgs = [e.img, ...(e.imgs2 || [])], cur = Math.min(imgs.length - 1, Math.floor(k / Math.max(1, n) * imgs.length));
+  const prev = _dlgBg.s === e.id ? Math.min(_dlgBg.i, imgs.length - 1) : cur; _dlgBg = { s: e.id, i: cur };
+  if (prev !== cur) setTimeout(() => document.querySelectorAll('.vn .vbg img').forEach((im, j) => im.classList.toggle('on', j === cur)), 60);
+  return imgs.map((u, j) => `<img class="${j === prev ? 'on' : ''}" src="${esc(u)}" alt="" ${j ? '' : tryAttr(u)} onerror="this.style.visibility='hidden'">`).join('');
+}
 function vDlg(e, lines, k, per) {
   const l = lines[k], n = lines.length, me = !!l.para, nx = lines[k + 1], nar = !me && /^narraci[oó]n$/i.test(l.nombre);
   const who = me ? (per.gen ? 'Vos' : per.nombre) : l.nombre;
@@ -1363,7 +1371,7 @@ function vDlg(e, lines, k, per) {
   const pic = me ? perPt(per, '', 30) : l.pen && DB.pen.has(l.pen) ? penPt(DB.pen.get(l.pen), '', 30)
     : l.foto ? portrait(l.foto, l.nombre, 'dlg_' + k, '', 30) : `<div class="vemo">${esc(l.emoji || '💬')}</div>`;
   return `<div class="vn dlg ${me ? 'mine' : ''} ${nar ? 'narr' : ''}" onclick="dlgTap(event)">
-      <div class="vbg"><img src="${esc(e.img)}" alt="" ${tryAttr(e.img)} onerror="this.style.visibility='hidden'"></div>
+      <div class="vbg">${dlgBgs(e, k, n)}</div>
       <div class="vstage">
         <div class="vtop"><div class="vq"><small>${esc(fmtY(e.anio))} · La escena</small>${esc(e.concepto || e.titulo)}</div><span class="vcount">${k + 1} / ${n}</span></div>
         ${nar ? '' : `<div class="vspot"></div><div class="vspk talking" key="d${k}">${pic}</div>`}

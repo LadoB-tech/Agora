@@ -186,6 +186,11 @@ h2.t{font-family:var(--serif);font-size:clamp(22px,3.4vw,32px);line-height:1.15}
 .namebox input.shake{animation:nbshake .4s}
 .namebox form .btn{width:100%}
 .namebox .nbbtns{display:flex;gap:10px}.namebox .nbbtns .btn{flex:1}
+.namebox .gor{display:flex;align-items:center;gap:10px;margin:16px 0 12px;color:var(--muted);font-size:13px}.namebox .gor::before,.namebox .gor::after{content:"";flex:1;height:1px;background:rgba(255,255,255,.15)}
+.namebox .gbtn{display:flex;justify-content:center;min-height:44px}
+.namebox .gmsg{font-size:13px;color:var(--muted);margin:8px 0 0}
+.namebox .guser{display:flex;align-items:center;justify-content:center;gap:10px;margin:14px 0 4px;font-size:14px}.namebox .guser img{width:32px;height:32px;border-radius:50%}
+.namebox .glink{background:none;border:0;color:var(--muted);text-decoration:underline;cursor:pointer;font-size:13px;margin-top:10px}
 .btn-danger{background:#B91C1C;color:#fff;border:0}
 @keyframes nbshake{0%,100%{transform:none}25%{transform:translateX(-8px)}75%{transform:translateX(8px)}}
 .sndpanel label{display:flex;justify-content:space-between;font-size:12px;font-weight:700;margin:4px 0 6px}
@@ -1480,7 +1485,7 @@ const activeScenes = () => [...DB.esc.values()].filter(e => e.on && (DB.dec.get(
 /* ---------- progreso guardado ---------- */
 let P = { g: null, per: null, met: {}, quiz: {}, diary: [], runs: 0, cards: {}, choices: 0, hist: {}, played: {}, medals: {} };
 function loadP() { try { const s = JSON.parse(localStorage.getItem(STORE)); if (s) P = Object.assign(P, s); } catch (e) {} }
-function saveP() { try { localStorage.setItem(STORE, JSON.stringify(P)); } catch (e) {} updCount(); }
+function saveP() { try { localStorage.setItem(STORE, JSON.stringify(P)); } catch (e) {} updCount(); gSync(); }
 function updCount() { const n = Object.keys(P.hist || {}).length, el = $('#dcount'); if (!el) return; el.textContent = n; if (n) el.removeAttribute('data-z'); else el.setAttribute('data-z', ''); }
 
 /* ---------- estado ---------- */
@@ -3365,7 +3370,9 @@ function askName(first) {
       <input id="pname" maxlength="24" autocomplete="given-name" placeholder="Tu nombre" value="${esc(P.nombre || '')}">
       <button class="btn btn-gold" type="submit">${first ? 'Entrar al Ágora →' : 'Guardar'}</button>
     </form>
+    ${gBlock()}
   </div>`);
+  gRender();
   if (first) { const c = document.querySelector('#mbox .close'); if (c) c.remove(); $('#modal').dataset.lock = '1'; }
   setTimeout(() => { const i = $('#pname'); if (i) i.focus(); }, 150);
 }
@@ -3374,6 +3381,73 @@ function saveName() {
   if (!v) { const i = $('#pname'); i.classList.add('shake'); setTimeout(() => i.classList.remove('shake'), 500); i.focus(); return; }
   const nuevo = !P.nombre; P.nombre = v.slice(0, 24); saveP(); delete $('#modal').dataset.lock; closeModal(); render(); reg(nuevo ? 'visita' : 'nombre');
 }
+/* ---------- iniciar sesión con Google (progreso guardado en la planilla) ---------- */
+function gClient() { return (DB.config && DB.config.google_client_id) || ''; }
+function gBlock() {
+  if (!gClient() || !/^https:\/\/script\.google\.com\//.test(regURL())) return '';
+  if (P.google) return `<div class="guser">${P.google.foto ? `<img src="${esc(P.google.foto)}" alt="" referrerpolicy="no-referrer">` : ''}<span>Sesión iniciada como <b>${esc(P.google.email)}</b></span></div>
+    <p class="gmsg">Tu progreso se guarda en tu cuenta de Google.</p><button class="glink" onclick="gLogout()">Cerrar sesión</button>`;
+  return `<div class="gor">o</div><div class="gbtn" id="gbtn"></div><p class="gmsg" id="gmsg">Iniciá sesión para guardar tu progreso y seguir en cualquier dispositivo.</p>`;
+}
+let _gLib = null;
+function gLib() {
+  if (window.google && google.accounts) return Promise.resolve();
+  if (!_gLib) _gLib = new Promise((ok, no) => { const sc = document.createElement('script'); sc.src = 'https://accounts.google.com/gsi/client'; sc.async = true; sc.onload = ok; sc.onerror = no; document.head.appendChild(sc); });
+  return _gLib;
+}
+function gRender() {
+  if (P.google || !gClient() || !$('#gbtn')) return;
+  gLib().then(() => {
+    google.accounts.id.initialize({ client_id: gClient(), callback: gLogin, ux_mode: 'popup' });
+    const el = $('#gbtn'); if (el) google.accounts.id.renderButton(el, { theme: 'filled_black', size: 'large', shape: 'pill', text: 'signin_with', locale: 'es-419', width: Math.min(320, el.clientWidth || 320) });
+  }).catch(() => { const m = $('#gmsg'); if (m) m.textContent = 'No se pudo cargar el inicio de sesión de Google.'; });
+}
+async function gPost(body) {
+  const r = await fetch(regURL(), { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify(body) });
+  return JSON.parse(await r.text());
+}
+function gMerge(a, b) {
+  const out = Object.assign({}, a);
+  Object.keys(b || {}).forEach(k => {
+    const x = a[k], y = b[k];
+    if (Array.isArray(x) && Array.isArray(y)) out[k] = y.length > x.length ? y : x;
+    else if (x && y && typeof x === 'object' && typeof y === 'object') out[k] = Object.assign({}, y, x);
+    else if (typeof x === 'number' && typeof y === 'number') out[k] = Math.max(x, y);
+    else if (x == null || x === '') out[k] = y;
+  });
+  return out;
+}
+async function gLogin(resp) {
+  const m = $('#gmsg'); if (m) m.textContent = 'Conectando con tu cuenta…';
+  try {
+    const d = await gPost({ tipo: 'login', token: resp.credential });
+    if (!d || !d.ok) throw new Error((d && d.error) || 'error');
+    const local = Object.assign({}, P); delete local.google; delete local.uid;
+    P = gMerge(d.progreso || {}, local);
+    P.google = { email: d.email, foto: d.foto || '', clave: d.clave };
+    P.uid = 'g' + d.sub; if (!P.nombre) P.nombre = (d.nombre || d.email.split('@')[0]).slice(0, 24);
+    const nuevo = !$('#modal').dataset.lock ? false : true;
+    try { localStorage.setItem(STORE, JSON.stringify(P)); } catch (e) {}
+    gSync(true); delete $('#modal').dataset.lock; closeModal(); render(); updCount(); reg(nuevo ? 'visita' : 'nombre');
+  } catch (e) { if (m) m.textContent = 'No se pudo iniciar sesión. Probá de nuevo en un rato.'; }
+}
+let _gT = null;
+function gSync(now) {
+  if (!P.google || !P.google.clave) return;
+  clearTimeout(_gT);
+  _gT = setTimeout(() => {
+    const c = Object.assign({}, P); delete c.google;
+    let txt = JSON.stringify(c);
+    while (txt.length > 45000 && c.diary && c.diary.length > 1) { c.diary = c.diary.slice(1); txt = JSON.stringify(c); }
+    try { fetch(regURL(), { method: 'POST', mode: 'no-cors', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify({ tipo: 'guardar', email: P.google.email, clave: P.google.clave, progreso: txt }), keepalive: true }).catch(() => {}); } catch (e) {}
+  }, now ? 0 : 3000);
+}
+function gLogout() {
+  openModal(`<div class="namebox"><div class="nbicon">👋</div><h3 class="serif">¿Cerrar sesión?</h3>
+    <p class="muted">Tu progreso queda guardado en tu cuenta de Google. En este dispositivo el juego vuelve a empezar hasta que inicies sesión de nuevo.</p>
+    <div class="nbbtns"><button class="btn btn-ghost" onclick="closeModal()">Cancelar</button><button class="btn btn-gold" onclick="gLogoutOk()">Cerrar sesión</button></div></div>`);
+}
+function gLogoutOk() { gSync(true); try { if (window.google && google.accounts) google.accounts.id.disableAutoSelect(); } catch (e) {} setTimeout(() => { try { localStorage.removeItem(STORE); } catch (e) {} location.reload(); }, 600); }
 function askReset() {
   openModal(`<div class="namebox">
     <div class="nbicon">↺</div>

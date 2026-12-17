@@ -3,15 +3,21 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>ÁGORA: Crónicas de la Crisis</title>
-<meta name="description" content="Juego de filosofía, economía y política: viajá por las crisis de la historia, debatí con los grandes pensadores, armá tu propia historia y descubrí los objetos de cada época.">
+<title>ÁGORA: La historia en debate</title>
+<meta name="description" content="Juego de filosofía, economía y política: viajá por los grandes momentos de la historia, debatí con los grandes pensadores, armá tu propia historia y descubrí los objetos de cada época.">
 <meta name="theme-color" content="#0A0D14">
 <link rel="icon" href="favicon.png">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
-<meta property="og:title" content="ÁGORA: Crónicas de la Crisis">
-<meta property="og:description" content="Debatí con los grandes pensadores en las crisis que cambiaron la historia.">
+<meta property="og:title" content="ÁGORA: La historia en debate">
+<meta property="og:description" content="Debatí con los grandes pensadores en los momentos que cambiaron la historia.">
 <meta property="og:image" content="https://ladob-tech.github.io/Agora/og.jpg">
 <meta property="og:url" content="https://ladob-tech.github.io/Agora/">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="ÁGORA">
+<meta property="og:image:secure_url" content="https://ladob-tech.github.io/Agora/og.jpg">
+<meta property="og:image:type" content="image/jpeg">
+<meta property="og:image:width" content="1240">
+<meta property="og:image:height" content="630">
 <meta name="twitter:card" content="summary_large_image">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -424,7 +430,7 @@ footer{padding:26px 0 30px;text-align:center;font-size:11px;color:#78716C}
 .uitem.bad{border-color:#F87171;background:rgba(248,113,113,.16);animation:ushake .4s}
 .uitem.ok{cursor:default;opacity:1}
 @keyframes ushake{20%,60%{transform:translateX(-6px)}40%,80%{transform:translateX(6px)}}
-.uitem.c0,.ulines .c0{--uc:var(--gold)}.uitem.c1,.ulines .c1{--uc:#5EEAD4}.uitem.c2,.ulines .c2{--uc:#F0ABFC}.uitem.c3,.ulines .c3{--uc:#93C5FD}
+.uitem.c0,.ulines .c0{--uc:var(--gold)}.uitem.c1,.ulines .c1{--uc:#5EEAD4}.uitem.c2,.ulines .c2{--uc:#F0ABFC}.uitem.c3,.ulines .c3{--uc:#93C5FD}.uitem.c4,.ulines .c4{--uc:#FCA5A5}.uitem.c5,.ulines .c5{--uc:#BEF264}
 .uitem.ok{border-color:var(--uc);background:color-mix(in srgb,var(--uc) 14%,rgba(15,23,42,.8))}
 .ulines path{stroke:var(--uc)}.ulines circle{fill:var(--uc)}
 @media(max-width:560px){.unir{gap:8px 26px}.uitem{padding:10px 11px;font-size:13px}.unir.frase .ucol:first-child .uitem{font-size:13.5px}}
@@ -1282,7 +1288,7 @@ body{background:#0A1020!important;background-image:radial-gradient(ellipse at 50
   <div class="wrap">
     <button class="brand" onclick="go('home')" aria-label="Inicio">
       <div class="logo"><span>Á</span></div>
-      <div><b>ÁGORA</b><small>Crónicas de la Crisis</small></div>
+      <div><b>ÁGORA</b><small>La historia en debate</small></div>
     </button>
     <button id="sndbtn" class="sndtop" onclick="toggleSndPanel(event)" title="Sonido">🔊</button>
   </div>
@@ -1526,8 +1532,8 @@ function vHome() {
     <div class="wrap">
       ${P.nombre ? `<div class="hello">Hola, <b>${esc(P.nombre)}</b> <button onclick="askName()">cambiar nombre</button></div>` : ''}
       <div class="kicker">Filosofía · Economía · Política situada</div>
-      <h1 class="big" style="margin-top:10px">${[...'ÁGORA'].map((c, i) => `<span class="lt" style="animation-delay:${i * 120}ms">${c}</span>`).join('')}<br><span style="font-size:.5em;color:var(--gold)">Crónicas de la Crisis</span></h1>
-      <p class="lead">Viajá a las crisis que cambiaron la historia, debatí con sus grandes pensadores y llená tu museo con lo que descubras.</p>
+      <h1 class="big" style="margin-top:10px">${[...'ÁGORA'].map((c, i) => `<span class="lt" style="animation-delay:${i * 120}ms">${c}</span>`).join('')}<br><span style="font-size:.5em;color:var(--gold)">La historia en debate</span></h1>
+      <p class="lead">Viajá a los momentos que cambiaron la historia, debatí con sus grandes pensadores y llená tu museo con lo que descubras.</p>
       <div class="cta">
         <button class="btn btn-gold" onclick="go('select')">▶ Elegir un momento histórico</button>
         <button class="btn btn-ghost azar" onclick="jugarAzar(this)">🎲 Jugar al azar</button>
@@ -1772,7 +1778,7 @@ async function shDraw(id, perId, withImgs) {
   let g = x.createLinearGradient(0, 0, 0, 1920); g.addColorStop(0, 'rgba(8,12,26,.55)'); g.addColorStop(.35, 'rgba(8,12,26,.35)'); g.addColorStop(.62, 'rgba(8,12,26,.88)'); g.addColorStop(1, 'rgba(6,9,20,.98)'); x.fillStyle = g; x.fillRect(0, 0, 1080, 1920);
   g = x.createRadialGradient(540, 760, 40, 540, 760, 620); g.addColorStop(0, `rgba(${C[2]},.45)`); g.addColorStop(1, `rgba(${C[2]},0)`); x.fillStyle = g; x.fillRect(0, 0, 1080, 1920);
   x.textAlign = 'center'; x.textBaseline = 'alphabetic';
-  x.fillStyle = '#FBBF24'; x.font = `800 30px ${SAN}`; x.letterSpacing = '10px'; x.fillText('ÁGORA · CRÓNICAS DE LA CRISIS', 545, 150); x.letterSpacing = '0px';
+  x.fillStyle = '#FBBF24'; x.font = `800 30px ${SAN}`; x.letterSpacing = '10px'; x.fillText('ÁGORA · LA HISTORIA EN DEBATE', 545, 150); x.letterSpacing = '0px';
   x.fillStyle = C[0]; x.font = `700 44px ${SAN}`; x.fillText(fmtY(e.anio), 540, 250);
   x.fillStyle = '#fff'; x.font = `700 74px ${SER}`; shWrap(x, zTitle(e.titulo), 920).slice(0, 2).forEach((l, i) => x.fillText(l, 540, 340 + i * 86));
   // retrato
@@ -2299,19 +2305,36 @@ function prepPre(e) {
   return null;
 }
 function kwDef(k) { const esc_ = s => s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'); const m = k.line.match(new RegExp('\\*\\*' + esc_(k.w) + '\\*\\*\\s*(?:\\(([^)]+)\\)|:\\s*([^.]+))')); return m ? (m[1] || m[2] || '').trim() : ''; }
+function sameEraScenes(e) { const ei = eraIdxYear(e.anio ?? 0); return [...DB.esc.values()].filter(x => x.id !== e.id && eraIdxYear(x.anio ?? 0) === ei); }
+function fillOpts(a, near, far, n) { const out = [a]; [near, far].forEach(list => shuffle([...new Set(list)]).forEach(o => { if (o && out.length < n && !out.includes(o)) out.push(o); })); return out.length === n ? shuffle(out) : null; }
 function prepReloj(e) {
   const lines = (DB.dlg.get(e.id) || []).filter(l => l.nombre && !l.para && !/^narraci[oó]n$/i.test(l.nombre) && plainTxt(l.texto).length >= 20);
   const whoOf = l => l.pen && DB.pen.get(l.pen) ? DB.pen.get(l.pen).nombre : l.nombre;
-  const names = [...new Set(lines.map(whoOf))]; if (names.length < 3) return null;
-  const qs = [], used = new Set();
+  const isPerson = n => n && !/^(un|una|unos|unas|la|las|los|el) /i.test(n);
+  const names = [...new Set(lines.map(whoOf))].filter(isPerson), near = sameEraScenes(e), others = [...DB.esc.values()].filter(x => x.id !== e.id);
+  const penNames = list => [].concat(...list.map(x => (DB.dec.get(x.id) || []).map(d => DB.pen.get(d.pen)).filter(Boolean).map(p => p.nombre)));
+  const kq = [], wq = [], extra = [];
+  // ¿Qué significa…? (las definiciones que confunden son de la misma época)
   const kws = sceneKws(e).map(k => ({ ...k, def: kwDef(k) })).filter(k => k.def);
   if (kws.length) { const k = kws[Math.floor(Math.random() * kws.length)];
-    const others = shuffle([...new Set([].concat(...[...DB.esc.values()].filter(x => x.id !== e.id).map(x => sceneKws(x).map(kwDef))))].filter(Boolean)).slice(0, 2);
-    if (others.length === 2) qs.push({ q: `¿Qué significa «${k.w}»?`, a: k.def, opts: shuffle([k.def, ...others]) }); }
-  for (const l of shuffle(lines)) { if (qs.length >= 3) break; const w = whoOf(l); if (used.has(w)) continue; used.add(w);
-    qs.push({ q: `¿Quién dijo: «${shortTxt(l.texto, 90)}»?`, a: w, opts: shuffle([w, ...shuffle(names.filter(n => n !== w)).slice(0, 2)]) }); }
-  if (qs.length < 3) return null;
-  return { t: 'reloj', qs: shuffle(qs), queue: [0, 1, 2].slice(0, qs.length), i: 0, seen: {}, miss: {}, T: 50, left: 50, done: false };
+    const defsOf = list => [].concat(...list.map(x => sceneKws(x).map(kwDef))).filter(d => d && d !== k.def);
+    const opts = fillOpts(k.def, defsOf(near), defsOf(others), 4); if (opts) kq.push({ q: `¿Qué significa «${k.w}»?`, a: k.def, opts }); }
+  // ¿En qué año pasó?
+  if (e.anio != null && e.titulo) { const y = e.anio, st = Math.abs(y) < 1000 ? [10, 20, 30, 50, 80] : y < 1900 ? [2, 5, 10, 15, 25] : [1, 2, 3, 5, 8];
+    const cand = shuffle(st.flatMap(d => [y - d, y + d])).filter(v => v !== 0 && v <= 2026).slice(0, 3);
+    if (cand.length === 3) extra.push({ q: `¿En qué año pasó «${e.titulo}»?`, a: fmtY(y), opts: shuffle([y, ...cand]).map(fmtY) }); }
+  // ¿Qué proponía…? (con las posturas del debate)
+  const decs = (DB.dec.get(e.id) || []).filter(d => d.opcion && DB.pen.get(d.pen));
+  if (decs.length) { const d = decs[Math.floor(Math.random() * decs.length)];
+    const opsOf = list => [].concat(...list.map(x => (DB.dec.get(x.id) || []).map(z => z.opcion)));
+    const opts = fillOpts(d.opcion, decs.map(z => z.opcion), opsOf(near), 4); if (opts) extra.push({ q: `¿Qué proponía ${DB.pen.get(d.pen).nombre}?`, a: d.opcion, opts }); }
+  // ¿Quién dijo…?
+  const used = new Set();
+  for (const l of shuffle(lines)) { if (wq.length >= 3) break; const w = whoOf(l); if (used.has(w) || !isPerson(w)) continue; used.add(w);
+    const opts = fillOpts(w, names, penNames(near).concat(penNames(others)), 4); if (opts) wq.push({ q: `¿Quién dijo: «${shortTxt(l.texto, 90)}»?`, a: w, opts }); }
+  const qs = [...extra, ...kq, ...wq].slice(0, 5); if (qs.length < 3) return null;
+  const T = qs.length >= 5 ? 60 : 45;
+  return { t: 'reloj', qs: shuffle(qs), queue: qs.map((_, i) => i), i: 0, seen: {}, miss: {}, T, left: T, done: false };
 }
 let rtTimer = null;
 function rtStart() {
@@ -2340,24 +2363,29 @@ function prepTabu(e) {
   if (def) clues.push(`Significa: «${def.trim()}».`);
   const L = deAcc(k.w).replace(/\s/g, '');
   clues.push(`Empieza con «${k.w[0].toUpperCase()}» y tiene ${L.length} letras${/\s/.test(k.w) ? ' (son ' + k.w.split(/\s+/).length + ' palabras)' : ''}.`);
-  const others = shuffle(allKws().filter(w => w.toLowerCase() !== k.w.toLowerCase() && !ks.some(x => x.w === w))).slice(0, 3);
-  if (others.length < 3) return null;
-  return { t: 'tabu', w: k.w, clues, shown: 1, opts: shuffle([k.w, ...others]), bad: [], won: false, done: false };
+  const notMine = w => w.toLowerCase() !== k.w.toLowerCase() && !ks.some(x => x.w === w);
+  const nearKw = [].concat(...sameEraScenes(e).map(x => sceneKws(x).map(z => z.w))).filter(notMine);
+  const others = fillOpts(k.w, nearKw, allKws().filter(notMine), 6);
+  if (!others) return null;
+  return { t: 'tabu', w: k.w, clues, shown: 1, opts: others, bad: [], won: false, done: false };
 }
 function prepSopa(e) {
-  const N = 10, clean = w => deAcc(w).toUpperCase().replace(/[^A-ZÑ]/g, '');
+  const N = 12, clean = w => deAcc(w).toUpperCase().replace(/[^A-ZÑ]/g, '');
   const cands = [];
   sceneKws(e).forEach(k => { const c = clean(k.w); if (c.length >= 3 && c.length <= N) cands.push({ w: c, show: k.w, tipo: 'Concepto' }); });
   const pens = [...new Set([...(DB.dec.get(e.id) || []).map(d => d.pen), ...(e.pens || [])])].map(id => DB.pen.get(id)).filter(Boolean);
   shuffle(pens).forEach(p => { const c = clean(p.nombre); if (c.length >= 3 && c.length <= N && !cands.some(x => x.w === c)) cands.push({ w: c, show: p.nombre, tipo: 'Pensador' }); });
-  const words = cands.slice(0, 5); if (words.length < 3) return null;
-  for (let tries = 0; tries < 60; tries++) {
+  if (cands.length < 3) return null;
+  for (let tries = 0; tries < 120; tries++) {
+    const words = cands.slice(0, Math.max(3, Math.min(7, cands.length) - Math.floor(tries / 30)));
     const g = Array.from({ length: N }, () => Array(N).fill('')), placed = []; let ok = true;
     for (const wd of words.slice().sort((a, b) => b.w.length - a.w.length)) {
       let put = false;
       for (let a = 0; a < 150 && !put; a++) {
-        const [dr, dc] = [[0, 1], [1, 0], [1, 1]][Math.floor(Math.random() * 3)], L = wd.w.length;
-        const r0 = Math.floor(Math.random() * (N - dr * (L - 1))), c0 = Math.floor(Math.random() * (N - dc * (L - 1)));
+        const DIRS = [[0, 1], [1, 0], [1, 1], [0, 1], [1, 0], [0, -1], [-1, 0], [-1, 1], [-1, -1], [1, -1]];
+        const [dr, dc] = DIRS[Math.floor(Math.random() * DIRS.length)], L = wd.w.length;
+        const lo = d => d < 0 ? L - 1 : 0, hi = d => d > 0 ? N - L : N - 1;
+        const r0 = lo(dr) + Math.floor(Math.random() * (hi(dr) - lo(dr) + 1)), c0 = lo(dc) + Math.floor(Math.random() * (hi(dc) - lo(dc) + 1));
         let fit = true; for (let i = 0; i < L; i++) { const ch = g[r0 + dr * i][c0 + dc * i]; if (ch && ch !== wd.w[i]) { fit = false; break; } }
         if (!fit) continue;
         const cells = []; for (let i = 0; i < L; i++) { g[r0 + dr * i][c0 + dc * i] = wd.w[i]; cells.push((r0 + dr * i) * N + c0 + dc * i); }
@@ -2378,16 +2406,16 @@ function vMini(e, g, ctx) {
   const nxt = end ? (last ? '🏆 Ver mi premio →' : 'Seguir →') : (e && e.video ? 'Seguir →' : 'Ir a la mesa del debate →');
   const foot = g.done ? `<div class="panel result enter mgres"><div class="verdict ${g.won !== false ? 'ok' : ''}">${g.t === 'reloj' ? (() => { const n = g.qs.length - Object.keys(g.miss).length; return `🎉 ¡Lo lograste! ${n} de ${g.qs.length} al primer intento`; })() : g.t === 'tabu' ? `🎉 ¡Bien! Era «${esc(g.w)}»${g.pts ? ` · +${g.pts} punto${g.pts > 1 ? 's' : ''}` : ''}` : '🎉 ¡Encontraste todas las palabras!'}</div>
       <button class="btn btn-gold" style="width:100%;margin-top:12px" onclick="mgEnd()">${nxt}</button></div>`
-    : g.t === 'tabu' ? vidaBtn(g, 'tabuVida()', 'sacar dos opciones incorrectas') : g.t === 'reloj' ? (g.timeout ? '' : vidaBtn(g, 'rtVida()', '+10 segundos')) : vidaBtn(g, 'sopaVida()', 'ver la primera letra de una palabra');
+    : g.t === 'tabu' ? vidaBtn(g, 'tabuVida()', 'sacar tres opciones incorrectas') : g.t === 'reloj' ? (g.timeout ? '' : vidaBtn(g, 'rtVida()', '+10 segundos')) : vidaBtn(g, 'sopaVida()', 'ver la primera letra de una palabra');
   if (g.t === 'reloj') { const q = g.qs[g.queue[Math.min(g.i, g.queue.length - 1)]];
-    return `<div class="mgame">${head('⏱️', 'Contrarreloj', `Tres preguntas sobre lo que acabás de ver. Tenés ${g.T} segundos.`)}
+    return `<div class="mgame">${head('⏱️', 'Contrarreloj', `${g.qs.length} preguntas sobre lo que acabás de ver. Tenés ${g.T} segundos.`)}
     <div class="rthead"><span>${g.done ? 'Completado' : `Te faltan ${g.queue.length - g.i}`}</span><b class="rtsec">${Math.ceil(g.left)} s</b></div>
     <div class="rtbar"><i style="width:${g.left / g.T * 100}%"></i></div>
     ${g.timeout && !g.done ? `<div class="panel result enter mgres"><div class="verdict">⏰ ¡Se terminó el tiempo!</div><p class="muted" style="margin:6px 0 0">Para seguir tenés que responder todo bien antes de que se acabe el reloj.</p><button class="btn btn-gold" style="width:100%;margin-top:12px" onclick="rtRetry()">Intentar de nuevo ↻</button></div>`
       : g.done ? `<div class="rtsum">${g.qs.map((x, j) => `<div class="${g.miss[j] ? 'bad' : 'ok'}"><span>${g.miss[j] ? '↺' : '✓'}</span><div><small>${esc(x.q)}</small><b>${esc(x.a)}</b></div></div>`).join('')}</div>`
       : `<div class="rtq enter" key="${g.i}">${esc(q.q)}</div><div class="rtopts">${q.opts.map((o, k) => `<button class="rtopt" onclick="rtPick(${k})">${esc(o)}</button>`).join('')}</div>`}
     ${foot}</div>`; }
-  if (g.t === 'tabu') return `<div class="mgame">${head('🗣️', 'Adiviná el concepto', 'Leé las pistas y elegí la palabra. Cuantas menos pistas uses, más puntos sumás.')}
+  if (g.t === 'tabu') return `<div class="mgame">${head('🗣️', 'Adiviná el concepto', 'Leé las pistas y elegí la palabra. Cada pista extra o error te resta puntos.')}
     <div class="tclues">${g.clues.slice(0, g.shown).map((c, i) => `<div class="tclue enter"><b>Pista ${i + 1}</b><span>${esc(c)}</span></div>`).join('')}</div>
     <div class="topts">${g.opts.map(o => { const cls = g.done ? (o === g.w ? 'ok' : g.bad.includes(o) ? 'bad' : 'dim') : g.bad.includes(o) ? 'bad' : '';
       return `<button class="topt ${cls}" ${g.done || g.bad.includes(o) ? 'disabled' : ''} onclick="tabuPick(this.dataset.o)" data-o="${esc(o)}">${esc(o)}</button>`; }).join('')}</div>
@@ -2400,11 +2428,11 @@ function vMini(e, g, ctx) {
 }
 function tabuPick(o) {
   const g = S.run.mg; if (!g || g.done) return;
-  if (o === g.w) { g.done = true; g.won = true; g.pts = Math.max(1, 4 - g.shown); S.run.ok++; S.run.total++; gameWin(); }
+  if (o === g.w) { g.done = true; g.won = true; g.pts = Math.max(1, [0, 4, 2, 1][Math.min(g.shown, 3)] - (g.bad.length ? 1 : 0)); S.run.ok++; S.run.total++; gameWin(); }
   else { g.bad.push(o); sfx('bad'); if (g.shown < g.clues.length) g.shown++; }
   render();
 }
-function tabuVida() { const g = S.run.mg; if (!g || g.vida || g.done) return; g.vida = true; shuffle(g.opts.filter(o => o !== g.w && !g.bad.includes(o))).slice(0, 2).forEach(o => g.bad.push(o)); sfx('page'); render(); }
+function tabuVida() { const g = S.run.mg; if (!g || g.vida || g.done) return; g.vida = true; shuffle(g.opts.filter(o => o !== g.w && !g.bad.includes(o))).slice(0, 3).forEach(o => g.bad.push(o)); sfx('page'); render(); }
 function tabuMore() { const g = S.run.mg; if (g && g.shown < g.clues.length) { g.shown++; sfx('page'); render(); } }
 let _sp = null;
 function sopaCell(ev) { const el = document.elementFromPoint(ev.clientX, ev.clientY); return el && el.closest('.sopa span') ? +el.dataset.i : null; }
@@ -2662,7 +2690,7 @@ function prepareUnir(rd) {
   const e = DB.esc.get(rd.ctx); if (!e) return false;
   const st = (P.unirN = (P.unirN || 0) + 1);
   for (let j = 0; j < UNIR_V.length; j++) {
-    const v = UNIR_V[(st + j) % UNIR_V.length], pool = shuffle(unirPool(e, v.k)).filter((x, i, a) => a.findIndex(y => y.r === x.r || y.l === x.l) === i).slice(0, 4);
+    const v = UNIR_V[(st + j) % UNIR_V.length], pool = shuffle(unirPool(e, v.k)).filter((x, i, a) => a.findIndex(y => y.r === x.r || y.l === x.l) === i).slice(0, 6);
     if (pool.length >= 3) { rd.v = v; rd.pairs = pool.map((x, i) => ({ ...x, id: i })); rd.L = shuffle(rd.pairs.map(x => x.id)); rd.R = shuffle(rd.pairs.map(x => x.id)); rd.done = []; rd.err = 0; rd.sel = null; saveP(); return true; }
   }
   return false;
@@ -2670,7 +2698,7 @@ function prepareUnir(rd) {
 function vUnir(rd) {
   const fin = rd.done.length === rd.pairs.length, ok = rd.pairs.length - Math.min(rd.err, rd.pairs.length);
   const col = (ids, side) => ids.map(id => { const x = rd.pairs[id], d = rd.done.includes(id);
-    return `<button class="uitem ${side} ${d ? 'ok c' + (rd.done.indexOf(id) % 4) : ''}" data-id="${id}" data-side="${side}" ${d ? 'disabled' : ''} onclick="unirTap(this)">${esc(side === 'l' ? x.l : x.r)}</button>`; }).join('');
+    return `<button class="uitem ${side} ${d ? 'ok c' + (rd.done.indexOf(id) % 6) : ''}" data-id="${id}" data-side="${side}" ${d ? 'disabled' : ''} onclick="unirTap(this)">${esc(side === 'l' ? x.l : x.r)}</button>`; }).join('');
   return `<div class="quote unirhead"><div class="kicker">Fijá lo aprendido · ${esc(rd.v.t)}</div><p>${esc(rd.v.h)} Tocá uno de la izquierda y después su pareja.</p></div>
     <div class="unir ${rd.v.k}"><svg class="ulines"></svg><div class="ucol">${col(rd.L, 'l')}</div><div class="ucol">${col(rd.R, 'r')}</div></div>
     ${fin ? '' : `<button class="vida ${rd.vida ? 'used' : ''}" ${rd.vida ? 'disabled' : ''} onclick="unirVida()">💡 ${rd.vida ? 'Ya usaste tu vida en este juego' : 'Usar mi vida: mostrar una pareja'}</button>`}
@@ -2684,7 +2712,7 @@ function unirTap(b) {
   if (!rd.sel || rd.sel.side === side) { document.querySelectorAll('.uitem.sel').forEach(x => x.classList.remove('sel')); rd.sel = { id, side }; b.classList.add('sel'); sfx('click'); return; }
   const other = document.querySelector(`.uitem[data-side="${rd.sel.side}"][data-id="${rd.sel.id}"]`);
   if (rd.sel.id === id) {
-    const c = 'c' + (rd.done.length % 4); rd.done.push(id); rd.sel = null;
+    const c = 'c' + (rd.done.length % 6); rd.done.push(id); rd.sel = null;
     [b, other].forEach(x => { x.classList.remove('sel'); x.classList.add('ok', c); x.disabled = true; });
     R.total++; sfx('ok'); drawUnir();
     if (rd.done.length === rd.pairs.length) { R.ok += rd.pairs.length - Math.min(rd.err, rd.pairs.length); setTimeout(() => { gameWin(); render(); setTimeout(drawUnir, 60); focusResult(); }, 650); }
@@ -2705,7 +2733,7 @@ function drawUnir() {
   const B = box.getBoundingClientRect(); svg.setAttribute('viewBox', `0 0 ${B.width} ${B.height}`);
   svg.innerHTML = rd.done.map((id, n) => { const a = box.querySelector(`.uitem[data-side="l"][data-id="${id}"]`), z = box.querySelector(`.uitem[data-side="r"][data-id="${id}"]`); if (!a || !z) return '';
     const A = a.getBoundingClientRect(), Z = z.getBoundingClientRect(), x1 = A.right - B.left, y1 = A.top + A.height / 2 - B.top, x2 = Z.left - B.left, y2 = Z.top + Z.height / 2 - B.top, m = (x1 + x2) / 2;
-    return `<path class="c${n % 4}" d="M${x1} ${y1} C${m} ${y1} ${m} ${y2} ${x2} ${y2}"/><circle class="c${n % 4}" cx="${x2}" cy="${y2}" r="4"/>`; }).join('');
+    return `<path class="c${n % 6}" d="M${x1} ${y1} C${m} ${y1} ${m} ${y2} ${x2} ${y2}"/><circle class="c${n % 6}" cx="${x2}" cy="${y2}" r="4"/>`; }).join('');
 }
 addEventListener('resize', () => { if (document.querySelector('.unir')) drawUnir(); });
 function vFrase(rd) {
@@ -3062,7 +3090,7 @@ function museoHTML() {
   if (v === 'out') return `<div class="mus out" id="mus">
       <div class="mimg"><img src="${musImg('fachada')}" alt="" onerror="this.style.visibility='hidden'"></div>
       <button class="mdoor" onclick="musGo('hall',this)" aria-label="Entrar"></button>
-      <div class="mcap"><small>Tu colección</small><h3>Museo de las Crisis</h3><p>${won} de ${sc.length} objetos descubiertos</p>
+      <div class="mcap"><small>Tu colección</small><h3>Museo del Ágora</h3><p>${won} de ${sc.length} objetos descubiertos</p>
         <button class="btn btn-gold" onclick="musGo('hall')">Entrar al museo →</button></div>
     </div>`;
   if (v === 'hall') return `<div class="mus hall" id="mus">

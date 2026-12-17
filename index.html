@@ -1024,6 +1024,87 @@ footer{padding-bottom:20px}
 .vn .vme{top:58px!important;bottom:auto!important;height:24%!important;right:14px!important;opacity:.95}
 .vn .vme .pt{border-radius:16px!important;border:1px solid rgba(255,255,255,.25)!important}
 .vn .vme b{font-size:10px!important;bottom:6px!important}
+
+/* ===== Fondo azul oscuro y sin zoom repentino ===== */
+:root{--bg:#0A1020;--bg2:#101830}
+body{background:#0A1020!important;background-image:radial-gradient(ellipse at 50% -10%,rgba(40,70,140,.22),transparent 60%)!important;background-attachment:fixed!important}
+.vn .vbg img,.hero .bgimg img,.hero .bgimg video,.pagebg img{animation:none!important;transform:none!important}
+.vn .vspot{display:none!important}
+.vn{background:#08101F!important}
+.mesa{background:#0A1222!important}
+.mesa::after{background:linear-gradient(180deg,rgba(8,14,30,.15),rgba(8,14,30,.75))!important}
+.mesa.foto::after{background:linear-gradient(180deg,transparent 60%,rgba(8,14,30,.7))!important}
+
+/* ===== Viaje en el tiempo ===== */
+.tt{position:fixed;inset:0;z-index:9999;background:#050812;display:grid;place-items:center;cursor:pointer;overflow:hidden;transition:opacity .7s ease}
+.tt canvas{position:absolute;inset:0;width:100%;height:100%}
+.tt .ttglow{position:absolute;inset:-20%;background:radial-gradient(circle at 50% 50%,rgba(var(--ec),.28),transparent 45%);animation:ttPulse 1.3s ease-in-out infinite alternate}
+.tt .ttc{position:relative;text-align:center;padding:0 24px}
+.tt .ttc small{display:block;font:700 12px/1 Inter,system-ui,sans-serif;letter-spacing:.32em;text-transform:uppercase;color:rgba(var(--ec),1);margin-bottom:14px;transition:opacity .4s}
+.tt .tty{font:700 clamp(64px,19vw,150px)/1 Georgia,'Times New Roman',serif;color:#fff;font-variant-numeric:tabular-nums;text-shadow:0 0 30px rgba(var(--ec),.8),0 0 80px rgba(var(--ec),.5);filter:blur(.6px)}
+.tt .tty em{font-style:normal;font-size:.32em;margin-left:.2em;letter-spacing:.05em;opacity:.85}
+.tt .ttl{opacity:0;transform:translateY(14px);transition:all .7s cubic-bezier(.2,.8,.2,1) .15s;margin-top:18px}
+.tt .ttl b{display:block;font:600 clamp(26px,7vw,46px)/1.1 Georgia,serif;letter-spacing:.34em;text-transform:uppercase;color:#FDE68A;padding-left:.34em}
+.tt .ttl span{display:block;margin-top:8px;font:500 15px/1.4 Inter,system-ui,sans-serif;color:rgba(255,255,255,.75)}
+.tt.land .tty{filter:none;animation:ttLand .7s cubic-bezier(.2,.9,.3,1.3)}
+.tt.land .ttl{opacity:1;transform:none}
+.tt.land .ttc small{opacity:0}
+.tt.land::after{content:'';position:absolute;inset:0;background:radial-gradient(circle,rgba(255,255,255,.9),rgba(var(--ec),.4) 40%,transparent 70%);animation:ttFlash .9s ease-out forwards;pointer-events:none}
+.tt.out{opacity:0}
+.tt .ttsk{position:absolute;bottom:max(22px,env(safe-area-inset-bottom));left:0;right:0;text-align:center;font:500 12px Inter,system-ui,sans-serif;color:rgba(255,255,255,.45)}
+@keyframes ttPulse{to{transform:scale(1.15);opacity:.7}}
+@keyframes ttLand{0%{transform:scale(1.5);opacity:.4}100%{transform:none;opacity:1}}
+@keyframes ttFlash{0%{opacity:1}100%{opacity:0}}
+
+/* ===== Respuestas en los diálogos ===== */
+.vn .vask{margin-top:14px;display:grid;gap:8px}
+.vn .vask small{font:700 11px/1 Inter,system-ui,sans-serif;letter-spacing:.14em;text-transform:uppercase;color:#FBBF24}
+.vn .vopt{text-align:left;padding:13px 16px;border-radius:14px;border:1px solid rgba(251,191,36,.45);background:rgba(251,191,36,.08);color:#fff;font:600 15px/1.35 Inter,system-ui,sans-serif;cursor:pointer;opacity:0;transform:translateY(8px);animation:vOpt .45s cubic-bezier(.2,.8,.2,1) forwards;transition:background .2s,border-color .2s}
+.vn .vopt:hover{background:rgba(251,191,36,.2);border-color:#FBBF24}
+.vn .vopt:active{transform:scale(.98)}
+@keyframes vOpt{to{opacity:1;transform:none}}
+.vn .vmine{display:flex;gap:10px;align-items:center;margin:2px 0 10px;padding:9px 12px;border-radius:12px;background:rgba(52,195,143,.1);border:1px solid rgba(52,195,143,.35);color:#fff;font:600 14px/1.35 Inter,system-ui,sans-serif;animation:vOpt .4s ease both}
+.vn .vmine small{display:block;font:700 10px/1 Inter,system-ui,sans-serif;letter-spacing:.14em;text-transform:uppercase;color:#6EE7B7;margin-bottom:3px}
+.vn .vmood{display:inline-block;margin-bottom:8px;padding:4px 10px;border-radius:999px;font:700 12px/1.2 Inter,system-ui,sans-serif;animation:vMood .5s cubic-bezier(.2,.9,.3,1.4) both}
+.vn .vmood.ok{background:rgba(52,195,143,.2);color:#6EE7B7;border:1px solid rgba(52,195,143,.5)}
+.vn .vmood.bad{background:rgba(239,68,68,.18);color:#FCA5A5;border:1px solid rgba(239,68,68,.5)}
+@keyframes vMood{from{opacity:0;transform:scale(.6)}to{opacity:1;transform:none}}
+.vn .vspk.mood-ok>*{box-shadow:0 0 0 4px rgba(52,195,143,.9),0 0 50px rgba(52,195,143,.6)!important;animation:vNod .7s ease}
+.vn .vspk.mood-bad>*{box-shadow:0 0 0 4px rgba(239,68,68,.9),0 0 50px rgba(239,68,68,.55)!important;animation:vShake .55s ease}
+@keyframes vNod{30%{transform:translateY(6px)}60%{transform:translateY(-3px)}}
+@keyframes vShake{20%{transform:translateX(-9px) rotate(-3deg)}40%{transform:translateX(8px) rotate(3deg)}60%{transform:translateX(-5px)}80%{transform:translateX(4px)}}
+
+/* ===== Lo que pasó en realidad ===== */
+.cmp{padding:6px 0 110px}
+.cmph{text-align:center;margin:6px 0 18px}
+.cmph small{font:700 11px/1 Inter,system-ui,sans-serif;letter-spacing:.18em;text-transform:uppercase;color:#FBBF24}
+.cmph h2{font:700 clamp(26px,6vw,36px)/1.15 Georgia,serif;color:#fff;margin-top:8px}
+.cmpg{display:grid;grid-template-columns:1fr auto 1fr;gap:12px;align-items:stretch}
+.cmpc{position:relative;overflow:hidden;border-radius:20px;padding:18px 16px;text-align:center;color:#fff;border:1px solid rgba(255,255,255,.12);background:rgba(255,255,255,.04);opacity:0;animation:cmpIn .7s cubic-bezier(.2,.8,.2,1) forwards}
+.cmpc.me{background:linear-gradient(160deg,rgba(251,191,36,.16),rgba(251,191,36,.03));border-color:rgba(251,191,36,.45);--fx:-40px}
+.cmpc.hi{animation-delay:.35s;--fx:40px}
+.cmpc .cmpbg{position:absolute;inset:0;z-index:-1}
+.cmpc .cmpbg img{width:100%;height:100%;object-fit:cover;opacity:.22;filter:saturate(.6)}
+.cmpc .cmpbg::after{content:'';position:absolute;inset:0;background:linear-gradient(180deg,rgba(8,16,31,.55),rgba(8,16,31,.95))}
+.cmpc.hi{isolation:isolate}
+.cmpk{display:inline-block;padding:4px 10px;border-radius:999px;font:800 10px/1 Inter,system-ui,sans-serif;letter-spacing:.16em;text-transform:uppercase;background:rgba(255,255,255,.12);margin-bottom:12px}
+.cmpc.me .cmpk{background:#FBBF24;color:#1C1407}
+.cmpp{display:flex;justify-content:center;align-items:center;gap:6px;margin-bottom:10px}
+.cmpp i{font-style:normal;font-size:20px}
+.cmpc h4{font:700 16px/1.35 Georgia,serif;margin-bottom:6px}
+.cmpc small{display:block;font:500 12px/1.3 Inter,system-ui,sans-serif;color:rgba(255,255,255,.6)}
+.cmpc p{margin-top:12px;text-align:left;font:400 14px/1.55 Inter,system-ui,sans-serif;color:rgba(255,255,255,.85)}
+.cmpvs{align-self:center;width:46px;height:46px;border-radius:50%;display:grid;place-items:center;font:900 15px Georgia,serif;color:#1C1407;background:#FBBF24;box-shadow:0 0 30px rgba(251,191,36,.6);opacity:0;animation:cmpVs .5s cubic-bezier(.2,.9,.3,1.5) .7s forwards}
+.cmpv{margin:0 auto 18px;max-width:520px;display:flex;align-items:center;justify-content:center;gap:12px;padding:14px 18px;border-radius:16px;font:800 17px/1.3 Inter,system-ui,sans-serif;opacity:0;animation:cmpStamp .6s cubic-bezier(.2,.9,.3,1.4) 1.2s forwards}
+.cmpv b{width:34px;height:34px;border-radius:50%;display:grid;place-items:center;font-size:18px}
+.cmpv.ok{background:rgba(52,195,143,.15);color:#6EE7B7;border:1px solid rgba(52,195,143,.55)}
+.cmpv.ok b{background:#34C38F;color:#062018}
+.cmpv.no{background:rgba(239,68,68,.12);color:#FCA5A5;border:1px solid rgba(239,68,68,.5)}
+.cmpv.no b{background:#EF4444;color:#fff}
+@keyframes cmpIn{from{opacity:0;transform:translateX(var(--fx))}to{opacity:1;transform:none}}
+@keyframes cmpVs{from{opacity:0;transform:scale(0) rotate(-90deg)}to{opacity:1;transform:none}}
+@keyframes cmpStamp{from{opacity:0;transform:scale(1.6)}to{opacity:1;transform:none}}
+@media (max-width:640px){.cmpg{grid-template-columns:1fr}.cmpvs{justify-self:center;margin:-4px 0}.cmpc.me{--fx:0;}.cmpc{--fx:0}}
 </style>
 </head>
 <body>
@@ -1183,7 +1264,7 @@ function buildDB(raw) {
   T('Decisiones').forEach(r => {
     const e = idn(r.escenario_id), p = idn(r.pensador_id); if (!e || !DB.pen.has(p)) return;
     if (!DB.dec.has(e)) DB.dec.set(e, []);
-    DB.dec.get(e).push({ esc: e, pen: p, opcion: norm(r.opcion), opcionP: norm(r.opcion_personaje), og: { f: norm(r.opcion_f), m: norm(r.opcion_m), nb: norm(r.opcion_nb) }, dg: { f: norm(r.devolucion_f), m: norm(r.devolucion_m), nb: norm(r.devolucion_nb) }, postura: norm(r.postura), def: norm(r.definicion), devolucion: norm(r.devolucion), leccion: norm(r.leccion),
+    DB.dec.get(e).push({ esc: e, pen: p, opcion: norm(r.opcion), opcionP: norm(r.opcion_personaje), og: { f: norm(r.opcion_f), m: norm(r.opcion_m), nb: norm(r.opcion_nb) }, dg: { f: norm(r.devolucion_f), m: norm(r.devolucion_m), nb: norm(r.devolucion_nb) }, postura: norm(r.postura), def: norm(r.definicion), devolucion: norm(r.devolucion), leccion: norm(r.leccion), hist: /^s/i.test(norm(r.historia)),
       fx: { libertad: num(r.libertad) || 0, vida: num(r.vida) || 0, orden: num(r.orden) || 0, etica: num(r.etica) || 0 } });
   });
   DB.per = T('Personajes').filter(r => idn(r.id) && isOn(r.activo)).map(r => {
@@ -1208,7 +1289,7 @@ function buildDB(raw) {
   T('Dialogos').filter(r => idn(r.escenario_id) && norm(r.texto)).forEach((r, k) => {
     const e = idn(r.escenario_id); if (!DB.dlg.has(e)) DB.dlg.set(e, []);
     DB.dlg.get(e).push({ o: num(r.orden) ?? 999, k, emoji: norm(r.emoji), nombre: norm(r.nombre), rol: norm(r.rol), texto: norm(r.texto),
-      pen: idn(r.pensador_id), foto: norm(r.foto_url) ? imgUrl(r.foto_url, 'personajes', idn(r.nombre)) : '', para: norm(r.para) ? genderKey(r.para) : '' });
+      pen: idn(r.pensador_id), foto: norm(r.foto_url) ? imgUrl(r.foto_url, 'personajes', idn(r.nombre)) : '', para: norm(r.para) ? genderKey(r.para) : '', resp: parseResp(r.respuestas) });
   });
   DB.dlg.forEach(a => a.sort((x, y) => x.o - y.o || x.k - y.k));
   DB.linea = T('LineaDeTiempo').filter(r => norm(r.hecho)).map(r => ({ a: num(r.anio_inicio), b: num(r.anio_fin), hecho: norm(r.hecho), desc: norm(r.descripcion), esc: idn(r.escenario_id) }))
@@ -1354,7 +1435,8 @@ function dlgTap(ev) {
   if (ev.target.closest('button')) return;
   const el = document.querySelector('.vn .vbox p[data-vn]');
   if (el && el.dataset.typing) { clearInterval(vnTimer); el.innerHTML = fmtB(el.dataset.vn); el.dataset.typing = ''; vnQuiet(); return; }
-  const R = S.run, e = DB.esc.get(R.scene), n = dlgLines(e, curPer()).length;
+  const R = S.run, e = DB.esc.get(R.scene), ls = dlgLines(e, curPer()), n = ls.length, cl = ls[R.dk ?? 0];
+  if (cl && cl.resp && (R.resp || {})[e.id + ':' + (R.dk ?? 0)] == null) return;
   if ((R.dk ?? 0) + 1 < n) dlgGo((R.dk ?? 0) + 1); else toDebate();
 }
 let _dlgBg = { s: null, i: 0 };
@@ -1365,6 +1447,8 @@ function dlgBgs(e, k, n) {
   return imgs.map((u, j) => `<img class="${j === prev ? 'on' : ''}" src="${esc(u)}" alt="" ${j ? '' : tryAttr(u)} onerror="this.style.visibility='hidden'">`).join('');
 }
 function vDlg(e, lines, k, per) {
+  const R = S.run; R.resp = R.resp || {}; const rk = e.id + ':' + k, ch = lines[k].resp ? R.resp[rk] : null;
+  const ask = !!lines[k].resp && ch == null, ans = ch != null ? lines[k].resp[ch] : null;
   const l = lines[k], n = lines.length, me = !!l.para, nx = lines[k + 1], nar = !me && /^narraci[oó]n$/i.test(l.nombre);
   const who = me ? (per.gen ? 'Vos' : per.nombre) : l.nombre;
   const rol = me ? (per.gen ? '' : per.rol) : l.rol;
@@ -1374,20 +1458,114 @@ function vDlg(e, lines, k, per) {
       <div class="vbg">${dlgBgs(e, k, n)}</div>
       <div class="vstage">
         <div class="vtop"><div class="vq"><small>${esc(fmtY(e.anio))} · La escena</small>${esc(e.concepto || e.titulo)}</div><span class="vcount">${k + 1} / ${n}</span></div>
-        ${nar ? '' : `<div class="vspot"></div><div class="vspk talking" key="d${k}">${pic}</div>`}
+        ${nar ? '' : `<div class="vspot"></div><div class="vspk talking ${ans ? (ans.t > 0 ? 'mood-ok' : ans.t < 0 ? 'mood-bad' : '') : ''}" key="d${k}${ans ? 'r' : ''}">${pic}</div>`}
         ${!me && !nar && per ? `<div class="vme">${perPt(per, '', 22)}<b>Vos</b>${per.gen ? '' : `<small>${esc(per.nombre)}</small>`}</div>` : ''}
       </div>
       <div class="vbox">
         <div class="vhead">${nar ? `<span class="nm">${esc(rol || (k ? 'Mientras tanto…' : 'La historia'))}</span>` : `<span class="nm">${l.emoji && !me ? esc(l.emoji) + ' ' : ''}${esc(who)}</span>${rol ? `<small class="vrol">${esc(rol)}</small>` : ''}`}</div>
-        <p data-vn="${esc(l.texto)}">${fmtB(l.texto)}</p>
-        <span class="nx">Tocá para ${nx ? 'seguir' : 'ir a la mesa del debate'} ▸</span>
+        ${ans ? `<div class="vmine">${perPt(per, '', 14)}<div><small>Vos respondiste</small>«${esc(ans.a)}»</div></div>${ans.t ? `<span class="vmood ${ans.t > 0 ? 'ok' : 'bad'}">${ans.t > 0 ? '✔ Le convenciste' : '✘ No le gustó'}</span>` : ''}` : ''}
+        <p data-vn="${esc(ans && ans.r ? ans.r : l.texto)}">${fmtB(ans && ans.r ? ans.r : l.texto)}</p>
+        ${ask ? `<div class="vask"><small>💬 ¿Qué le respondés?</small>${l.resp.map((o, i) => `<button class="vopt" style="animation-delay:${.5 + i * .12}s" onclick="dlgResp('${rk}',${i})">${esc(o.a)}</button>`).join('')}</div>`
+          : `<span class="nx">Tocá para ${nx ? 'seguir' : 'ir a la mesa del debate'} ▸</span>`}
       </div>
     </div>
     <div class="turnnav">
       ${k > 0 ? `<button class="btn btn-ghost" onclick="dlgGo(${k - 1})">← Anterior</button>` : `<button class="btn btn-ghost" onclick="dlgGo(null)">← Volver</button>`}
-      <button class="btn btn-gold" onclick="${nx ? `dlgGo(${k + 1})` : 'toDebate()'}">${nx ? 'Seguir →' : '¿Quiénes debaten? →'}</button>
+      ${ask ? `<button class="btn btn-gold" disabled style="opacity:.45">Elegí una respuesta</button>` : `<button class="btn btn-gold" onclick="${nx ? `dlgGo(${k + 1})` : 'toDebate()'}">${nx ? 'Seguir →' : '¿Quiénes debaten? →'}</button>`}
     </div>
     ${nx ? `<button class="skiplink" onclick="toDebate()">Saltar la escena</button>` : ''}`;
+}
+
+
+/* ===== Respuestas del jugador en los diálogos ===== */
+function parseResp(v) {
+  v = norm(v); if (!v) return null;
+  const o = v.split('||').map(x => { const [a, b = ''] = x.split('>>'); let r = b.trim(), t = 0;
+    if (/^\+/.test(r)) { t = 1; r = r.slice(1).trim(); } else if (/^-/.test(r)) { t = -1; r = r.slice(1).trim(); }
+    return { a: a.trim(), r, t }; }).filter(x => x.a);
+  return o.length > 1 ? o : null;
+}
+function dlgResp(rk, i) {
+  const R = S.run; R.resp = R.resp || {}; if (R.resp[rk] != null) return;
+  const e = DB.esc.get(R.scene), l = dlgLines(e, curPer())[R.dk ?? 0], o = l && l.resp && l.resp[i];
+  R.resp[rk] = i; sfx(o && o.t > 0 ? 'ok' : o && o.t < 0 ? 'bad' : 'choose'); render();
+}
+
+/* ===== Lo que pasó en realidad ===== */
+function vCompare(e, d, decs, per) {
+  const p = DB.pen.get(d.pen), hd = decs.find(x => x.hist), hp = hd && DB.pen.get(hd.pen), same = hd === d;
+  return `<div class="cmp enter">
+    <div class="cmph"><small>${esc(fmtY(e.anio))} · ${esc(zTitle(e.titulo))}</small><h2>¿Y qué pasó en realidad?</h2></div>
+    ${hd ? `<div class="cmpv ${same ? 'ok' : 'no'}"><b>${same ? '✔' : '✘'}</b>${same ? 'Coincidiste con la historia' : 'La historia fue por otro camino'}</div>` : ''}
+    <div class="cmpg">
+      <div class="cmpc me"><span class="cmpk">Tu decisión</span>
+        <div class="cmpp">${perPt(per, 'round', 20)}<i>🤝</i>${penPt(p, 'round', 20)}</div>
+        <h4>«${esc(optTxt(d))}»</h4><small>Del lado de ${esc(p.nombre)}</small></div>
+      <div class="cmpvs">VS</div>
+      <div class="cmpc hi"><div class="cmpbg"><img src="${esc(e.img)}" alt="" ${tryAttr(e.img)} onerror="this.style.visibility='hidden'"></div><span class="cmpk">La historia</span>
+        ${hd && !same ? `<div class="cmpp">${penPt(hp, 'round', 20)}</div><h4>«${esc(optTxt(hd))}»</h4><small>El camino de ${esc(hp.nombre)}</small>` : ''}
+        <p>${esc(e.quePaso)}</p></div>
+    </div>
+  </div>
+  <div class="stickycta"><button class="btn btn-gold" onclick="S.run.cmpOk=true;sfx('page');render();window.scrollTo({top:0,behavior:'smooth'})">Ver tu carta →</button></div>`;
+}
+
+/* ===== Viaje en el tiempo ===== */
+function ttPlace(e) {
+  const c = String((e.ctx && (e.ctx.f || e.ctx.m || e.ctx.nb)) || '');
+  const m = c.match(/^(.+?),\s*(?:año|alrededor|(?:\d+\s+de\s+)?(?:enero|febrero|marzo|abril|mayo|junio|julio|agosto|septiembre|setiembre|octubre|noviembre|diciembre))/i);
+  let s = m ? m[1] : '', sub = '';
+  const q = s.match(/^(.+?)\s*\((.+)\)\s*$/);
+  if (q) { s = q[1]; sub = q[2]; } else if (s.includes(',')) { const k = s.indexOf(','); sub = s.slice(k + 1).trim(); s = s.slice(0, k); }
+  return { lugar: s.trim(), sub: sub.trim() };
+}
+let _tt = null;
+function ttFmt(y) { y = Math.round(y); if (y === 0) y = -1; return y < 0 ? `${-y}<em>a.C.</em>` : `${y}`; }
+function timeTravel(e) {
+  if (REDUCED || !e) return; ttEnd(true);
+  const pl = ttPlace(e), era = ERA_C[eraOfScene(e)] || ERA_C[0], Y0 = new Date().getFullYear(), Y1 = e.anio || 0;
+  const el = document.createElement('div'); el.className = 'tt'; el.style.setProperty('--ec', era[2]);
+  el.innerHTML = `<canvas></canvas><div class="ttglow"></div>
+    <div class="ttc"><small>Viajando en el tiempo</small><div class="tty">${ttFmt(Y0)}</div>
+      <div class="ttl"><b>${esc(pl.lugar || zTitle(e.titulo))}</b>${pl.sub ? `<span>${esc(pl.sub)}</span>` : ''}</div></div>
+    <div class="ttsk">Tocá para saltar</div>`;
+  el.onclick = () => ttEnd();
+  document.body.appendChild(el);
+  const cv = el.querySelector('canvas'), cx = cv.getContext('2d'), yEl = el.querySelector('.tty');
+  const fit = () => { cv.width = innerWidth * Math.min(2, devicePixelRatio || 1); cv.height = innerHeight * Math.min(2, devicePixelRatio || 1); }; fit();
+  const N = 420, st = Array.from({ length: N }, () => ({ x: (Math.random() - .5) * 2, y: (Math.random() - .5) * 2, z: Math.random() }));
+  const T = 2600, t0 = performance.now(); let last = '', lastTick = 0, landed = false;
+  const ac = soundOn() && volFx() ? uiCtx() : null;
+  if (ac) { const t = ac.currentTime, out = ac.createGain(); out.gain.value = volFx(); out.connect(ac.destination);
+    const n = ac.createBufferSource(), f = ac.createBiquadFilter(), g = ac.createGain(); n.buffer = noiseBuf(ac, 'white'); n.loop = true;
+    f.type = 'bandpass'; f.Q.value = 1.2; f.frequency.setValueAtTime(250, t); f.frequency.exponentialRampToValueAtTime(2600, t + 1.6); f.frequency.exponentialRampToValueAtTime(400, t + 2.6);
+    g.gain.setValueAtTime(.0001, t); g.gain.exponentialRampToValueAtTime(.22, t + .5); g.gain.exponentialRampToValueAtTime(.0001, t + 2.7);
+    n.connect(f); f.connect(g); g.connect(out); n.start(t); n.stop(t + 2.8); }
+  const tick = () => { if (!ac) return; const t = ac.currentTime, o = ac.createOscillator(), g = ac.createGain(); o.type = 'square'; o.frequency.value = 1400 + Math.random() * 300; g.gain.setValueAtTime(.04 * volFx(), t); g.gain.exponentialRampToValueAtTime(.0001, t + .03); o.connect(g); g.connect(ac.destination); o.start(t); o.stop(t + .04); };
+  const boom = () => { if (!ac) return; const t = ac.currentTime, out = ac.createGain(); out.gain.value = volFx(); out.connect(ac.destination);
+    [[70, 32, .55, 'sine', .9], [392, 0, .2, 'triangle', 1.6], [587, 0, .12, 'triangle', 1.8], [784, 0, .08, 'sine', 2]].forEach(([f, f2, v, ty, d]) => { const o = ac.createOscillator(), g = ac.createGain(); o.type = ty; o.frequency.setValueAtTime(f, t); if (f2) o.frequency.exponentialRampToValueAtTime(f2, t + d); g.gain.setValueAtTime(.0001, t); g.gain.exponentialRampToValueAtTime(v, t + .01); g.gain.exponentialRampToValueAtTime(.0001, t + d); o.connect(g); g.connect(out); o.start(t); o.stop(t + d + .05); }); };
+  const frame = now => {
+    if (!document.body.contains(el)) return;
+    const k = Math.min(1, (now - t0) / T), ease = 1 - Math.pow(1 - k, 3), sp = landed ? .004 : .004 + .05 * Math.sin(Math.PI * Math.min(1, k * 1.15));
+    const W = cv.width, H = cv.height, F = Math.min(W, H) * .5;
+    cx.fillStyle = 'rgba(5,8,18,.32)'; cx.fillRect(0, 0, W, H);
+    for (const s of st) {
+      const pz = s.z; s.z -= sp; if (s.z <= .02) { s.x = (Math.random() - .5) * 2; s.y = (Math.random() - .5) * 2; s.z = 1; continue; }
+      const x1 = W / 2 + s.x / pz * F, y1 = H / 2 + s.y / pz * F, x2 = W / 2 + s.x / s.z * F, y2 = H / 2 + s.y / s.z * F, a = Math.min(1, (1 - s.z) * 1.4);
+      cx.strokeStyle = `rgba(${Math.random() < .35 ? era[2] : '230,236,255'},${a})`; cx.lineWidth = (1 - s.z) * 2.6 * (W / innerWidth);
+      cx.beginPath(); cx.moveTo(x1, y1); cx.lineTo(x2, y2); cx.stroke();
+    }
+    if (!landed) {
+      const y = Y0 + (Y1 - Y0) * ease, txt = ttFmt(y); if (txt !== last) { yEl.innerHTML = txt; last = txt; if (now - lastTick > 55) { tick(); lastTick = now; } }
+      if (k >= 1) { landed = true; yEl.innerHTML = ttFmt(Y1); el.classList.add('land'); boom(); _tt.to = setTimeout(() => ttEnd(), 1700); }
+    }
+    requestAnimationFrame(frame);
+  };
+  _tt = { el, to: null }; requestAnimationFrame(frame);
+}
+function ttEnd(now) {
+  if (!_tt) return; const { el, to } = _tt; _tt = null; clearTimeout(to);
+  if (now) return el.remove(); el.classList.add('out'); setTimeout(() => el.remove(), 700);
 }
 
 /* ---------- PARTIDA ---------- */
@@ -1396,7 +1574,7 @@ function startRun(perId, sceneId) {
   const per = sceneChars(e).find(p => p.id === perId); if (!per) return go('select', { scene: sceneId });
   const rounds = DLG_ON() ? [{ t: 'scene', id: e.id }, { t: 'unir', ctx: e.id }, { t: 'sopa', ctx: e.id }] : [{ t: 'scene', id: e.id }, { t: 'vf', ctx: e.id }, { t: 'vf', ctx: e.id }];
   S.run = { mode: 'one', per, scene: e.id, rounds, i: 0, ok: 0, total: 0, used: [], lessons: [], ans: null, vf: {}, fin: {}, newCards: [] };
-  go('run');
+  go('run'); timeTravel(e);
 }
 function perWho(per) { return per && !per.gen && per.nombre ? per.nombre : ''; }
 function perAs(per, e) { if (!per || per.gen || !per.rol) return ''; return 'como ' + per.rol.toLowerCase(); }
@@ -1777,6 +1955,7 @@ function vScene(rd) {
         ${decs.map((d, k) => { const p = DB.pen.get(d.pen); return `
           <button class="opt" onclick="chooseDec(${k})">${penPt(p, 'round', 16)}<div><span class="tag">Con ${esc(p.nombre)}</span><h4>${esc(optTxt(d))}</h4></div></button>`; }).join('')}
       </div>`;
+  if (!R.cmpOk && e.quePaso) return vCompare(e, ans, decs, per);
   return `${sceneMini(e, per)}${vDecResult(ans, decs)}`;
 }
 
@@ -2120,6 +2299,7 @@ function applyDec(k) {
   R.newCard = !P.cards[d.pen]; P.cards[d.pen] = (P.cards[d.pen] || 0) + 1; if (R.newCard) { R.newCards.push(d.pen); setTimeout(() => sfx('card'), 700); }
   P.choices = (P.choices || 0) + 1;
   saveP(); render();
+  { const hd = (DB.dec.get(rd.id) || []).find(x => x.hist); if (hd && e.quePaso) setTimeout(() => sfx(hd === d ? 'ok' : 'bad'), 1250); }
   setTimeout(() => { const pn = DB.pen.get(d.pen); reg('partida', { momento: e.titulo, anio: fmtY(e.anio), personaje: per && !per.gen ? per.nombre + ' (' + per.rol + ')' : '', pensador: pn ? pn.nombre : d.pen, postura: optTxt(d), jugados: Object.keys(P.played || {}).length + (P.played && P.played[e.id] ? 0 : 1) }); }, 50); window.scrollTo({ top: 0, behavior: 'smooth' });
 }
 function focusResult() { const el = document.querySelector('.result'); if (el) setTimeout(() => el.scrollIntoView({ behavior: 'smooth', block: 'center' }), 80); }
@@ -2157,7 +2337,7 @@ function investigar(id) {
   document.body.appendChild(t); setTimeout(() => t.remove(), 4500);
 }
 function nextRound() {
-  const R = S.run; R.i++; R.ans = null; R.newCard = false; R.sst = null; R.rtab = null; R.turn = null; R.dk = null; R.vidk = false; R.mg = null; R.mgDone = false;
+  const R = S.run; R.i++; R.ans = null; R.newCard = false; R.sst = null; R.rtab = null; R.turn = null; R.dk = null; R.vidk = false; R.mg = null; R.mgDone = false; R.cmpOk = false;
   const nx = R.rounds[R.i]; R.introDone = !(nx && nx.t === 'scene');
   sfx('page'); render(); window.scrollTo({ top: 0, behavior: 'smooth' });
 }

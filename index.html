@@ -1123,6 +1123,12 @@ body{background:#0A1020!important;background-image:radial-gradient(ellipse at 50
 /* ===== Botón de voz ===== */
 .vn .vtop .vozbtn{margin-left:auto;margin-right:8px;padding:6px 11px;border-radius:999px;border:1px solid rgba(255,255,255,.2);background:rgba(10,16,32,.55);color:rgba(255,255,255,.7);font:700 12px/1 Inter,system-ui,sans-serif;cursor:pointer;backdrop-filter:blur(6px);white-space:nowrap}
 .vn .vtop .vozbtn.on{border-color:rgba(251,191,36,.6);color:#FDE68A;background:rgba(251,191,36,.12)}
+
+/* ===== Avatar en el diario ===== */
+.paper .story.wav{display:flex;gap:14px;align-items:flex-start}
+.paper .story .sav{position:relative;flex:0 0 64px;width:64px;height:64px;margin-top:4px}
+.paper .story .sav>*:first-child{width:64px!important;height:64px!important;border:3px solid #FFF8EB;box-shadow:0 3px 10px rgba(28,25,23,.25);filter:sepia(.25)}
+.paper .story .sav>*:nth-child(2){position:absolute;right:-6px;bottom:-6px;width:30px!important;height:30px!important;border:2px solid #FFF8EB;box-shadow:0 2px 6px rgba(28,25,23,.3)}
 </style>
 </head>
 <body>
@@ -1152,6 +1158,8 @@ body{background:#0A1020!important;background-image:radial-gradient(ellipse at 50
   <input type="range" id="vm" min="0" max="100" step="5" oninput="setVol('music', this.value)">
   <label><span>✨ Efectos</span><span id="vfv"></span></label>
   <input type="range" id="vf" min="0" max="100" step="5" oninput="setVol('fx', this.value)">
+  <label><span>🗣️ Voz</span><span id="vvv"></span></label>
+  <input type="range" id="vv" min="0" max="100" step="5" oninput="setVol('voz', this.value)">
   <button class="btn btn-ghost" id="mutebtn" onclick="toggleSound()"></button>
 </div>
 <div id="modal" class="modal hidden" role="dialog" aria-modal="true">
@@ -1592,8 +1600,15 @@ function ttEnd(now) {
 const VOZ = { ok: 'speechSynthesis' in window, voices: [] };
 function vozLoad() { if (!VOZ.ok) return; VOZ.voices = speechSynthesis.getVoices().filter(v => /^es/i.test(v.lang)); }
 if (VOZ.ok) { vozLoad(); speechSynthesis.onvoiceschanged = vozLoad; }
-function vozOn() { return VOZ.ok && P.voz !== false && soundOn(); }
-function vozStop() { if (VOZ.ok) try { speechSynthesis.cancel(); } catch (e) {} }
+function vozOn() { return VOZ.ok && P.voz !== false && soundOn() && volVoz() > 0; }
+function vozStop() { if (VOZ.ok) try { if (speechSynthesis.speaking || speechSynthesis.pending) speechSynthesis.cancel(); } catch (e) {} vozDuck(false); }
+/* los celulares solo dejan hablar después de un toque: lo "despertamos" con el primero */
+if (VOZ.ok) document.addEventListener('pointerdown', function vozUnlock() { document.removeEventListener('pointerdown', vozUnlock, true); try { const u = new SpeechSynthesisUtterance(' '); u.volume = 0; speechSynthesis.speak(u); vozLoad(); } catch (e) {} }, true);
+/* mientras habla una voz, la música baja sola y después vuelve */
+function vozDuck(on) {
+  const f = on ? .3 : 1;
+  SND.duck = f; try { musSet(volMusic() * f); if (SND.master && SND.ctx) SND.master.gain.setTargetAtTime(.6 * volMusic() * f, SND.ctx.currentTime, on ? .15 : .6); } catch (e) {}
+}
 function vozToggle(b) {
   P.voz = !(P.voz !== false); saveP(); if (P.voz && !soundOn()) { P.sound = true; saveP(); try { syncSound(); } catch (e) {} }
   if (b) { b.classList.toggle('on', vozOn()); b.textContent = vozOn() ? '🗣️ Voz' : '🔇 Voz'; }
@@ -1620,9 +1635,10 @@ function vozSay(el, txt) {
   if (v) { u.voice = v; u.lang = v.lang; } else u.lang = 'es-AR';
   const sameVoice = v && vozPick('m') === vozPick('f');
   u.rate = nar ? .95 : 1.02; u.pitch = nar ? 1 : g === 'f' ? (sameVoice ? 1.2 : 1.05) : g === 'nb' ? 1.05 : (sameVoice ? .75 : .92);
-  u.volume = Math.max(.2, volFx());
-  u.onend = () => { if (document.body.contains(el)) vnQuiet(); };
-  setTimeout(() => { try { speechSynthesis.speak(u); } catch (e) {} }, 60);
+  u.volume = volVoz();
+  u.onstart = () => vozDuck(true);
+  u.onend = u.onerror = () => { vozDuck(false); if (document.body.contains(el)) vnQuiet(); };
+  try { speechSynthesis.resume(); speechSynthesis.speak(u); } catch (e) {}
 }
 
 /* ---------- PARTIDA ---------- */
@@ -1762,21 +1778,27 @@ function startFX() {
 /* ---------- SONIDO DE ÉPOCA (mp3 de la planilla o ambiente generado) ---------- */
 const SND = { ctx: null, master: null, nodes: [], timers: [], audio: null, scene: null };
 function soundOn() { return P.sound !== false; }
-const volMusic = () => (P.volMusic ?? 35) / 100, volFx = () => (P.volFx ?? 60) / 100;
+const volMusic = () => (P.volMusic ?? 35) / 100, volFx = () => (P.volFx ?? 60) / 100, volVoz = () => (P.volVoz ?? 100) / 100;
 function updSndBtn() {
   const b = $('#sndbtn'); if (b) b.textContent = soundOn() && (volMusic() || volFx()) ? '🔊' : '🔇';
   const vm = $('#vm'), vf = $('#vf'); if (!vm) return;
   vm.value = P.volMusic ?? 35; vf.value = P.volFx ?? 60; $('#vmv').textContent = vm.value + '%'; $('#vfv').textContent = vf.value + '%';
+  const vv = $('#vv'); if (vv) { vv.value = P.volVoz ?? 100; $('#vvv').textContent = vv.value + '%'; }
   $('#mutebtn').textContent = soundOn() ? '🔇 Silenciar todo' : '🔊 Activar sonido';
 }
 function toggleSound() { P.sound = !soundOn(); saveP(); updSndBtn(); if (soundOn()) syncSound(true); else stopSound(); }
 function toggleSndPanel(ev) { ev && ev.stopPropagation(); updSndBtn(); $('#sndpanel').classList.toggle('on'); }
 document.addEventListener('click', () => { const sp = $('#sndpanel'); if (sp) sp.classList.remove('on'); });
 function setVol(kind, v) {
+  if (kind === 'voz') { P.volVoz = +v; saveP(); updSndBtn(); if (!+v) vozStop(); return; }
   if (kind === 'music') P.volMusic = +v; else P.volFx = +v;
   saveP(); updSndBtn();
-  if (kind === 'music') { if (SND.audio) SND.audio.volume = volMusic(); if (SND.master && SND.ctx) SND.master.gain.setTargetAtTime(.6 * volMusic(), SND.ctx.currentTime, .2); }
+  if (kind === 'music') { musSet(volMusic() * (SND.duck || 1)); if (SND.master && SND.ctx) SND.master.gain.setTargetAtTime(.6 * volMusic(), SND.ctx.currentTime, .2); }
   else sfx('click');
+}
+function musSet(v, a) {
+  a = a || SND.audio; if (!a) return;
+  try { if (a._g && SND.ctx) { a._g.gain.setTargetAtTime(v, SND.ctx.currentTime, .12); a.muted = false; } else { a.volume = v; a.muted = v < .03; } } catch (e) {}
 }
 function uiCtx() { try { SND.ctx = SND.ctx || new (window.AudioContext || window.webkitAudioContext)(); if (SND.ctx.state === 'suspended') SND.ctx.resume(); return SND.ctx; } catch (e) { return null; } }
 /* Efectos de sonido ambientados: cambian según la época de la escena */
@@ -1864,11 +1886,16 @@ function stopSound() {
   if (SND.master && SND.ctx) { const m = SND.master, n = SND.nodes; m.gain.setTargetAtTime(0, SND.ctx.currentTime, .4); setTimeout(() => n.forEach(x => { try { x.stop ? x.stop() : 0; x.disconnect(); } catch (e) {} }), 1500); }
   SND.nodes = []; SND.master = null; SND.scene = null;
 }
-function playTrack(url, fallback) {
-  const a = new Audio(url); a.loop = true; a.volume = 0; SND.audio = a;
-  a.onerror = () => { if (SND.audio === a) { SND.audio = null; fallback && fallback(); } };
-  a.play().then(() => { let v = 0; const f = setInterval(() => { if (SND.audio !== a) return clearInterval(f); const tgt = volMusic(); v = Math.min(tgt, v + .04); a.volume = v; if (v >= tgt) clearInterval(f); }, 120); })
-    .catch(err => { if (err && err.name === 'NotAllowedError') SND.needGesture = true; else if (SND.audio === a) { SND.audio = null; fallback && fallback(); } });
+function playTrack(url, fallback, plain) {
+  const a = new Audio(); a.loop = true; a.volume = 0; SND.audio = a;
+  let same = false; try { same = new URL(url, location.href).origin === location.origin; } catch (e) {}
+  /* pasamos la música por Web Audio para que el volumen funcione también en iPhone;
+     si el sitio del archivo no lo permite, se reproduce de la forma común */
+  if (!plain) try { const ac = uiCtx(); if (ac) { if (!same) a.crossOrigin = 'anonymous'; const src = ac.createMediaElementSource(a), g = ac.createGain(); g.gain.value = 0; src.connect(g); g.connect(ac.destination); a._g = g; a.volume = 1; } } catch (e) {}
+  a.src = url;
+  a.onerror = () => { if (SND.audio !== a) return; if (a._g && !same && !plain) { SND.audio = null; return playTrack(url, fallback, true); } SND.audio = null; fallback && fallback(); };
+  a.play().then(() => { let v = 0; const f = setInterval(() => { if (SND.audio !== a) return clearInterval(f); const tgt = volMusic() * (SND.duck || 1); v = Math.min(tgt, v + .04); musSet(v, a); if (v >= tgt) clearInterval(f); }, 120); })
+    .catch(err => { if (err && err.name === 'NotAllowedError') SND.needGesture = true; else if (SND.audio === a) { if (a._g && !same && !plain) { SND.audio = null; return playTrack(url, fallback, true); } SND.audio = null; fallback && fallback(); } });
 }
 function syncSound(force) {
   let key = null;
@@ -2351,7 +2378,7 @@ function applyDec(k) {
   const e = DB.esc.get(rd.id), per = curPer();
   if (!P.diary.some(x => x.esc === e.id && x.pen === d.pen)) P.diary.unshift({ esc: e.id, escT: e.titulo, pen: d.pen, txt: d.leccion, fecha: new Date().toLocaleDateString('es-AR') });
   P.hist = P.hist || {};
-  P.hist[e.id] = { pen: d.pen, opcion: optTxt(d), per: per.gen ? '' : per.nombre, rol: per.gen ? '' : per.rol, fecha: new Date().toLocaleDateString('es-AR') };
+  P.hist[e.id] = { pid: per.id, pen: d.pen, opcion: optTxt(d), per: per.gen ? '' : per.nombre, rol: per.gen ? '' : per.rol, fecha: new Date().toLocaleDateString('es-AR') };
   R.lessons.push(d);
   R.newCard = !P.cards[d.pen]; P.cards[d.pen] = (P.cards[d.pen] || 0) + 1; if (R.newCard) { R.newCards.push(d.pen); setTimeout(() => sfx('card'), 700); }
   P.choices = (P.choices || 0) + 1;
@@ -3054,9 +3081,9 @@ function openDiary() {
     <h3>EL ÁGORA DE LA HISTORIA</h3>
     <div class="dl">${P.nombre ? 'Diario de ' + esc(P.nombre) : 'Tu diario'} · ${hs.length} ${hs.length === 1 ? 'momento' : 'momentos'} · ${new Date().toLocaleDateString('es-AR')}</div>
     <h4>📜 Las historias</h4>
-    ${hs.map(o => { const p = DB.pen.get(o.x.pen); return `<div class="story"><small>${esc(fmtY(o.e.anio))} · ${esc(o.e.titulo)}</small>
+    ${hs.map(o => { const p = DB.pen.get(o.x.pen), cs = sceneChars(o.e), me = cs.find(c => c.id === o.x.pid) || (o.x.per && cs.find(c => c.nombre === o.x.per)); return `<div class="story ${me ? 'wav' : ''}">${me ? `<div class="sav">${perPt(me, 'round', 16)}${penPt(p, 'round', 10)}</div>` : ''}<div><small>${esc(fmtY(o.e.anio))} · ${esc(o.e.titulo)}</small>
       <p>${o.x.per ? `<b>${esc(o.x.per)}</b>${o.x.rol ? ', ' + esc(o.x.rol.toLowerCase()) + ',' : ''} estuvo` : 'Estuviste'} con <b>${esc(p.nombre)}</b>: ${esc(o.x.opcion)}.</p>
-      ${o.e.quePaso ? `<p style="font-size:13px;color:#57534E;margin-top:4px">${esc(o.e.quePaso)}</p>` : ''}</div>`; }).join('')}
+      ${o.e.quePaso ? `<p style="font-size:13px;color:#57534E;margin-top:4px">${esc(o.e.quePaso)}</p>` : ''}</div></div>`; }).join('')}
     <h4>📚 Lo que aprendimos</h4>
     ${learned.map(({ d, e }) => { const p = DB.pen.get(d.pen); return `<div class="lrn">${penPt(p, 'round', 12)}<p><b>${esc(p.nombre)}</b> <small style="color:#78350F">(${esc(fmtY(e.anio))})</small> — ${esc(d.leccion)}</p></div>`; }).join('')}
     <h4>🧭 La mirada de este diario</h4>

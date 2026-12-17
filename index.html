@@ -437,6 +437,10 @@ footer{padding:26px 0 30px;text-align:center;font-size:11px;color:#78716C}
 .sopa span.s{background:rgba(var(--goldRgb),.45);transform:scale(1.06);color:#0A0D14}
 .sopa span.f{background:rgba(52,211,153,.28);border-color:rgba(52,211,153,.6)}
 .sopa.shk{animation:ushake .35s}
+.sopawrap{display:flex;gap:16px;align-items:center;justify-content:center}.sopawrap .sopa{flex:1;margin:0}
+.sopawrap .swords{flex-direction:column;flex-wrap:nowrap;margin-top:0;min-width:150px}
+.swords span s{text-decoration-color:#34D399;text-decoration-thickness:2px}
+@media(max-width:640px){.sopawrap{flex-direction:column}.sopawrap .sopa{width:100%}.sopawrap .swords{flex-direction:row;flex-wrap:wrap;min-width:0}}
 .swords{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin-top:14px}
 .swords span{padding:6px 12px;border-radius:999px;background:rgba(15,23,42,.8);border:1px dashed rgba(255,255,255,.22);font-weight:700;font-size:13.5px}
 .swords span small{display:block;font-size:9.5px;letter-spacing:.12em;text-transform:uppercase;color:var(--muted);font-weight:800}
@@ -2385,8 +2389,8 @@ function vMini(e, g, ctx) {
     ${!g.done && g.shown < g.clues.length ? `<button class="btn btn-ghost tmore" onclick="tabuMore()">Ver otra pista (${g.clues.length - g.shown} más)</button>` : ''}
     ${foot}</div>`;
   return `<div class="mgame">${head('🔤', 'Sopa de letras', 'Encontrá las palabras: arrastrá el dedo de la primera letra a la última, o tocá las dos puntas.')}
-    <div class="sopa" style="--n:${g.N}" onpointerdown="sopaDown(event)" onpointermove="sopaMove(event)" onpointerup="sopaUp(event)" onpointercancel="sopaUp(event)">${g.grid.map((ch, i) => `<span data-i="${i}" class="${g.words.some((w, k) => g.found.includes(k) && w.cells.includes(i)) ? 'f' : g.hint === i ? 'hint' : ''}">${ch}</span>`).join('')}</div>
-    <div class="swords">${g.words.map((w, k) => `<span class="${g.found.includes(k) ? 'f' : ''}"><small>${w.tipo}</small>${g.found.includes(k) ? esc(w.show) : w.w.length + ' letras'}</span>`).join('')}</div>
+    <div class="sopawrap"><div class="sopa" style="--n:${g.N}" onpointerdown="sopaDown(event)" onpointermove="sopaMove(event)" onpointerup="sopaUp(event)" onpointercancel="sopaUp(event)">${g.grid.map((ch, i) => `<span data-i="${i}" class="${g.words.some((w, k) => g.found.includes(k) && w.cells.includes(i)) ? 'f' : g.hint === i ? 'hint' : ''}">${ch}</span>`).join('')}</div>
+    <div class="swords">${g.words.map((w, k) => `<span class="${g.found.includes(k) ? 'f' : ''}"><small>${w.tipo}</small>${g.found.includes(k) ? `<s>${esc(w.w)}</s> ✓` : esc(w.w)}</span>`).join('')}</div></div>
     ${foot}</div>`;
 }
 function tabuPick(o) {

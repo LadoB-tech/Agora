@@ -1105,6 +1105,24 @@ body{background:#0A1020!important;background-image:radial-gradient(ellipse at 50
 @keyframes cmpVs{from{opacity:0;transform:scale(0) rotate(-90deg)}to{opacity:1;transform:none}}
 @keyframes cmpStamp{from{opacity:0;transform:scale(1.6)}to{opacity:1;transform:none}}
 @media (max-width:640px){.cmpg{grid-template-columns:1fr}.cmpvs{justify-self:center;margin:-4px 0}.cmpc.me{--fx:0;}.cmpc{--fx:0}}
+
+/* ===== Fondo azul por época en "¿Qué momento querés vivir?" ===== */
+.zbg{background:#0A1020!important}
+.zbg img{display:none!important}
+.zbg::after{background:radial-gradient(ellipse at 50% 45%,transparent 30%,rgba(6,10,22,.75) 100%)!important;z-index:2}
+.zbg .ztint{background:none!important;filter:blur(90px);opacity:.9}
+.zbg .ztint i{position:absolute;border-radius:50%;transition:background-color 1.4s ease;will-change:transform}
+.zbg .ztint i:nth-child(1){width:60vmax;height:60vmax;left:-15vmax;top:-20vmax;animation:zbF1 22s ease-in-out infinite alternate}
+.zbg .ztint i:nth-child(2){width:55vmax;height:55vmax;right:-18vmax;bottom:-22vmax;animation:zbF2 26s ease-in-out infinite alternate}
+.zbg .ztint i:nth-child(3){width:40vmax;height:40vmax;left:35%;top:30%;animation:zbF3 30s ease-in-out infinite alternate}
+@keyframes zbF1{to{transform:translate(12vmax,10vmax) scale(1.1)}}
+@keyframes zbF2{to{transform:translate(-10vmax,-8vmax) scale(1.15)}}
+@keyframes zbF3{to{transform:translate(-14vmax,6vmax) scale(.85)}}
+@media (prefers-reduced-motion:reduce){.zbg .ztint i{animation:none}}
+
+/* ===== Botón de voz ===== */
+.vn .vtop .vozbtn{margin-left:auto;margin-right:8px;padding:6px 11px;border-radius:999px;border:1px solid rgba(255,255,255,.2);background:rgba(10,16,32,.55);color:rgba(255,255,255,.7);font:700 12px/1 Inter,system-ui,sans-serif;cursor:pointer;backdrop-filter:blur(6px);white-space:nowrap}
+.vn .vtop .vozbtn.on{border-color:rgba(251,191,36,.6);color:#FDE68A;background:rgba(251,191,36,.12)}
 </style>
 </head>
 <body>
@@ -1335,13 +1353,14 @@ function render() {
   { const sid = S.screen === 'run' && S.run ? S.run.scene : S.screen === 'select' ? S.scene : null, se = sid && DB.esc.get(sid);
     if (se) $('#app').dataset.era = eraIdxYear(se.anio ?? 0); else delete $('#app').dataset.era; }
   $('#app').innerHTML = `<div class="enter">${v()}</div>`;
-  document.querySelectorAll('body > .pagebg').forEach(x => x.remove());
+  document.querySelectorAll('body > .pagebg, body > .zbg').forEach(x => x.remove());
   const pbg = document.querySelector('#app .pagebg'); if (pbg) document.body.prepend(pbg);
+  const zbg = document.querySelector('#app .zbg'); if (zbg) document.body.prepend(zbg);
   if (S.screen === 'home') startSlides();
   if (S.screen === 'timeline') initTimeline();
   if (S.screen === 'select' && !S.scene) initSelectRuler();
   if (S.screen === 'select' && !S.scene) zReveal();
-  startFX(); syncSound(); stagger(); typewriter(); vnType(); celebrate(); showTrophies();
+  startFX(); syncSound(); stagger(); typewriter(); if (!document.querySelector('.vn .vbox p[data-vn]')) vozStop(); vnType(); celebrate(); showTrophies();
 }
 
 /* ---------- INICIO ---------- */
@@ -1397,7 +1416,7 @@ function vSelect() {
         <p class="muted" style="margin-top:4px;font-size:13.5px">Ordenados en el tiempo. Tocá la línea para saltar.</p>
         ${rulerHTML(sc, 0)}
       </div>
-      <div class="zbg" aria-hidden="true"><img class="a" alt=""><img class="b" alt=""><div class="ztint"></div></div>
+      <div class="zbg" aria-hidden="true"><img class="a" alt=""><img class="b" alt=""><div class="ztint"><i></i><i></i><i></i></div></div>
       <div class="zz">${zItems(sc).map(({ s, era: er, i, soon }) => { if (soon) { const h = er !== era ? `<div class="zera" style="${eraStyle(ERAS.indexOf(er))}"><span>${esc(er)}</span></div>` : ''; era = er; return h + zSoon(s, zSide++); } const head = er !== era ? `<div class="zera" style="${eraStyle(ERAS.indexOf(er))}"><span>${esc(er)}</span></div>` : ''; era = er; const cs = sceneChars(s); const ln = DB.linea.find(l => l.esc === s.id); const side = zSide++ % 2 ? 'r' : 'l'; return `${head}
         <button class="srow zrow ${side} ${i ? '' : 'on'}" data-i="${i}" style="${eraStyle(eraIdxYear(s.anio ?? 0))}" onclick="go('select',{scene:'${s.id}'})">
           <div class="ztxt"><h3>${esc(zTitle(s.titulo))}</h3>${ln ? `<p>${esc(ln.desc)}</p>` : ''}${playedTag(s.id)}
@@ -1457,7 +1476,7 @@ function vDlg(e, lines, k, per) {
   return `<div class="vn dlg ${me ? 'mine' : ''} ${nar ? 'narr' : ''}" onclick="dlgTap(event)">
       <div class="vbg">${dlgBgs(e, k, n)}</div>
       <div class="vstage">
-        <div class="vtop"><div class="vq"><small>${esc(fmtY(e.anio))} · La escena</small>${esc(e.concepto || e.titulo)}</div><span class="vcount">${k + 1} / ${n}</span></div>
+        <div class="vtop"><div class="vq"><small>${esc(fmtY(e.anio))} · La escena</small>${esc(e.concepto || e.titulo)}</div><button class="vozbtn ${vozOn() ? 'on' : ''}" onclick="event.stopPropagation();vozToggle(this)" title="Leer en voz alta">${vozOn() ? '🗣️ Voz' : '🔇 Voz'}</button><span class="vcount">${k + 1} / ${n}</span></div>
         ${nar ? '' : `<div class="vspot"></div><div class="vspk talking ${ans ? (ans.t > 0 ? 'mood-ok' : ans.t < 0 ? 'mood-bad' : '') : ''}" key="d${k}${ans ? 'r' : ''}">${pic}</div>`}
         ${!me && !nar && per ? `<div class="vme">${perPt(per, '', 22)}<b>Vos</b>${per.gen ? '' : `<small>${esc(per.nombre)}</small>`}</div>` : ''}
       </div>
@@ -1566,6 +1585,44 @@ function timeTravel(e) {
 function ttEnd(now) {
   if (!_tt) return; const { el, to } = _tt; _tt = null; clearTimeout(to);
   if (now) return el.remove(); el.classList.add('out'); setTimeout(() => el.remove(), 700);
+}
+
+
+/* ===== Voz: lee los diálogos en voz alta (voces del dispositivo) ===== */
+const VOZ = { ok: 'speechSynthesis' in window, voices: [] };
+function vozLoad() { if (!VOZ.ok) return; VOZ.voices = speechSynthesis.getVoices().filter(v => /^es/i.test(v.lang)); }
+if (VOZ.ok) { vozLoad(); speechSynthesis.onvoiceschanged = vozLoad; }
+function vozOn() { return VOZ.ok && P.voz !== false && soundOn(); }
+function vozStop() { if (VOZ.ok) try { speechSynthesis.cancel(); } catch (e) {} }
+function vozToggle(b) {
+  P.voz = !(P.voz !== false); saveP(); if (P.voz && !soundOn()) { P.sound = true; saveP(); try { syncSound(); } catch (e) {} }
+  if (b) { b.classList.toggle('on', vozOn()); b.textContent = vozOn() ? '🗣️ Voz' : '🔇 Voz'; }
+  if (vozOn()) { const el = document.querySelector('.vn .vbox p[data-vn]'); if (el) vozSay(el, el.dataset.vn.replace(/\*\*/g, '')); } else vozStop();
+}
+const VOZ_F = /\b(una|la)\s|aspasia|hipatia|hiparquia|placidia|wollstonecraft|beauvoir|arendt|rosa\b|luxemburgo|kollontai|weil|mariquita|bonafini|butler|cavendish|george sand|addams|olympe|christa|virginia|louise|thatcher|juana|teresa|eva\b|mujer|madre|reina|monja|abuela|maestra|obrera|enfermera|vecina|campesina|esposa|hija|hermana|alicia|azucena|estela|madres|abuelas|preciado|cano\b|mar[ií]a/i;
+function vozPick(g) {
+  const vs = VOZ.voices; if (!vs.length) return null;
+  const pref = ['es-AR', 'es-419', 'es-US', 'es-MX', 'es-ES'];
+  const sorted = vs.slice().sort((a, b) => { const ia = pref.findIndex(p => a.lang.replace('_', '-').startsWith(p)), ib = pref.findIndex(p => b.lang.replace('_', '-').startsWith(p)); return (ia < 0 ? 9 : ia) - (ib < 0 ? 9 : ib); });
+  const male = /jorge|diego|juan|carlos|pablo|enrique|álvaro|alvaro|raul|raúl|tomas|tomás|gonzalo|male|hombre|andr[eé]s|lorenzo|federico/i, fem = /paulina|m[oó]nica|helena|sabina|laura|elvira|dalia|elena|lucia|luc[ií]a|paloma|female|mujer|marisol|google/i;
+  if (g === 'm') return sorted.find(v => male.test(v.name)) || sorted[0];
+  if (g === 'f') return sorted.find(v => fem.test(v.name) && !male.test(v.name)) || sorted[0];
+  return sorted[0];
+}
+function vozSay(el, txt) {
+  if (!vozOn() || !txt) return; vozStop();
+  const vn = el.closest('.vn'), nar = vn && vn.classList.contains('narr'), mine = vn && vn.classList.contains('mine');
+  let g = 'm';
+  if (nar) g = 'n';
+  else if (mine) { const p = S.run && curPer(); g = (p && p.g) || 'nb'; }
+  else { const nm = (vn && vn.querySelector('.vhead')) ? vn.querySelector('.vhead').textContent : ''; g = VOZ_F.test(nm) ? 'f' : 'm'; }
+  const u = new SpeechSynthesisUtterance(txt.replace(/\s*\([^)]*\)\s*/g, ' ').trim()), v = vozPick(g === 'n' ? 'f' : g === 'nb' ? 'f' : g);
+  if (v) { u.voice = v; u.lang = v.lang; } else u.lang = 'es-AR';
+  const sameVoice = v && vozPick('m') === vozPick('f');
+  u.rate = nar ? .95 : 1.02; u.pitch = nar ? 1 : g === 'f' ? (sameVoice ? 1.2 : 1.05) : g === 'nb' ? 1.05 : (sameVoice ? .75 : .92);
+  u.volume = Math.max(.2, volFx());
+  u.onend = () => { if (document.body.contains(el)) vnQuiet(); };
+  setTimeout(() => { try { speechSynthesis.speak(u); } catch (e) {} }, 60);
 }
 
 /* ---------- PARTIDA ---------- */
@@ -2198,7 +2255,7 @@ function vTurn(e, decs, t, ctx) {
   return `<div class="vn" onclick="vnTap(event)">
       <div class="vbg"><img src="${esc(e.img)}" alt="" ${tryAttr(e.img)} onerror="this.style.visibility='hidden'"></div>
       <div class="vstage">
-      <div class="vtop"><div class="vq"><small>${esc(fmtY(e.anio))} · El debate</small>${q ? esc(q) : esc(e.titulo)}</div><span class="vcount">${t + 1} / ${n}</span></div>
+      <div class="vtop"><div class="vq"><small>${esc(fmtY(e.anio))} · El debate</small>${q ? esc(q) : esc(e.titulo)}</div><button class="vozbtn ${vozOn() ? 'on' : ''}" onclick="event.stopPropagation();vozToggle(this)" title="Leer en voz alta">${vozOn() ? '🗣️ Voz' : '🔇 Voz'}</button><span class="vcount">${t + 1} / ${n}</span></div>
       <div class="vspot"></div><div class="vspk talking" key="${t}">${penPt(p, '', 30)}</div>
       ${per ? `<div class="vme">${perPt(per, '', 22)}<b>Vos</b>${per.gen ? '' : `<small>${esc(per.nombre)}</small>`}</div>` : ''}
       </div>
@@ -2263,14 +2320,14 @@ function flashGold() {
 function vnType() {
   clearInterval(vnTimer);
   const el = document.querySelector('.vn .vbox p[data-vn]'); if (!el || REDUCED) return;
-  const raw = el.dataset.vn, full = raw.replace(/\*\*/g, ''); let i = 0; el.textContent = ''; el.dataset.typing = '1';
-  if (el.closest('.narr')) { sfxNarr(); let t0 = Date.now();
+  const raw = el.dataset.vn, full = raw.replace(/\*\*/g, ''); let i = 0; vozSay(el, full); el.style.minHeight = el.offsetHeight + 'px'; el.textContent = ''; el.dataset.typing = '1';
+  if (el.closest('.narr')) { if (!vozOn()) sfxNarr(); let t0 = Date.now();
     vnTimer = setInterval(() => { if (!document.body.contains(el)) return clearInterval(vnTimer); if (Date.now() - t0 < 450) return; i += 2; el.textContent = full.slice(0, i);
       if (i >= full.length) { clearInterval(vnTimer); el.innerHTML = fmtB(raw); el.dataset.typing = ''; } }, 22);
     return; }
   const R = S.run, d = R && (DB.dec.get(R.scene) || [])[R.turn ?? 0], voice = vnVoice(d && d.pen); let tick = 0;
   vnTimer = setInterval(() => { if (!document.body.contains(el)) return clearInterval(vnTimer); i += 2; el.textContent = full.slice(0, i);
-    if (++tick % 4 === 0 && /[a-záéíóúñ]/i.test(full[i] || '')) vnBlip(voice);
+    if (!vozOn() && ++tick % 4 === 0 && /[a-záéíóúñ]/i.test(full[i] || '')) vnBlip(voice);
     if (i >= full.length) { clearInterval(vnTimer); el.innerHTML = fmtB(raw); el.dataset.typing = ''; vnQuiet(); } }, 18);
 }
 function fmtB(t) { return esc(t || '').replace(/\*\*(.+?)\*\*/g, '<b class="kw">$1</b>'); }
@@ -2927,7 +2984,7 @@ function zSoon(s, k) {
 }
 function zBg(e) {
   const box = document.querySelector('.zbg'); if (!box || !e) return;
-  const tn = box.querySelector('.ztint'); if (tn) tn.style.backgroundColor = `rgba(${(ERA_C[eraIdxYear(e.anio ?? 0)] || ERA_C[0])[2]},.16)`;
+  const tn = box.querySelector('.ztint'), ec = ERA_C[eraIdxYear(e.anio ?? 0)] || ERA_C[0]; if (tn) { const b = tn.querySelectorAll('i'); if (b[0]) b[0].style.backgroundColor = `rgba(${ec[2]},.42)`; if (b[1]) b[1].style.backgroundColor = `rgba(${ec[3]},.5)`; if (b[2]) b[2].style.backgroundColor = `rgba(${ec[2]},.22)`; }
   if (!e.img || box.dataset.cur === e.id) return;
   box.dataset.cur = e.id;
   const [a, b] = box.querySelectorAll('img'), show = box.classList.contains('flip') ? a : b, hide = show === a ? b : a;

@@ -3245,7 +3245,9 @@ const TESORO = [
     { pen: 'butler', txt: 'Nadie vive solo: una buena vida tiene que ser posible para todas las personas, y eso depende de cómo nos cuidamos entre todos.' }] }
 ];
 function tesoroBg() { const c = norm(DB.config && DB.config.museo_tesoro); return c ? imgUrl(c, 'museo', 'tesoro') : 'sala-secreta.jpg'; }
-function tesoroOk() { const sc = activeScenes(); return sc.length > 0 && sc.every(e => (P.played || {})[e.id]); }
+/* link de prueba: ...?prueba=tesoro abre la sala secreta sin completar el juego (no guarda progreso) */
+const PRUEBA_TESORO = /[?&]prueba=tesoro\b/.test(location.search);
+function tesoroOk() { if (PRUEBA_TESORO) return true; const sc = activeScenes(); return sc.length > 0 && sc.every(e => (P.played || {})[e.id]); }
 function tesoroDoor() {
   const ok = tesoroOk(), nw = ok && !P.tesoroSeen;
   return `<button class="mdr tsr ${ok ? '' : 'empty'} ${nw ? 'new' : ''}" style="--gold:#FCD34D;--gold2:#B45309;--goldRgb:252,211,77;--gold2Rgb:180,83,9" onclick="${ok ? "musGo('tesoro')" : 'tesoroLocked()'}"><i></i><b>${ok ? 'El Tesoro del Ágora' : '???'}</b><small>${ok ? '🗝️ Sala secreta' : '🔒 Sala secreta'}</small></button>`;
@@ -3664,6 +3666,7 @@ function resetGame() { try { localStorage.removeItem(STORE); } catch (e) {} loca
     : DB.source === 'cache' ? `No se pudo leer la planilla: se muestra la última versión guardada (${new Date(DB.cacheT).toLocaleString('es-AR')}).<button onclick="location.reload()">Reintentar</button>`
     : 'No se pudo leer la planilla: se muestra la copia de respaldo.<button onclick="location.reload()">Reintentar</button>';
   render();
+  if (PRUEBA_TESORO) { S.mv = 'tesoro'; go('legacy'); }
   if (!P.nombre) askName(true); else reg('visita');
 })();
 </script>

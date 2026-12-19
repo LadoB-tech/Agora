@@ -1201,8 +1201,12 @@ body{background:#0A1020!important;background-image:radial-gradient(ellipse at 50
 .mus .mbar b{flex:1;text-align:center;font:700 clamp(18px,3vw,24px)/1.2 Georgia,serif;color:#fff;text-shadow:0 2px 12px rgba(0,0,0,.8)}
 .mus .mbar span{min-width:58px;text-align:right;font:800 13px Inter,system-ui,sans-serif;color:#FDE68A}
 .mus .mback{padding:8px 13px;border-radius:999px;border:1px solid rgba(255,255,255,.25);background:rgba(8,12,24,.6);backdrop-filter:blur(6px);color:#fff;font:700 13px Inter,system-ui,sans-serif;cursor:pointer;min-width:58px}
+.mus .mdwrap{position:absolute;left:0;right:0;bottom:0;z-index:4}.mus .mdwrap .mdoors{position:relative!important}
+.mus .mdhint{display:none;align-items:center;justify-content:center;gap:12px;padding:0 16px;font:700 12px Inter,system-ui,sans-serif;color:rgba(255,255,255,.75);text-shadow:0 1px 6px #000}
+.mus .mdarr{width:34px;height:34px;border-radius:50%;border:1px solid rgba(255,255,255,.3);background:rgba(8,12,24,.75);color:#fff;font-size:22px;line-height:1;display:flex;align-items:center;justify-content:center;cursor:pointer;backdrop-filter:blur(4px)}
+@media(max-width:899px){.mus .mdhint{display:flex}}
 .mus .mdoors{position:absolute;left:0;right:0;bottom:0;z-index:4;display:grid;grid-template-columns:repeat(4,1fr);gap:10px;padding:16px}
-@media(max-width:899px){.mus .mdoors{display:flex;overflow-x:auto;overflow-y:hidden;scroll-snap-type:x mandatory;-webkit-overflow-scrolling:touch;scrollbar-width:none;padding:16px 16px 18px;mask-image:linear-gradient(90deg,#000 88%,transparent)}.mus .mdoors::-webkit-scrollbar{display:none}.mus .mdoors .mdr{flex:0 0 clamp(104px,30%,150px);scroll-snap-align:start}.mus .mdoors::after{content:'';flex:0 0 6px}}
+@media(max-width:899px){.mus .mdoors{display:flex;overflow-x:auto;overflow-y:hidden;scroll-snap-type:x mandatory;-webkit-overflow-scrolling:touch;scrollbar-width:none;padding:16px 16px 18px;-webkit-mask-image:linear-gradient(90deg,#000 88%,transparent);mask-image:linear-gradient(90deg,#000 88%,transparent)}.mus .mdoors::-webkit-scrollbar{display:none}.mus .mdoors .mdr{flex:0 0 clamp(104px,30%,150px);scroll-snap-align:start}.mus .mdoors::after{content:'';flex:0 0 6px}}
 @media(min-width:900px){.mus .mdoors{grid-template-columns:repeat(8,1fr);padding:20px 26px}}
 .mus .mdr{position:relative;display:flex;flex-direction:column;align-items:center;gap:3px;padding:0 6px 11px;border:0;cursor:pointer;color:#fff;background:linear-gradient(180deg,rgba(var(--goldRgb),.32),rgba(8,12,24,.88) 70%);border-radius:999px 999px 12px 12px/120px 120px 12px 12px;box-shadow:inset 0 0 0 1.5px rgba(var(--goldRgb),.75),0 10px 26px rgba(0,0,0,.5);backdrop-filter:blur(4px);transition:transform .2s,box-shadow .2s;animation:musDoor .5s cubic-bezier(.2,.9,.3,1.2) both}
 .mus .mdr:nth-child(2){animation-delay:.06s}.mus .mdr:nth-child(3){animation-delay:.12s}.mus .mdr:nth-child(4){animation-delay:.18s}.mus .mdr:nth-child(5){animation-delay:.24s}.mus .mdr:nth-child(6){animation-delay:.3s}
@@ -3149,8 +3153,8 @@ function museoHTML() {
   if (v === 'hall') return `<div class="mus hall" id="mus">
       <div class="mimg"><img src="${musImg('pasillo')}" alt="" onerror="this.style.visibility='hidden'"></div>
       <div class="mbar"><button class="mback" onclick="musGo('out')">← Salir</button><b>Elegí una sala</b><span>${won}/${sc.length}</span></div>
-      <div class="mdoors">${MUS_G.map((g, gi) => { const rs = g.r.filter(i => full[i].length); if (!rs.length) return ''; const a = rs.flatMap(i => eras[i]), w = a.filter(e => P.museo[e.id]).length, nw = a.some(e => P.museo[e.id] && !(P.museoSeen || {})[e.id]);
-        return `<button class="mdr ${w ? '' : 'empty'} ${nw ? 'new' : ''}" style="${musGStyle(gi)}" onclick="musGo(${rs.length > 1 ? `'a${gi}'` : rs[0]})"><i></i><b>${esc(g.n)}</b><small>${!a.length ? '⏳ Próximamente' : w ? `${w} de ${a.length} objetos` : `🔒 0 de ${a.length}`}</small></button>`; }).join('')}${tesoroDoor()}</div>
+      <div class="mdwrap"><div class="mdhint"><button class="mdarr" onclick="musDoorsMove(-1)" aria-label="Puertas anteriores">‹</button><span>Deslizá para ver más salas</span><button class="mdarr" onclick="musDoorsMove(1)" aria-label="Más puertas">›</button></div><div class="mdoors">${MUS_G.map((g, gi) => { const rs = g.r.filter(i => full[i].length); if (!rs.length) return ''; const a = rs.flatMap(i => eras[i]), w = a.filter(e => P.museo[e.id]).length, nw = a.some(e => P.museo[e.id] && !(P.museoSeen || {})[e.id]);
+        return `<button class="mdr ${w ? '' : 'empty'} ${nw ? 'new' : ''}" style="${musGStyle(gi)}" onclick="musGo(${rs.length > 1 ? `'a${gi}'` : rs[0]})"><i></i><b>${esc(g.n)}</b><small>${!a.length ? '⏳ Próximamente' : w ? `${w} de ${a.length} objetos` : `🔒 0 de ${a.length}`}</small></button>`; }).join('')}${tesoroDoor()}</div></div>
     </div>`;
   if (v === 'tesoro') return tesoroOk() ? tesoroHTML() : (S.mv = 'hall', museoHTML());
   if (/^a\d$/.test(v)) { const gi = +v.slice(1), g = MUS_G[gi];
@@ -3184,6 +3188,7 @@ function museoHTML() {
       <div class="mhint">↔ Deslizá para recorrer la sala</div>
     </div>`;
 }
+function musDoorsMove(d) { const el = document.querySelector('#mus .mdoors'); if (el) el.scrollBy({ left: d * el.clientWidth * .7, behavior: 'smooth' }); }
 function musCenter() { const sc = document.querySelector('#mus .mscroll'); if (sc && sc.scrollWidth > sc.clientWidth) sc.scrollLeft = (sc.scrollWidth - sc.clientWidth) / 2; }
 function musGo(v, door) {
   const el = document.getElementById('mus'); sfx('page');

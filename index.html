@@ -202,7 +202,6 @@ h2.t{font-family:var(--serif);font-size:clamp(22px,3.4vw,32px);line-height:1.15}
 .sndpanel label{display:flex;justify-content:space-between;font-size:12px;font-weight:700;margin:4px 0 6px}
 .sndpanel input[type=range]{width:100%;accent-color:#FBBF24;margin-bottom:12px}
 .sndpanel .btn{width:100%;padding:9px;font-size:12px}
-.narrbtn{display:inline-flex;align-items:center;gap:6px;margin-top:10px;padding:6px 12px;border-radius:999px;border:1px solid rgba(var(--goldRgb),.45);background:rgba(var(--goldRgb),.12);color:var(--gold);font:700 12px/1 inherit;cursor:pointer}.narrbtn:hover{background:rgba(var(--goldRgb),.22)}
 .hero:after{content:"";position:absolute;inset:0;z-index:2;pointer-events:none;box-shadow:inset 0 0 60px rgba(0,0,0,.45)}
 .hero .cap{position:relative;z-index:3;padding:22px;max-width:820px}
 .hero .cap h2{margin:10px 0 10px}
@@ -1311,8 +1310,6 @@ body{background:#0A1020!important;background-image:radial-gradient(ellipse at 50
   <input type="range" id="vm" min="0" max="100" step="5" oninput="setVol('music', this.value)">
   <label><span>✨ Efectos</span><span id="vfv"></span></label>
   <input type="range" id="vf" min="0" max="100" step="5" oninput="setVol('fx', this.value)">
-  <label><span>🎙️ Relato</span><span id="vnv"></span></label>
-  <input type="range" id="vnr" min="0" max="100" step="5" oninput="setVol('narr', this.value)">
   <button class="btn btn-ghost" id="mutebtn" onclick="toggleSound()"></button>
 </div>
 <div id="modal" class="modal hidden" role="dialog" aria-modal="true">
@@ -1522,7 +1519,7 @@ function render() {
   if (S.screen === 'legacy') { musFresh(); musCenter(); }
   if (S.screen === 'select' && !S.scene) initSelectRuler();
   if (S.screen === 'select' && !S.scene) zReveal();
-  startFX(); syncSound(); stagger(); typewriter(); vnType(); celebrate(); showTrophies(); narrAuto();
+  startFX(); syncSound(); stagger(); typewriter(); vnType(); celebrate(); showTrophies();
 }
 
 /* ---------- INICIO ---------- */
@@ -1643,10 +1640,10 @@ function vDlg(e, lines, k, per) {
         ${nar ? '' : `<div class="vspot"></div><div class="vspk talking ${ans ? (ans.t > 0 ? 'mood-ok' : ans.t < 0 ? 'mood-bad' : '') : ''}" key="d${k}${ans ? 'r' : ''}">${pic}</div>`}
         ${!me && !nar && per ? `<div class="vme">${perPt(per, '', 22)}<b>Vos</b>${per.gen ? '' : `<small>${esc(per.nombre)}</small>`}</div>` : ''}
       </div>
-      <div class="vbox" data-narrbox>
+      <div class="vbox">
         <div class="vhead">${nar ? `<span class="nm">${esc(rol || (k ? 'Mientras tanto…' : 'La historia'))}</span>` : `<span class="nm">${l.emoji && !me ? esc(l.emoji) + ' ' : ''}${esc(who)}</span>${rol ? `<small class="vrol">${esc(rol)}</small>` : ''}`}</div>
         ${ans ? `<div class="vmine">${perPt(per, '', 14)}<div><small>Vos respondiste</small>«${esc(ans.a)}»</div></div>${ans.t ? `<span class="vmood ${ans.t > 0 ? 'ok' : 'bad'}">${ans.t > 0 ? '✔ Le convenciste' : '✘ No le gustó'}</span>` : ''}` : ''}
-        <p data-vn="${esc(ans && ans.r ? ans.r : l.texto)}" ${nar && !ans ? `data-narr="${esc(l.texto)}"` : ''}>${fmtB(ans && ans.r ? ans.r : l.texto)}</p>${nar && !ans ? narrBtn() : ''}
+        <p data-vn="${esc(ans && ans.r ? ans.r : l.texto)}">${fmtB(ans && ans.r ? ans.r : l.texto)}</p>
         ${ask ? `<div class="vask"><small>💬 ¿Qué le respondés?</small>${l.resp.map((o, i) => `<button class="vopt" style="animation-delay:${.5 + i * .12}s" onclick="dlgResp('${rk}',${i})">${esc(o.a)}</button>`).join('')}</div>`
           : `<span class="nx">Tocá para ${nx ? 'seguir' : 'ir a la mesa del debate'} ▸</span>`}
       </div>
@@ -1686,7 +1683,7 @@ function vCompare(e, d, decs, per) {
       <div class="cmpvs">VS</div>
       <div class="cmpc hi"><div class="cmpbg"><img src="${esc(e.img)}" alt="" ${tryAttr(e.img)} onerror="this.style.visibility='hidden'"></div><span class="cmpk">La historia</span>
         ${hd && !same ? `<div class="cmpp">${penPt(hp, 'round', 20)}</div><h4>«${esc(optTxt(hd))}»</h4><small>El camino de ${esc(hp.nombre)}</small>` : ''}
-        <div data-narrbox><p data-narr="${esc(e.quePaso)}">${esc(e.quePaso)}</p>${narrBtn()}</div></div>
+        <p>${esc(e.quePaso)}</p></div>
     </div>
   </div>
   <div class="stickycta"><button class="btn btn-gold" onclick="S.run.cmpOk=true;sfx('page');render();window.scrollTo({top:0,behavior:'smooth'})">Ver tu carta →</button></div>`;
@@ -1881,7 +1878,7 @@ function heroHTML(e, per, ctx) {
   <div class="scap">
     <h2 class="t">${esc(e.titulo)}</h2>${DLG_ON() && e.concepto ? `<div class="concepto">${esc(e.concepto)}</div>` : ''}
     <div class="whochip">${perPt(per, 'round', 14)}<div><small>Jugás como</small><b>${esc(per.nombre)}${per.gen ? '' : ', ' + esc(per.rol.toLowerCase())}</b></div></div>
-    <div data-narrbox><p class="tw" title="Tocá para ver todo el texto" data-narr="${esc(ctx)}">${esc(ctx)}</p>${narrBtn()}</div>
+    <p class="tw" title="Tocá para ver todo el texto">${esc(ctx)}</p>
   </div>`;
 }
 function sceneMini(e, per) {
@@ -1959,52 +1956,6 @@ function startFX() {
   loop();
 }
 
-/* ---------- RELATO (voz del dispositivo, no baja la música) ---------- */
-const volNarr = () => (P.volNarr ?? 80) / 100;
-const NARR = { key: null, voice: null, playing: false };
-const MALE_V = /tom[aá]s|diego|jorge|juan|pablo|ra[uú]l|[aá]lvaro|carlos|andr[eé]s|gonzalo|enrique|alonso|dar[ií]o|gerardo|jos[eé]|antonio|manuel|\bmale\b|hombre/i;
-function narrVoice() {
-  if (NARR.voice) return NARR.voice;
-  const vs = (window.speechSynthesis && speechSynthesis.getVoices()) || [], es = vs.filter(v => /^es([-_]|$)/i.test(v.lang));
-  if (!es.length) return null;
-  const latam = l => /es[-_](ar|419|mx|us|co|cl|uy|pe)/i.test(l) ? 2 : /es[-_]es/i.test(l) ? 1 : 0;
-  const score = v => (MALE_V.test(v.name) ? 10 : 0) + latam(v.lang) * 2 + (/natural|online|neural|premium|enhanced/i.test(v.name) ? 3 : 0) + (/google/i.test(v.name) ? 1 : 0);
-  return NARR.voice = es.sort((a, b) => score(b) - score(a))[0];
-}
-if (window.speechSynthesis) speechSynthesis.onvoiceschanged = () => { NARR.voice = null; };
-function narrOk() { return !!window.speechSynthesis && soundOn() && volNarr() > 0; }
-function narrBtns(t) { document.querySelectorAll('.narrbtn').forEach(b => b.textContent = t); }
-function narrStop() { try { if (window.speechSynthesis) speechSynthesis.cancel(); } catch (e) {} NARR.playing = false; NARR.key = null; narrBtns('🔈 Escuchar'); }
-function narrSay(text, key) {
-  if (!window.speechSynthesis) return;
-  try { speechSynthesis.cancel(); } catch (e) {}
-  const t = String(text || '').replace(/\*\*/g, '').replace(/\s+/g, ' ').trim(); if (!t) return;
-  const parts = t.match(/[^.!?…]+[.!?…]*\s*/g) || [t], chunks = [];
-  parts.forEach(x => { const last = chunks[chunks.length - 1]; if (last && (last + x).length < 220) chunks[chunks.length - 1] = last + x; else chunks.push(x); });
-  const v = narrVoice(), isMale = v && MALE_V.test(v.name); NARR.key = key; NARR.playing = true; narrBtns('⏹ Parar');
-  chunks.forEach((c, i) => { const u = new SpeechSynthesisUtterance(c.trim());
-    if (v) { u.voice = v; u.lang = v.lang; } else u.lang = 'es-AR';
-    u.volume = volNarr(); u.rate = .93; u.pitch = isMale ? .92 : .75;
-    if (i === chunks.length - 1) u.onend = u.onerror = () => { if (NARR.key === key) { NARR.playing = false; narrBtns('🔈 Escuchar'); } };
-    speechSynthesis.speak(u); });
-}
-function narrBtn() { return window.speechSynthesis ? `<button class="narrbtn" onclick="event.stopPropagation();narrToggle(this)">${NARR.playing ? '⏹ Parar' : '🔈 Escuchar'}</button>` : ''; }
-function narrToggle(btn) {
-  if (NARR.playing) return narrStop();
-  const box = btn.closest('[data-narrbox]'), el = (box && box.querySelector('[data-narr]')) || document.querySelector('#app [data-narr]');
-  if (!el) return;
-  if (!soundOn()) { P.sound = true; saveP(); updSndBtn(); }
-  if (!volNarr()) { P.volNarr = 80; saveP(); updSndBtn(); }
-  narrSay(el.dataset.narr, el.dataset.narr);
-}
-function narrAuto() {
-  const el = document.querySelector('#app [data-narr]');
-  if (!el) { if (NARR.playing || NARR.key) narrStop(); return; }
-  const key = el.dataset.narr;
-  if (key === NARR.key) return;
-  if (narrOk()) narrSay(key, key); else narrStop();
-}
-
 /* ---------- SONIDO DE ÉPOCA (mp3 de la planilla o ambiente generado) ---------- */
 const SND = { ctx: null, master: null, nodes: [], timers: [], audio: null, scene: null };
 function soundOn() { return P.sound !== false; }
@@ -2013,14 +1964,12 @@ function updSndBtn() {
   const b = $('#sndbtn'); if (b) b.textContent = soundOn() && (volMusic() || volFx()) ? '🔊' : '🔇';
   const vm = $('#vm'), vf = $('#vf'); if (!vm) return;
   vm.value = P.volMusic ?? 35; vf.value = P.volFx ?? 60; $('#vmv').textContent = vm.value + '%'; $('#vfv').textContent = vf.value + '%';
-  const vn = $('#vnr'); if (vn) { vn.value = P.volNarr ?? 80; $('#vnv').textContent = +vn.value ? vn.value + '%' : 'apagado'; }
   $('#mutebtn').textContent = soundOn() ? '🔇 Silenciar todo' : '🔊 Activar sonido';
 }
-function toggleSound() { P.sound = !soundOn(); saveP(); updSndBtn(); if (soundOn()) syncSound(true); else { stopSound(); narrStop(); } }
+function toggleSound() { P.sound = !soundOn(); saveP(); updSndBtn(); if (soundOn()) syncSound(true); else stopSound(); }
 function toggleSndPanel(ev) { ev && ev.stopPropagation(); updSndBtn(); $('#sndpanel').classList.toggle('on'); }
 document.addEventListener('click', () => { const sp = $('#sndpanel'); if (sp) sp.classList.remove('on'); });
 function setVol(kind, v) {
-  if (kind === 'narr') { P.volNarr = +v; saveP(); updSndBtn(); if (!+v) narrStop(); return; }
   if (kind === 'music') P.volMusic = +v; else P.volFx = +v;
   saveP(); updSndBtn();
   if (kind === 'music') { musSet(volMusic()); if (SND.master && SND.ctx) SND.master.gain.setTargetAtTime(.6 * volMusic(), SND.ctx.currentTime, .2); }

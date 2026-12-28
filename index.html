@@ -1324,6 +1324,19 @@ body{background:#0A1020!important;background-image:radial-gradient(ellipse at 50
 @media(max-width:800px){.mapw{grid-template-columns:minmax(0,1fr);gap:18px}}
 .disc:has(.mcut),.medal.off .disc:has(.mcut),.tsmedal:has(.mcut){background:none;border:0;box-shadow:none;overflow:visible;border-radius:0;position:relative}.disc .mcut,.tsmedal .mcut{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;border-radius:0;filter:drop-shadow(0 5px 9px rgba(0,0,0,.5))}
 .medals .disc:has(.mcut){width:112px;height:112px}.tsm.big .disc:has(.mcut){width:104px;height:104px}.tsmedal:has(.mcut){width:170px;height:170px;animation:none}.trophy-pop .disc:has(.mcut){width:210px!important;height:210px!important}
+.mglass.won .vit:has(.oimg){cursor:zoom-in}.mglass:not(:has(.oimg)) .zbtn{display:none}
+.zobj{position:fixed;inset:0;z-index:90;background:radial-gradient(ellipse at 50% 42%,#2b2620,#0b0a09 75%);animation:dimIn .25s both;color:#fff;outline:0;user-select:none;-webkit-user-select:none}
+.mfull:has(~.zobj){visibility:hidden}
+.zstage{position:absolute;inset:64px 0 118px;overflow:visible;touch-action:none;cursor:zoom-in}.zobj.on .zstage{cursor:grab}.zobj.drag .zstage{cursor:grabbing}
+.zstage img{width:100%;height:100%;object-fit:contain;transform-origin:50% 50%;pointer-events:none;-webkit-user-drag:none}
+.zobj.soft .zstage img{transition:transform .22s ease-out}
+.zcap{position:absolute;left:0;right:0;bottom:0;padding:26px 16px max(14px,env(safe-area-inset-bottom));text-align:center;background:linear-gradient(transparent,rgba(0,0,0,.82) 45%);pointer-events:none}
+.zcap b{display:block;font-family:var(--serif);font-weight:400;font-size:20px;line-height:1.25}.zcap small{color:#e9dfcf;font-size:13px}
+.zctl{display:flex;gap:10px;justify-content:center;align-items:center;margin-top:8px;pointer-events:auto}
+.zctl button,.zx{width:44px;height:44px;border-radius:50%;background:rgba(0,0,0,.55);border:1px solid rgba(255,255,255,.35);color:#fff;font-size:22px;line-height:1;cursor:pointer}
+.zctl button:disabled{opacity:.35;cursor:default}.zctl span{min-width:56px;font-weight:700;font-size:15px}
+.zx{position:absolute;top:max(12px,env(safe-area-inset-top));right:14px;font-size:18px;z-index:2}
+@media(prefers-reduced-motion:reduce){.zobj{animation:none}.zobj.soft .zstage img{transition:none}}
 </style>
 </head>
 <body>
@@ -3315,12 +3328,62 @@ function museoInfo(id) {
   const e = DB.esc.get(id); if (!e || !e.obj) return; const w = (P.museo || {})[id];
   museoClose(); const ov = document.createElement('div'); ov.className = 'mfull'; ov.onclick = ev => { if (ev.target === ov) museoClose(); };
   ov.innerHTML = `<div class="mglass ${w ? 'won' : ''}" style="${eraStyle(eraIdxYear(e.anio ?? 0))}"><button class="mx" onclick="museoClose()" aria-label="Cerrar">✕</button><div class="mshine"></div>
-    <div class="vit ${w ? '' : 'lock'}">${w ? objVis(e.obj) : '<span class="qm">?</span><i>🔒</i>'}</div>
+    <div class="vit ${w ? '' : 'lock'}" ${w ? `onclick="zoomObj('${id}')"` : ''}>${w ? objVis(e.obj) : '<span class="qm">?</span><i>🔒</i>'}</div>
     <div class="mtxt"><small>${esc(fmtY(e.anio))} · ${esc(zTitle(e.titulo))}</small><h3>${w ? esc(e.obj.nombre) : 'Objeto bloqueado'}</h3>
     <p>${w ? esc(e.obj.txt) : 'Para ganarlo: jugá este momento y superá los tres desafíos.'}</p>
-    <div class="mbtns">${w ? `<button class="btn btn-ghost" onclick="shareCard('${id}')">📲 Compartir</button><button class="btn btn-ghost" onclick="museoClose();openDiary()">📰 Ver mi diario</button>` : ''}
+    <div class="mbtns">${w ? `<button class="btn btn-ghost zbtn" onclick="zoomObj('${id}')">🔍 Ver de cerca</button><button class="btn btn-ghost" onclick="shareCard('${id}')">📲 Compartir</button><button class="btn btn-ghost" onclick="museoClose();openDiary()">📰 Ver mi diario</button>` : ''}
       <button class="btn btn-gold" onclick="museoClose();go('select',{scene:'${id}'})">${w ? 'Volver a jugar' : 'Jugar para ganarlo'} →</button></div></div></div>`;
   document.body.appendChild(ov); document.body.style.overflow = 'hidden'; sfx(w ? 'card' : 'page');
+}
+/* ---------- ver un objeto del museo de cerca ---------- */
+function zoomObj(id) {
+  const e = DB.esc.get(id), src = document.querySelector('.mfull .vit .oimg');
+  if (!e || !e.obj || !src || !(P.museo || {})[id] || document.querySelector('.zobj')) return;
+  const MAX = 4, z = document.createElement('div'); z.className = 'zobj'; z.tabIndex = -1;
+  z.setAttribute('role', 'dialog'); z.setAttribute('aria-modal', 'true'); z.setAttribute('aria-label', e.obj.nombre);
+  const tactil = matchMedia('(pointer:coarse)').matches;
+  z.innerHTML = `<button class="zx" aria-label="Volver a la ficha">✕</button><div class="zstage"><img src="${esc(src.currentSrc || src.src)}" alt="${esc(e.obj.nombre)}" draggable="false"></div>
+    <div class="zcap"><b>${esc(e.obj.nombre)}</b><small>${esc(fmtY(e.anio))} · ${tactil ? 'Separá dos dedos o tocá dos veces' : 'Usá la ruedita o hacé doble clic'}</small>
+    <div class="zctl"><button data-z="-" aria-label="Alejar">−</button><span aria-live="polite"></span><button data-z="+" aria-label="Acercar">+</button></div></div>`;
+  document.body.appendChild(z);
+  const st = z.querySelector('.zstage'), im = st.querySelector('img'), lbl = z.querySelector('.zctl span'), [bm, bp] = z.querySelectorAll('.zctl button');
+  let s = 1, x = 0, y = 0, moved = 0, last = 0, lx = 0, ly = 0, pinch = false; const pts = new Map();
+  const draw = soft => {
+    const W = st.clientWidth, H = st.clientHeight, k = Math.min(W / (im.naturalWidth || W), H / (im.naturalHeight || H));
+    const mx = Math.max(0, ((im.naturalWidth || W) * k * s - W) / 2), my = Math.max(0, ((im.naturalHeight || H) * k * s - H) / 2);
+    x = Math.max(-mx, Math.min(mx, x)); y = Math.max(-my, Math.min(my, y));
+    z.classList.toggle('soft', !!soft); z.classList.toggle('on', s > 1.01);
+    im.style.transform = `translate(${x}px,${y}px) scale(${s})`; lbl.textContent = Math.round(s * 100) + '%'; bm.disabled = s <= 1.01; bp.disabled = s >= MAX - .01;
+  };
+  const at = (n, cx, cy, soft) => { const r = st.getBoundingClientRect(), px = cx == null ? 0 : cx - r.left - r.width / 2, py = cy == null ? 0 : cy - r.top - r.height / 2; n = Math.max(1, Math.min(MAX, n)); x = px - (px - x) * n / s; y = py - (py - y) * n / s; s = n; draw(soft); };
+  const close = () => { z.remove(); document.removeEventListener('keydown', key, true); removeEventListener('resize', rs); const b = document.querySelector('.mfull .zbtn'); b && b.focus({ preventScroll: true }); };
+  const rs = () => draw();
+  const key = ev => {
+    if (!z.isConnected) return document.removeEventListener('keydown', key, true);
+    const d = { ArrowLeft: [70, 0], ArrowRight: [-70, 0], ArrowUp: [0, 70], ArrowDown: [0, -70] }[ev.key];
+    if (ev.key === 'Escape') { ev.preventDefault(); ev.stopImmediatePropagation(); close(); }
+    else if (ev.key === '+' || ev.key === '=') at(s + .5, null, null, 1);
+    else if (ev.key === '-') at(s - .5, null, null, 1);
+    else if (d) { ev.preventDefault(); x += d[0]; y += d[1]; draw(1); }
+    else if (ev.key === 'Tab') { const f = [...z.querySelectorAll('button:not(:disabled)')], i = f.indexOf(document.activeElement); ev.preventDefault(); f[(i + (ev.shiftKey ? -1 : 1) + f.length) % f.length].focus(); }
+  };
+  const two = () => { const [a, b] = [...pts.values()]; return { d: Math.hypot(a.x - b.x, a.y - b.y) || 1, cx: (a.x + b.x) / 2, cy: (a.y + b.y) / 2 }; };
+  st.addEventListener('pointerdown', ev => { if (ev.button) return; try { st.setPointerCapture(ev.pointerId); } catch (_) {} if (!pts.size) { moved = 0; pinch = false; } pts.set(ev.pointerId, { x: ev.clientX, y: ev.clientY }); if (pts.size > 1) pinch = true; z.classList.add('drag'); });
+  st.addEventListener('pointermove', ev => {
+    const p = pts.get(ev.pointerId); if (!p) return;
+    if (pts.size === 1) { x += ev.clientX - p.x; y += ev.clientY - p.y; moved += Math.abs(ev.clientX - p.x) + Math.abs(ev.clientY - p.y); p.x = ev.clientX; p.y = ev.clientY; draw(); }
+    else if (pts.size === 2) { const a = two(); p.x = ev.clientX; p.y = ev.clientY; const b = two(); x += b.cx - a.cx; y += b.cy - a.cy; at(s * b.d / a.d, b.cx, b.cy); }
+  });
+  const up = ev => {
+    if (!pts.delete(ev.pointerId)) return; if (pts.size) return; z.classList.remove('drag');
+    if (ev.type !== 'pointerup' || pinch || moved > 10) { last = 0; return; }
+    const t = ev.timeStamp; if (last && t - last < 380 && Math.hypot(ev.clientX - lx, ev.clientY - ly) < 40) { last = 0; at(s > 1.01 ? 1 : 2.5, ev.clientX, ev.clientY, 1); } else { last = t; lx = ev.clientX; ly = ev.clientY; }
+  };
+  st.addEventListener('pointerup', up); st.addEventListener('pointercancel', up);
+  z.addEventListener('wheel', ev => { ev.preventDefault(); at(s * Math.exp(-ev.deltaY * (ev.deltaMode ? .05 : .0016)), ev.clientX, ev.clientY); }, { passive: false });
+  bm.onclick = () => at(s - .75, null, null, 1); bp.onclick = () => at(s + .75, null, null, 1); z.querySelector('.zx').onclick = close;
+  im.onload = () => draw(); addEventListener('resize', rs); document.addEventListener('keydown', key, true);
+  draw(); z.focus({ preventScroll: true }); sfx('card');
 }
 function museoClose() { document.querySelectorAll('.mfull').forEach(x => x.remove()); document.body.style.overflow = ''; }
 document.addEventListener('keydown', ev => { if (ev.key === 'Escape') museoClose(); });

@@ -1387,6 +1387,7 @@ body{background:#0A1020!important;background-image:radial-gradient(ellipse at 50
 
 <script src="datos-respaldo.js"></script>
 <script src="mapa.js"></script>
+<script src="descubrir.js"></script>
 <script>
 /* =========================================================
    CONFIGURACIÓN: id de la planilla de Google Sheets
@@ -1742,6 +1743,7 @@ function vSelect() {
           <span class="go">Jugar →</span>
         </div>
       </button>`).join('')}</div>
+    ${typeof d5Boton === 'function' ? d5Boton(e.id) : ''}
     ${EN_TERTULIA.includes(e.id) ? `<div class="argbox"><p>Este momento también está en <b>Tertulia</b>, el juego de historia argentina.</p>${tertuliaBtn(e.id)}</div>` : ''}
   </div>`;
 }
@@ -1991,7 +1993,7 @@ function vRun() {
       <div class="progress">${R.order.map((_, k) => `<i class="${k < cur ? 'done' : k === cur ? 'now' : ''}"></i>`).join('')}</div>`;
   } else {
     const nq = R.rounds.length - 1, tot = 4 + nq, cur = rd.t === 'scene' ? sceneStep(R) : 4 + (R.i - 1);
-    const name = rd.t === 'unir' ? 'Fijá lo aprendido' : rd.t === 'sopa' ? 'Sopa de letras' : rd.t === 'scene' ? (cur === 0 && R.mg ? 'Un juego antes del debate' : cur === 0 && R.vidk ? 'Antes del debate' : cur === 0 && R.dk != null ? 'La escena' : STEP_NAMES[cur]) : 'Pregunta ' + (R.i) + ' de ' + nq;
+    const name = rd.t === 'unir' ? 'Fijá lo aprendido' : rd.t === 'sopa' ? 'Sopa de letras' : rd.t === 'scene' ? (cur === 0 && R.d5c ? 'Descubrir' : cur === 0 && R.mg ? 'Un juego antes del debate' : cur === 0 && R.vidk ? 'Antes del debate' : cur === 0 && R.dk != null ? 'La escena' : STEP_NAMES[cur]) : 'Pregunta ' + (R.i) + ' de ' + nq;
     prog = `<div class="progress">${Array.from({ length: tot }, (_, k) => `<i class="${k < cur ? 'done' : k === cur ? 'now' : ''}"></i>`).join('')}</div>
       <div class="stepname">Paso ${cur + 1} de ${tot} · ${name}</div>`;
   }
@@ -2030,6 +2032,7 @@ function sceneStep(R) { return R.ans != null ? 3 : (R.sst != null ? R.sst : (R.i
 const vidPre = Object.assign(document.createElement('video'), { preload: 'auto', muted: true });
 function toDebate() {
   const R = S.run, e = DB.esc.get(R.scene);
+  if (!R.d5k && typeof d5Hay === 'function' && e && d5Hay(e.id)) { R.d5k = R.d5c = true; sfx('page'); render(); window.scrollTo({ top: 0, behavior: 'smooth' }); return; }
   if (!R.mgDone && !R.mg) { const g = prepPre(e); if (g) { R.mg = g; sfx('card'); render(); window.scrollTo({ top: 0, behavior: 'smooth' }); if (g.t === 'reloj') rtStart(); return; } R.mgDone = true; }
   if (e && e.video && !R.vidk) { R.vidk = true; sfx('page'); render(); window.scrollTo({ top: 0, behavior: 'smooth' }); return; }
   vidDone();
@@ -2344,6 +2347,7 @@ function vScene(rd) {
   const st = sceneStep(R);
   const back = n => `<button class="backlink" onclick="setStep(${n})">← Volver</button>`;
   const dl = dlgLines(e, per);
+  if (st === 0 && R.d5c) return d5Carta(e.id);
   if (st === 0 && R.mg) return vMini(e, R.mg);
   if (st === 0 && R.vidk && e.video) return vVid(e);
   if (st === 0 && e.video && vidPre.src !== new URL(e.video, location.href).href) { vidPre.src = e.video; vidPre.load(); }
@@ -2772,7 +2776,7 @@ function investigar(id) {
   document.body.appendChild(t); setTimeout(() => t.remove(), 4500);
 }
 function nextRound() {
-  const R = S.run; R.i++; R.ans = null; R.newCard = false; R.sst = null; R.rtab = null; R.turn = null; R.dk = null; R.vidk = false; R.mg = null; R.mgDone = false; R.cmpOk = false;
+  const R = S.run; R.i++; R.ans = null; R.newCard = false; R.sst = null; R.rtab = null; R.turn = null; R.dk = null; R.vidk = false; R.mg = null; R.mgDone = false; R.d5k = R.d5c = false; R.cmpOk = false;
   const nx = R.rounds[R.i]; R.introDone = !(nx && nx.t === 'scene');
   sfx('page'); render(); window.scrollTo({ top: 0, behavior: 'smooth' });
 }
